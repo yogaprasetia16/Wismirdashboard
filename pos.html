@@ -668,6 +668,8 @@ function renderChrome(){
  $('#stlbl').textContent=st;$('#modeown').style.display=ownerOK?'':'none';$('.sync i').style.background=S.shift?'var(--green)':'var(--amber)';
  const ss=shiftStats();
  $('#kpis').innerHTML=[['cash','Penjualan shift',ss?rp(ss.total):'—'],['rcpt','Transaksi',ss?String(ss.n):'—'],['wallet','Kas di laci',ss?rp(ss.expected):'—']].map(k=>'<div class="kpi"><div class="ic">'+svg(k[0])+'</div><div><div class="kv">'+(showKpi?k[2]:'••••')+'</div><div class="lbl">'+k[1]+'</div></div></div>').join('');
+ // Audit page: no sales figures and no eye button (owner 2026-11-29)
+ $('#kpis').style.display=tab==='audit'?'none':'';$('#eye').style.display=tab==='audit'?'none':'';
  const ey=$('#eye');ey.innerHTML=svg(showKpi?'eyeoff':'eye');ey.title=ey.ariaLabel=showKpi?'Sembunyikan angka':'Intip angka';ey.setAttribute('aria-pressed',String(showKpi));
  $('#curTab').textContent=(TABS.find(t=>t[0]===tab)||[0,''])[1];if(menuOpen)$('#menu').innerHTML=menuHtml();
  setBadge();

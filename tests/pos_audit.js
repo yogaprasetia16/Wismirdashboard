@@ -64,6 +64,7 @@ const errs=[];
  const P=await tablet(br,{width:360,height:780},'Toko B');
  await P.click('#menuBtn');await P.click('#menu [data-t=audit]');await P.waitForSelector('.au-card',{timeout:10000});
  ok(!(await P.$('[data-a=auSt]')),'no store picker inside Audit');
+ ok(await P.$eval('#kpis',e=>getComputedStyle(e).display==='none')&&await P.$eval('#eye',e=>getComputedStyle(e).display==='none'),'Audit: no sales figures and no eye button in the header');
  await P.click('[data-a=storeSwitch]');await P.click('[data-a=setStore][data-s="Toko B"]');await P.waitForTimeout(200);
  ok((await P.textContent('#app h2')).includes('Toko B'),'Audit follows the store chosen at the top right: Toko B');
  await until(()=>P.evaluate(()=>window.__wismir.S.audit.length===1),15000,'pulled');
