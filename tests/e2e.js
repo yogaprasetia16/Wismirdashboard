@@ -5,7 +5,7 @@ const rows=async n=>{const o=await dump();return o[n]?o[n].v.slice(1):[]};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function until(fn,ms=10000,label=''){const t=Date.now();while(Date.now()-t<ms){try{if(await fn())return true}catch(e){}await sleep(250)}throw new Error('timeout '+label)}
 // POS navigation lives in the menu under the logo
-const nav=async(pg,t)=>{await pg.click('#menuBtn');await pg.click('#menu [data-t='+t+']');await pg.waitForTimeout(150)};
+const nav=async(pg,t)=>{await pg.click(t==='home'?'#menuBtn':t==='owner'?'#ownBtn':'#menu [data-t='+t+']');await pg.waitForTimeout(150)};
 let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
 (async()=>{
  const br=await chromium.launch();const errs=[];
@@ -41,8 +41,8 @@ ok(await D.evaluate(()=>{addProduct();const k=[...document.querySelectorAll('#sh
  await A.addInitScript(st=>{try{if(!localStorage.getItem('wismir_pos_v1'))localStorage.setItem('wismir_pos_v1',JSON.stringify(st))}catch(e){}},OLD);
  await A.goto(B+'/pos.html');
  await nav(A,'owner');await A.fill('#gpin','1234');await A.click('[data-a=gateOk]');
- const subs=await A.$$eval('[data-a=osub]',b=>b.map(x=>x.textContent));ok(subs.join()==='Laporan,Data','POS owner sub-tabs are only Laporan + Data: '+subs);
- await A.click('[data-a=osub][data-s=data]');await A.fill('#gsu',URL_);await A.fill('#gsp','9999');await A.click('[data-a=gsSave]');
+ ok((await A.$$('[data-a=osub]')).length===0&&!!(await A.$('#gsu')),'POS owner page: no Laporan, only the Data settings');
+ await A.fill('#gsu',URL_);await A.fill('#gsp','9999');await A.click('[data-a=gsSave]');
  await until(()=>A.evaluate(()=>window.__wismir.S.products.length===2&&window.__wismir.S.staff.length===2),10000,'tablet gets lists');
  const names=await A.evaluate(()=>window.__wismir.S.products.map(p=>p.name+'|'+p.category).sort().join(', '));
  ok(names==='Gamis Navy|Gamis, Khimar Lama|Hijab','tablet shows dashboard products with category: '+names);
@@ -97,11 +97,11 @@ ok(await D.evaluate(()=>{addProduct();const k=[...document.querySelectorAll('#sh
  ok(true,'product deleted in dashboard (no history) → removed from tablet');
  // ---- "Mulai baru": tablet B has history too; A wipes everything ----
  const Bt=await (await br.newContext({viewport:{width:1024,height:768}})).newPage();Bt.on('pageerror',e=>errs.push('B: '+e.message));
- await Bt.goto(B+'/pos.html');await nav(Bt,'owner');await Bt.fill('#gpin','1234');await Bt.click('[data-a=gateOk]');await Bt.click('[data-a=osub][data-s=data]');
+ await Bt.goto(B+'/pos.html');await nav(Bt,'owner');await Bt.fill('#gpin','1234');await Bt.click('[data-a=gateOk]');
  await Bt.fill('#gsu',URL_);await Bt.fill('#gsp','9999');await Bt.click('[data-a=gsSave]');
  await until(()=>Bt.evaluate(()=>window.__wismir.S.shifts.length>0&&window.__wismir.S.moves.length>0),10000,'tablet B has history');
  ok((await rows('POS Kasir')).length>0,'before: POS tabs in the Sheet have trial rows');
- await nav(A,'owner');await A.fill('#gpin','1234').catch(()=>{});await A.click('[data-a=gateOk]').catch(()=>{});await A.click('[data-a=osub][data-s=data]');
+ await nav(A,'owner');await A.fill('#gpin','1234').catch(()=>{});await A.click('[data-a=gateOk]').catch(()=>{});
  await A.click('[data-a=reset]');await A.click('[data-a=reset]');
  await until(async()=>(await rows('POS Kasir')).length===0&&(await rows('POS Stok')).length===0&&(await rows('POS Shift')).length===0,10000,'sheet cleared');
  ok(true,'Mulai baru empties the POS tabs in the Sheet');

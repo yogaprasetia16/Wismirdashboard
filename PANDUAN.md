@@ -44,7 +44,7 @@ Isi URL `/exec` dan PIN Sheets, lalu tekan **Simpan & sinkron sekarang**.
 
 - POS **tidak punya data contoh**. Produk, karyawan, dan toko semuanya diambil dari dashboard. Data lama yang tidak ada di dashboard (termasuk produk/karyawan contoh dan "Stok awal contoh") otomatis hilang dari tablet saat tersambung.
 - Tablet yang sudah berisi data asli: tekan **Kirim semua data tablet ke Sheets** sekali saja (ketuk 2x). Lakukan ini di satu tablet dulu, baru sambungkan tablet lain. Produk dan karyawan dari tablet itu otomatis dipindahkan ke daftar di dashboard saat dashboard dibuka.
-- **Produk dan karyawan diatur di dashboard**, tidak di tablet. Menu Owner di POS hanya berisi **Laporan** dan **Data**.
+- **Produk dan karyawan diatur di dashboard**, tidak di tablet. Halaman Owner di POS hanya berisi pengaturan **Data**. Laporan penjualan dilihat di dashboard.
 - **Toko dan gudang** diambil dari dashboard: **Operational → Store**. Tipe **Physical store** menjadi pilihan toko di tablet, dan tipe **Warehouse** menjadi gudang. **Jangan mengganti nama toko** setelah dipakai, karena riwayat stok dicatat per nama toko.
 
 ## 3. Cara kerja sinkron
@@ -125,7 +125,13 @@ Setelah tablet mulai dipakai, jangan mengganti alamat POS (misalnya mengganti na
 
 ## 7. Menu POS
 
-Pindah halaman (Shift, Kasir, Struk, Stok, Owner) dilakukan lewat **logo "wismir" di kiri atas**. Ketuk logo untuk membuka menu, lalu pilih halamannya. Di bawah logo tertulis halaman yang sedang dibuka. Kalau keranjang berisi barang dan Anda sedang di halaman lain, logo menampilkan angka jumlah barangnya.
+Pindah halaman dilakukan dari bagian atas layar (sejak 29-11-2026):
+- **Shift**: ketuk logo atau tulisan **wismir** di kiri atas. Di bawahnya tertulis halaman yang sedang dibuka.
+- **Kasir, Struk, Stok, Audit**: bar hitam di samping logo. Halaman yang sedang dibuka berwarna kuning. Di layar yang sempit, bar ini turun ke baris sendiri di bawah ikon-ikon.
+- **Request**: tombol bulat hitam di kanan Audit, dengan angka merah jumlah request.
+- **Owner**: ikon gembok di paling kanan. Ketuk lalu isi PIN. Saat mode owner aktif gemboknya terbuka dan hijau. Ketuk gembok sekali lagi di halaman Owner untuk keluar dari mode owner.
+- **Sinkron**: tombol bulat dengan dua panah di kiri ikon layar penuh. Ketuk untuk langsung mengirim dan mengambil data; ikonnya berputar selama proses. Angka kuning berarti ada data yang menunggu dikirim, angka merah atau tanda seru berarti pengiriman terakhir gagal (akan dicoba lagi sendiri).
+- Kalau keranjang berisi barang dan Anda sedang di halaman lain, menu Kasir menampilkan angka jumlah barangnya.
 
 ## 8. Printer struk + laci uang (Kassen BT-P3200 atau printer Bluetooth lain)
 
@@ -529,11 +535,10 @@ Kalau COGS (harga modal) produk diubah di **Operational › Stock**, COGS baru b
 
 ## 35. Audit variasi di tablet kasir (Code.gs versi 21)
 
-Menu **Audit** di tablet kasir hanya muncul saat **mode owner aktif**. Isinya katalog wismir.id: setiap **foto** produk dihitung sebagai satu variasi. Audit **tidak terhubung ke stok**; pembukuan stok tetap per nama produk.
+Menu **Audit** di tablet kasir bisa dipakai siapa saja, **tanpa mode owner** (sejak 29-11-2026). Isinya katalog wismir.id: setiap **foto** produk dihitung sebagai satu variasi. Audit **tidak terhubung ke stok**; pembukuan stok tetap per nama produk.
 
 Cara pakai:
-1. Di tablet, aktifkan mode owner (ikon gembok, isi PIN owner).
-2. Buka menu di logo kiri atas, lalu pilih **Audit**.
+1. Di tablet, ketuk **Audit** di bar menu atas.
 3. Pilih kategori (Gamis, Atasan, dan seterusnya). Satu kartu = satu produk. Ceklis hijau berarti semua variasinya cukup, sedangkan label merah "Restock N" berarti ada N variasi yang perlu diisi.
 4. Ketuk kartu. Di pop up, geser foto ke kiri atau kanan (atau ketuk ‹ ›, atau ketuk foto kecil di bawah) untuk pindah variasi.
 5. Pilih status **Cukup / Kurang / Habis**. Kalau kolom ukuran di katalog berisi koma (misalnya "S, M, L, XL"), statusnya diisi per size. Kalau "All size", cukup satu status. Status langsung tersimpan.
@@ -541,16 +546,35 @@ Cara pakai:
 
 Catatan:
 - Variasi yang belum pernah diaudit dianggap **Cukup**.
-- Toko yang diaudit mengikuti toko tablet. Di bagian atas ada pilihan toko kalau ingin mengaudit toko lain.
+- Toko yang diaudit mengikuti toko yang dipilih di kanan atas (nama toko). Untuk mengaudit toko lain, ganti dulu tokonya di sana.
 - Status disimpan di tab **POS Audit** di Google Sheet dan terlihat dari semua tablet dalam ±1 menit.
 - Perlu **Code.gs versi 21**. Sebelum Code.gs diperbarui, status audit tetap tersimpan di tablet dan otomatis terkirim setelah Code.gs diperbarui.
 - Katalog dan foto diambil dari wismir.id, jadi produk yang disembunyikan di Marketing › Website tidak ikut muncul. Tablet perlu internet untuk memuat foto.
 
 ## 36. Rekap Audit di dashboard (Operational › Audit, Code.gs versi 22)
 
-Di dashboard, buka **Operational**, lalu ketuk ikon paling kanan (kotak dengan centang). Halaman ini **hanya untuk dilihat**. Status audit tetap diubah dari tablet (POS › Audit, mode owner).
+Di dashboard, buka **Operational**, lalu ketuk ikon paling kanan (kotak dengan centang). Halaman ini **hanya untuk dilihat**. Status audit tetap diubah dari tablet (POS › Audit).
 
 - **Dropdown toko** di kanan atas: All stores atau satu toko.
 - **Empat kotak:** jumlah variasi yang perlu restock, Habis (Out), Kurang (Low), dan **Last updated** (kapan terakhir tiap toko mengubah audit).
 - **Daftar per produk:** hanya variasi yang Kurang atau Habis. Tabelnya menunjukkan status tiap size di tiap toko (hijau Cukup, kuning Kurang, merah Habis). Ketuk kartu untuk melihat foto besar.
 - Perlu **Code.gs DASHBOARD versi 22**. Sebelum diperbarui, halaman ini masih kosong.
+
+## 37. Request barang antar toko (tanpa update Code.gs)
+
+Request dipakai supaya toko lain tahu **toko mana butuh barang apa, lengkap dengan fotonya**. Selanjutnya toko berkomunikasi lewat walkie talkie.
+
+Cara pakai:
+1. Di Audit, ketuk kartu produk. Di pop up, tiap size punya tombol ke-4 **Request** (garis putus-putus biru). Ketuk untuk meminta size itu, ketuk lagi untuk membatalkan. Status Cukup/Kurang/Habis tidak berubah.
+2. Ketuk tombol bulat hitam di kanan **Audit** untuk membuka halaman **Request barang**. Isinya request dari **semua toko**, dikelompokkan "Untuk Toko A", "Untuk Toko B", dan seterusnya. Angka merah di tombol itu adalah jumlah request.
+3. Ketuk foto untuk melihatnya besar. Ketuk pil biru berisi size (misalnya **M**) lalu ketuk lagi "Batalkan?" untuk membatalkan size itu. Tombol bulat merah bersilang di pojok foto menghapus semua request foto itu (dua ketukan).
+4. Request yang belum pernah ditampilkan di tablet itu diberi tanda merah **Baru** dan tampil paling depan.
+
+Catatan:
+- Request disimpan di tab **POS Audit** yang sama, jadi **tidak perlu memperbarui Code.gs**. Syaratnya sama dengan Audit: Code.gs **versi 21 atau lebih baru** sudah terpasang dan tablet terhubung ke Google Sheet. Request baru terlihat di tablet lain dalam ±1 menit; tidak ada bunyi pemberitahuan.
+- Request tidak hilang sendiri. Toko yang meminta menghapusnya setelah barang diterima.
+
+## 38. Foto Audit dan Request lebih cepat
+
+Tablet kini menyimpan foto produk dari wismir.id, jadi foto yang sudah pernah dibuka langsung muncul, juga saat internet lambat atau mati. Beberapa saat setelah aplikasi dibuka, foto kecil diunduh sendiri di latar belakang (paling sering sekali per 12 jam). Tablet perlu **dibuka ulang sekali** setelah pembaruan supaya aturan baru ini aktif. Kalau foto masih terasa lambat, periksa ukuran foto kecil di website (idealnya 30-60 KB per foto).
+
