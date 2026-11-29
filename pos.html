@@ -24,25 +24,24 @@ button,[data-a]{touch-action:manipulation}
 svg{stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .wrap{max-width:none;margin:0;padding:18px 18px calc(90px + env(safe-area-inset-bottom,0))}
 .hd{display:flex;align-items:center;gap:16px}
-.logo{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;letter-spacing:-.03em;border:0;background:none;color:var(--ink);font-family:inherit;padding:6px 10px 6px 6px;margin:-6px 0 -6px -6px;border-radius:18px;cursor:pointer;position:relative;text-align:left}
+.logo.on .lt small{color:var(--ink);font-weight:800}.logo{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;letter-spacing:-.03em;border:0;background:none;color:var(--ink);font-family:inherit;padding:6px 10px 6px 6px;margin:-6px 0 -6px -6px;border-radius:18px;cursor:pointer;position:relative;text-align:left}
 .logo:active,.logo[aria-expanded=true]{background:var(--seg)}
 .lt{display:flex;flex-direction:column;line-height:1.05}.lt small{font-size:12.5px;font-weight:600;letter-spacing:0;color:var(--mute);margin-top:3px}
 .chev{width:28px;height:28px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;margin-left:4px;flex:none}.chev svg{width:15px;height:15px;stroke-width:2.4;transition:transform .15s}
 .logo[aria-expanded=true] .chev svg{transform:rotate(180deg)}
 #lbd{position:absolute;top:-2px;left:34px;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--amber);color:#16181b;font-size:11.5px;font-weight:700;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 /* navigation menu: opens from the logo */
-.menu{position:fixed;z-index:30;left:14px;top:80px;width:270px;max-width:calc(100vw - 28px);background:var(--dark);border-radius:26px;padding:8px;box-shadow:0 18px 50px rgba(0,0,0,.32);display:none}
-.menu.open{display:grid;gap:4px;animation:mnu .14s ease-out}
+.menu{display:flex;gap:6px;background:var(--dark);border-radius:24px;padding:4px;margin:0;flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}.menu::-webkit-scrollbar{display:none}
 @keyframes mnu{from{opacity:0;transform:translateY(-6px)}}
-.mi{display:flex;align-items:center;gap:14px;height:60px;padding:0 18px;border:0;border-radius:19px;background:none;color:#e9edef;font-family:inherit;font-size:16.5px;font-weight:600;cursor:pointer;text-align:left}
-.mi svg{width:23px;height:23px;flex:none}
+.mi{display:flex;align-items:center;gap:7px;flex:0 0 auto;justify-content:center;position:relative;white-space:nowrap;height:38px;padding:0 13px;border:0;border-radius:15px;background:none;color:#e9edef;font-family:inherit;font-size:13.5px;font-weight:600;cursor:pointer;text-align:left}
+.mi svg{width:18px;height:18px;flex:none}
 .mi:active{background:rgba(255,255,255,.1)}
-.mi.on{background:var(--amber);color:#16181b}
-.mi .mb{margin-left:auto;min-width:24px;height:24px;padding:0 8px;border-radius:99px;background:var(--amber);color:#16181b;font-size:12.5px;display:grid;place-items:center}
+.mi.on{background:var(--amber);color:#16181b;border-radius:99px}
+.mi .mb{margin-left:2px;min-width:24px;height:24px;padding:0 8px;border-radius:99px;background:var(--amber);color:#16181b;font-size:12.5px;display:grid;place-items:center}
 .mi.on .mb{background:#16181b;color:#fff}
 .lm{width:40px;height:40px;border-radius:13px;background:var(--dark);color:#fff;display:grid;place-items:center}.lm svg{width:20px;height:20px}
 .bd{background:var(--amber);color:#16181b;border-radius:99px;font-size:11px;font-weight:700;padding:1px 7px;margin-left:7px}
-.hr2{margin-left:0;display:flex;align-items:center;gap:10px}
+.hr2{margin-left:auto;display:flex;align-items:center;gap:10px}
 .sync.own{background:var(--amber);border-color:transparent;color:#16181b}.sync.own i{background:#16181b!important}
 .sync{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:9px 15px;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink)}
 .sync i{width:8px;height:8px;border-radius:50%;background:var(--green)}
@@ -147,6 +146,11 @@ h2{font-size:17px;font-weight:700;margin:0;letter-spacing:-.01em}
 .ib{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}.ib svg{width:17px;height:17px}.ib[data-arm]{width:auto;border-radius:99px;padding:0 12px;font-size:12px;font-weight:700;color:#c0392b}
 .row2.sm .btn{font-size:13px;padding:12px 8px;white-space:nowrap}
 .btn svg{width:17px;height:17px;vertical-align:-3px;margin-right:4px}
+.shb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:4px 0 18px}
+.shb button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:104px;padding:14px 6px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:700;text-align:center;line-height:1.2;cursor:pointer}
+.shb svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.shb button:active{filter:brightness(.94)}.shb .go{background:var(--green);border-color:var(--green);color:#fff}.shb .in{color:var(--green)}.shb .in svg{stroke:var(--green)}.shb .out{color:var(--red)}.shb .out svg{stroke:var(--red)}.shb .end{background:var(--dark);border-color:var(--dark);color:#fff}
+@media (max-width:520px){.shb{gap:6px}.shb button{min-height:92px;font-size:12.5px;padding:12px 2px;border-radius:16px}.shb svg{width:24px;height:24px}}
 .mvb{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:4px 0 14px}.mvb button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}.mvb svg{width:22px;height:22px}.mvb button:active{background:var(--seg)}.mvb [data-m=in]{background:rgba(46,107,79,.12);border-color:rgba(46,107,79,.28);color:var(--green)}.mvb [data-m=out]{background:rgba(200,68,47,.11);border-color:rgba(200,68,47,.28);color:var(--red)}
 .btn.go.rd{background:var(--red)}
 .dsep{display:flex;align-items:center;gap:10px;padding:14px 0 6px;font-size:12.5px;font-weight:700;color:var(--ink)}.dsep:first-child{padding-top:10px}.dsep span{background:var(--seg);border-radius:99px;padding:5px 12px;white-space:nowrap}.dsep i{flex:1;height:1px;background:var(--line)}.dsep em{font-style:normal;font-weight:500;color:var(--mute);font-size:12px;white-space:nowrap}
@@ -174,12 +178,37 @@ h2{font-size:17px;font-weight:700;margin:0;letter-spacing:-.01em}
 @media print{body *{visibility:hidden}#rcpt,#rcpt *{visibility:visible}.sheet-bg{position:absolute!important;inset:auto!important;left:0;top:0;background:none!important;display:block!important}.sheet{background:none!important;padding:0!important;max-height:none!important;animation:none;border-radius:0}#rcpt{position:absolute;left:0;top:0;width:100%;margin:0;border-radius:0;padding:0}}
 .sync.prc i{background:var(--amber)}.sync.prc.on i{background:var(--green)}.sync.prc.wait i{background:none;width:12px;height:12px;margin:-2px;border:2px solid var(--amber);border-right-color:transparent;animation:prspin .7s linear infinite}
 @keyframes prspin{to{transform:rotate(360deg)}}
+#syncBtn{position:relative}.sbd{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;border-radius:10px;background:var(--amber);color:#16181b;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 5px;pointer-events:none}.sbd.bad{background:var(--red);color:#fff}
+#syncBtn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#syncBtn.spin svg{animation:prspin .9s linear infinite}
 .sync.prc .pri{display:grid;place-items:center}.sync.prc .pri svg{width:18px;height:18px}
 @media (prefers-reduced-motion:reduce){.sync.prc.wait i{animation:none}}
 /* ---------- Audit (owner mode, 2026-11-27): photo variations from the wismir.id catalog, status per store per size ---------- */
 .au-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}.au-tools .seg{margin:0}
 .au-seg button{display:inline-flex;align-items:center;gap:7px}.au-seg .cnt{background:var(--red);color:#fff;border-radius:99px;font-size:11px;padding:1px 7px}
 .au-seg button.on .cnt{background:var(--red)}
+#ownBtn.act{color:var(--green)}#ownBtn.on{background:var(--amber);border-color:var(--amber);color:#16181b}.rq-pg .ph span{font-size:13px;color:var(--mute)}.rq-pg .au-rgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.rq-c{background:var(--card);border:2px solid var(--blue);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.rq-ph{position:relative;aspect-ratio:3/4;background:#efe7da;overflow:hidden}.rq-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rq-cb{padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px;min-width:0}.rq-cb>b{font-size:14.5px}
+.rq-sz{position:absolute;top:8px;left:8px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.rq-chip{display:inline-flex;align-items:center;gap:5px;min-width:42px;justify-content:center;height:32px;padding:0 14px;border:0;border-radius:99px;background:var(--blue);color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 1px 5px rgba(0,0,0,.25)}
+.rq-chip svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;opacity:.85}
+.rq-del{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:99px;border:0;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font:inherit;font-size:12.5px;font-weight:800;white-space:nowrap;padding:0;cursor:pointer;box-shadow:0 1px 5px rgba(0,0,0,.3)}
+.rq-del svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}.rq-del[data-arm]{width:auto;padding:0 12px}
+.rq-ph{cursor:zoom-in}.rq-c.fresh{border-color:var(--red)}
+.rq-new{position:absolute;left:8px;bottom:8px;background:var(--red);color:#fff;font-size:12px;font-weight:800;line-height:1;padding:5px 11px;border-radius:99px;box-shadow:0 1px 5px rgba(0,0,0,.3);pointer-events:none}
+#rqzoom{background:rgba(15,17,20,.86);z-index:70}
+.rq-zc{display:flex;flex-direction:column;align-items:center;gap:12px;max-height:92vh;max-height:92dvh;padding:12px}
+.rq-zc img{display:block;width:min(88vw,560px);max-height:76vh;max-height:76dvh;aspect-ratio:3/4;object-fit:contain;background:#efe7da;border-radius:18px}
+.rq-zt{text-align:center;color:#fff;display:flex;flex-direction:column;gap:2px}.rq-zt b{font-size:19px}.rq-zt span{font-size:14px;opacity:.85}
+.rq-zx{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:var(--ink);display:grid;place-items:center;cursor:pointer}.rq-zx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.rq-w{font-size:12px;color:var(--mute);line-height:1.25}
+.rq-r{display:grid;grid-template-columns:auto minmax(0,1fr) 28px;align-items:center;gap:8px}
+.rq-f{font-size:13px;font-weight:700;min-width:0;line-height:1.2}.rq-f em{display:block;font-style:normal;font-weight:500;font-size:11px;color:var(--mute)}.rq-f.none{font-weight:500;color:var(--mute);font-size:12px}
+@media (max-width:900px){.rq-pg .au-rgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){.rq-pg .au-rgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rq-cb{padding:8px 9px 10px}}
+#rqBtn.on{background:var(--amber);border-color:var(--amber);color:#16181b}#rqBtn{position:relative;background:var(--dark);border-color:var(--dark);color:#fff}.navrow{display:flex;align-items:center;gap:10px;margin:0 8px;min-width:0}#rqBtn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rqn{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;border-radius:10px;background:var(--red);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 5px}
 .au-fd svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .au-fd{display:inline-flex;gap:3px}.au-dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}.au-dot.ok{background:var(--green)}.au-dot.low{background:var(--amber)}.au-dot.out{background:var(--red)}
 .au-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
@@ -230,6 +259,8 @@ h2{font-size:17px;font-weight:700;margin:0;letter-spacing:-.01em}
 .au-bst em{font-style:normal;color:var(--mute);font-weight:500;font-size:11px}
 .au-ol div{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;flex-wrap:wrap}.au-ol div:last-child{border-bottom:0}.au-ol b{white-space:nowrap}.au-ol em{font-style:normal;color:var(--mute);font-size:12px;margin-left:auto}
 .au-done{border:0;background:var(--green);color:#fff;border-radius:14px;padding:14px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+@media (max-width:1060px){.hd{flex-wrap:wrap}.logo{order:1}.hr2{order:2}.navrow{order:3;flex-basis:100%;margin:0}.menu{flex:1 1 0}.mi{flex:1 1 0}}
+@media (max-width:640px){.mi{flex-direction:column;gap:3px;height:50px;padding:0 2px;font-size:11px;border-radius:15px}.mi svg{width:20px;height:20px}.mi .mb{position:absolute;top:3px;right:6px;min-width:19px;height:19px;font-size:11px;padding:0 5px}}
 @media (max-width:520px){.au-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.au-rgrid{grid-template-columns:minmax(0,1fr)}
  .au-pop{place-items:end center}.au-dlg{grid-template-columns:minmax(0,1fr);grid-template-rows:34% minmax(0,1fr);border-radius:24px 24px 0 0;width:100%;padding-bottom:env(safe-area-inset-bottom,0px)}
  .au-bd{padding:16px}.au-th{width:30px;border-radius:7px}.au-ths{bottom:8px;gap:5px}.au-st button .au-dot{display:none}.au-st{gap:5px}.au-st button{font-size:12.5px;padding:12px 0;min-width:0}.au-szr .au-st button{font-size:12px;padding:10px 0}.au-szr{grid-template-columns:40px minmax(0,1fr)}.au-ol em{width:100%;margin-left:0}}
@@ -238,13 +269,13 @@ h2{font-size:17px;font-weight:700;margin:0;letter-spacing:-.01em}
 <body>
 <div class="wrap">
  <header class="hd">
-  <button class="logo" id="menuBtn" data-a="menu" aria-haspopup="menu" aria-expanded="false" aria-controls="menu" title="Menu"><span class="lm" id="lm"></span><span class="lt">wismir<small id="curTab"></small></span><span class="chev" id="chev"></span><span id="lbd" style="display:none"></span></button>
+  <button class="logo" id="menuBtn" title="Shift" aria-label="Shift"><span class="lm" id="lm"></span><span class="lt">wismir<small id="curTab"></small></span><span id="lbd" style="display:none"></span></button>
+  <div class="navrow"><nav class="menu" id="menu" aria-label="Menu utama"></nav><button class="eye" id="rqBtn" data-a="rqOpen" aria-label="Request barang" title="Request barang"></button></div>
   <div id="kpis"></div>
-  <div class="hr2"><button class="sync prc" id="prChip" data-a="prChip" style="display:none" title="Printer"><i></i><span class="pri" id="prIco"></span><span id="prName">Printer</span></button><button class="eye" id="fs" data-a="fs" style="display:none"></button><button class="eye" id="eye" data-a="eye"></button><button class="sync own" id="modeown" data-a="ownerOff" style="display:none" title="Keluar mode owner"><i></i><span>Mode owner</span></button><button class="sync" data-a="storeSwitch" title="Ganti toko"><i></i><span id="stlbl"></span></button></div>
+  <div class="hr2"><button class="sync prc" id="prChip" data-a="prChip" style="display:none" title="Printer"><i></i><span class="pri" id="prIco"></span><span id="prName">Printer</span></button><button class="eye" id="syncBtn" data-a="syncNow" title="Sinkronkan" aria-label="Sinkronkan"></button><button class="eye" id="fs" data-a="fs" style="display:none"></button><button class="sync" data-a="storeSwitch" title="Ganti toko"><i></i><span id="stlbl"></span></button><button class="eye" id="ownBtn" data-a="ownBtn" data-t="owner" title="Owner" aria-label="Owner"></button></div>
  </header>
  <main id="app"></main>
 </div>
-<nav class="menu" id="menu" role="menu" aria-label="Menu"></nav>
 <div class="sheet-bg" id="bg"><div class="sheet" id="sheet"></div></div>
 <div id="toast"></div>
 <input type="file" id="rst" accept=".json,application/json" hidden>
@@ -292,6 +323,9 @@ const IC={
  moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',
+ minus:'<path d="M5 12h14"/>',
+ sync:'<path d="M20 11a8 8 0 0 0-14.5-4.5L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.5 4.5L20 16"/><path d="M20 20v-4h-4"/>',
+ power:'<path d="M12 3v8"/><path d="M6.6 6.6a8 8 0 1 0 10.8 0"/>',
  down:'<path d="M6 9l6 6 6-6"/>',
  x:'<path d="M6 6l12 12M18 6L6 18"/>',
  arrowIn:'<path d="M12 4v10M8 10l4 4 4-4"/><path d="M5 19h14"/>',
@@ -331,7 +365,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('
 S.cfg=S.cfg||{store:'Toko A',pin:'1234'};S.audit=S.audit||[];S.holds=S.holds||[];S.outbox=S.outbox||[];S.since=S.since||0;S.epoch=S.epoch||'0';
 
 /* ---------- ui state ---------- */
-let showKpi=false,tab='home',ownerOK=false,osub='report',rPer='today',rStore='all';
+let showKpi=false,tab='home',ownerOK=false,rqNew=new Set();
 const curLoc=()=>ownerOK?stLoc:SRC(S.cfg.store);
 let stHf='io',stLoc=SRC(S.cfg.store),stView='hist',stQ='',posCat='Semua',allStaff=false,draft={cash:''},sel=new Set(),MV=null,SC=null,PAY=null;
 
@@ -493,7 +527,16 @@ function wipeHistory(keepOpen){
 // Jangan ganggu kasir: kalau ada form terbuka atau sedang mengetik, tampilan diperbarui setelahnya
 function softRender(){const ae=document.activeElement;if($('#bg').classList.contains('open')||(ae&&ae.tagName==='INPUT'&&$('#app').contains(ae))){needRender=true;return}render()}
 function syncText(){if(!syncOn())return 'Belum terhubung ke Google Sheets.';const n=S.outbox.length;return (n?n+' data menunggu dikirim':'Semua data sudah terkirim')+(S.lastSync?' · sinkron terakhir '+dm(S.lastSync)+' '+hm(S.lastSync):'')+(syncErr?' · <span class="neg">'+esc(syncErr)+'</span>':'')}
-function syncUi(){const e=$('#syncst');if(e)e.innerHTML=syncText()}
+function syncUi(){const e=$('#syncst');if(e)e.innerHTML=syncText();syncBtnUi()}
+// header sync button: turns while a send / pull is running (at least 1 s after a tap so the tap is always visible)
+let spinUntil=0;
+function syncBtnUi(){const b=$('#syncBtn');if(!b)return;const on=flushing||pulling||Date.now()<spinUntil;b.classList.toggle('spin',on);b.setAttribute('aria-busy',String(on));
+ const n=syncOn()?sendable().length:0,bad=syncOn()&&!!syncErr;let bd=b.querySelector('.sbd');
+ if(!n&&!bad){if(bd)bd.remove();b.title='Sinkronkan';b.setAttribute('aria-label','Sinkronkan');return}
+ if(!bd){bd=document.createElement('span');b.appendChild(bd)}
+ const c='sbd'+(bad?' bad':''),t=n?(n>99?'99+':String(n)):'!';if(bd.className!==c)bd.className=c;if(bd.textContent!==t)bd.textContent=t;
+ const m=(bad?'Gagal terkirim ('+syncErr+'). ':'')+(n?n+' data menunggu dikirim':'');if(b.title!==m){b.title=m;b.setAttribute('aria-label','Sinkronkan. '+m)}}
+setInterval(syncBtnUi,300);
 
 /* ---------- ui helpers ---------- */
 let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2300)}
@@ -655,28 +698,28 @@ function csv(rows){return '﻿'+rows.map(r=>r.map(c=>{c=c==null?'':String(c);ret
 
 /* ---------- chrome / nav ---------- */
 // Audit appears in the menu only while owner mode is on (owner 2026-11-27)
-const TABS=[['home','Shift','home'],['pos','Kasir','cart'],['rc','Struk','rcpt'],['stock','Stok','box'],['audit','Audit','audit'],['owner','Owner','lock']];
+const TABS=[['home','Shift','home'],['pos','Kasir','cart'],['rc','Struk','rcpt'],['stock','Stok','box'],['audit','Audit','audit'],['owner','Owner','lock'],['rq','Request','arrowIn']];
 let navOwner=false,menuOpen=false;
-function menuHtml(){const q=cartQty();return TABS.filter(t=>t[0]!=='audit'||ownerOK).map(t=>{const ic=t[0]==='owner'?(ownerOK?'unlock':'lock'):t[2];return '<button class="mi'+(t[0]===tab?' on':'')+'" data-a="tab" data-t="'+t[0]+'" role="menuitem">'+svg(ic)+'<span>'+t[1]+(t[0]==='owner'&&ownerOK?' · aktif':'')+'</span>'+(t[0]==='pos'&&q?'<b class="mb">'+q+'</b>':'')+'</button>'}).join('')}
-function buildNav(){$('#lm').innerHTML=svg('store');$('#chev').innerHTML=svg('down');if(menuOpen)$('#menu').innerHTML=menuHtml()}
+function menuHtml(){const q=cartQty();return TABS.filter(t=>t[0]!=='home'&&t[0]!=='owner'&&t[0]!=='rq').map(t=>{const ic=t[0]==='owner'?(ownerOK?'unlock':'lock'):t[2];return '<button class="mi'+(t[0]===tab?' on':'')+'" data-a="tab" data-t="'+t[0]+'" role="menuitem">'+svg(ic)+'<span>'+t[1]+(t[0]==='owner'&&ownerOK?' · aktif':'')+'</span>'+(t[0]==='pos'&&q?'<b class="mb">'+q+'</b>':'')+'</button>'}).join('')}
+function buildNav(){$('#lm').innerHTML=svg('store');$('#menu').innerHTML=menuHtml()}
 function openMenu(){const m=$('#menu'),r=$('#menuBtn').getBoundingClientRect();m.innerHTML=menuHtml();m.style.left=Math.max(14,r.left)+'px';m.style.top=(r.bottom+10)+'px';m.classList.add('open');$('#menuBtn').setAttribute('aria-expanded','true');menuOpen=true}
 function closeMenu(){if(!menuOpen)return;$('#menu').classList.remove('open');$('#menuBtn').setAttribute('aria-expanded','false');menuOpen=false}
 function setBadge(){const q=cartQty(),b=$('#lbd');b.style.display=q&&tab!=='pos'?'':'none';b.textContent=q}
 function renderChrome(){
  const pc=$('#prChip');if(pc){pc.style.display=prAuto()?'':'none';setPr(PRS)}
  const st=S.cfg.store;
- $('#stlbl').textContent=st;$('#modeown').style.display=ownerOK?'':'none';$('.sync i').style.background=S.shift?'var(--green)':'var(--amber)';
+ $('#stlbl').textContent=st;{const sb=$('#syncBtn');if(!sb.querySelector('svg'))sb.innerHTML=svg('sync')}$('.sync i').style.background=S.shift?'var(--green)':'var(--amber)';
  const ss=shiftStats();
  $('#kpis').innerHTML=[['cash','Penjualan shift',ss?rp(ss.total):'—'],['rcpt','Transaksi',ss?String(ss.n):'—'],['wallet','Kas di laci',ss?rp(ss.expected):'—']].map(k=>'<div class="kpi"><div class="ic">'+svg(k[0])+'</div><div><div class="kv">'+(showKpi?k[2]:'••••')+'</div><div class="lbl">'+k[1]+'</div></div></div>').join('');
- // Audit page: no sales figures and no eye button (owner 2026-11-29)
- $('#kpis').style.display=tab==='audit'?'none':'';$('#eye').style.display=tab==='audit'?'none':'';
- const ey=$('#eye');ey.innerHTML=svg(showKpi?'eyeoff':'eye');ey.title=ey.ariaLabel=showKpi?'Sembunyikan angka':'Intip angka';ey.setAttribute('aria-pressed',String(showKpi));
- $('#curTab').textContent=(TABS.find(t=>t[0]===tab)||[0,''])[1];if(menuOpen)$('#menu').innerHTML=menuHtml();
+ {if(tab!=='rq')rqNew.clear();const b=$('#rqBtn'),n=rqCount();b.innerHTML=svg('arrowIn')+(n?'<span class="rqn">'+n+'</span>':'');b.setAttribute('aria-label','Request barang'+(n?' ('+n+')':''))}
+ // Owner 2026-11-29: no sales figures (Penjualan shift / Transaksi / Kas di laci) and no eye button in the header on any tab
+ $('#kpis').style.display='none';
+ $('#curTab').textContent=(TABS.find(t=>t[0]===tab)||[0,''])[1];$('#menu').innerHTML=menuHtml();$('#menuBtn').classList.toggle('on',tab==='home');{const ob=$('#ownBtn');ob.innerHTML=svg(ownerOK?'unlock':'lock');ob.classList.toggle('on',tab==='owner');$('#rqBtn').classList.toggle('on',tab==='rq');ob.classList.toggle('act',ownerOK);ob.title=ob.ariaLabel=ownerOK?'Owner (mode owner aktif)':'Owner'}
  setBadge();
 }
 
 /* ---------- views ---------- */
-const VIEWS={home:viewHome,pos:viewPos,rc:viewRc,stock:viewStock,audit:viewAudit,owner:viewOwner};
+const VIEWS={home:viewHome,pos:viewPos,rc:viewRc,stock:viewStock,audit:viewAudit,owner:viewOwner,rq:viewRq};
 function render(sw){
  if(navOwner!==ownerOK){navOwner=ownerOK;buildNav()}renderChrome();const app=$('#app');app.innerHTML=VIEWS[tab]();
  if(sw){app.classList.remove('sw');void app.offsetWidth;app.classList.add('sw')}
@@ -719,7 +762,7 @@ function viewHome(){
  const tx=ss.tx.slice().reverse().slice(0,10).map(t=>'<div class="row" data-a="viewTx" data-id="'+t.id+'"><div class="th w">'+hm(t.t)+'</div><div class="grow"><div class="t">'+t.items.map(i=>esc(i.name)).join(', ')+'</div><div class="lbl">'+t.items.reduce((a,i)=>a+i.qty,0)+' pcs · '+esc(t.method)+'</div></div><div class="v">'+rp(t.total)+'</div></div>').join('')||'<div class="empty">Belum ada transaksi di shift ini.</div>';
  return '<div class="cols"><section class="panel"><div class="hero"><div><span class="tag">Shift berjalan</span><div class="hbig">'+rp(ss.total)+'</div><div class="hs">sejak '+hm(sh.openedAt)+' · '+ss.n+' transaksi</div><div class="kas"><span>Kas seharusnya di laci</span><b>'+rp(ss.expected)+'</b><small>Kas awal '+rp(sh.cashStart)+(ss.cash?' · tunai +'+dot(ss.cash):'')+(ss.cin?' · masuk +'+dot(ss.cin):'')+(ss.cout?' · keluar −'+dot(ss.cout):'')+'</small></div></div><div class="pays">'+pays+'</div></div>'+
   '<div class="sub" style="margin-top:0">Karyawan hadir</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px">'+(sh.staffNames.length?sh.staffNames.map(n=>'<span class="pill">'+esc(n)+'</span>').join(''):'<span class="lbl">Owner / tanpa karyawan</span>')+'<button class="chip" data-a="attEdit">Ubah</button></div>'+
-  '<div class="row2" style="margin-bottom:10px"><button class="btn sec" data-a="kas" data-t="in">+ Tambah kas</button><button class="btn sec" data-a="kas" data-t="out">− Kurangi kas</button></div><div class="row2"><button class="btn go" data-a="tab" data-t="pos">Ke kasir</button><button class="btn" data-a="closeSheet">Tutup shift</button></div>'+kasList(sh)+'</section>'+
+  '<div class="shb"><button class="go" data-a="tab" data-t="pos">'+svg('cart')+'<span>Ke kasir</span></button><button class="in" data-a="kas" data-t="in">'+svg('plus')+'<span>Tambah kas</span></button><button class="out" data-a="kas" data-t="out">'+svg('minus')+'<span>Kurangi kas</span></button><button class="end" data-a="closeSheet">'+svg('power')+'<span>Tutup shift</span></button></div>'+kasList(sh)+'</section>'+
   '<section class="panel"><div class="ph"><h2>Transaksi shift ini</h2></div>'+tx+'</section></div>';
 }
 /* --- POS --- */
@@ -879,31 +922,11 @@ function mvHint(){
 
 /* --- Owner --- */
 function viewOwner(){
- if(!ownerOK)return '<section class="panel" style="max-width:420px;margin:0 auto"><div class="ph"><h2>Area owner</h2></div><div class="note">Laporan dan data hanya untuk owner. Produk dan karyawan diatur di dashboard.</div><div class="f"><label>PIN owner</label><input id="pin" type="password" inputmode="none" data-np data-max="12" placeholder="••••" data-focus></div>'+npHtml(false)+'<div class="err" id="err"></div><button class="btn" data-a="unlock" data-enter>Buka</button>'+(S.cfg.pin==='1234'?'<div class="note" style="margin-top:12px">PIN awal: 1234. Ganti di Owner → Data.</div>':'')+'</section>';
- const subs=[['report','Laporan'],['data','Data']];
- const seg='<div class="seg sc">'+subs.map(s=>'<button class="'+(osub===s[0]?'on':'')+'" data-a="osub" data-s="'+s[0]+'">'+s[1]+'</button>').join('')+'</div>';
- if(!{report:1,data:1}[osub])osub='report';
- const body={report:ownerReport,data:ownerData}[osub]();
- return '<section class="panel"><div class="ph"><h2>Owner</h2><button class="lnk" data-a="ownerOff">Keluar mode owner</button></div>'+seg+body+'</section>';
+ if(!ownerOK)return '<section class="panel" style="max-width:420px;margin:0 auto"><div class="ph"><h2>Area owner</h2></div><div class="note">Data hanya untuk owner. Produk dan karyawan diatur di dashboard.</div><div class="f"><label>PIN owner</label><input id="pin" type="password" inputmode="none" data-np data-max="12" placeholder="••••" data-focus></div>'+npHtml(false)+'<div class="err" id="err"></div><button class="btn" data-a="unlock" data-enter>Buka</button>'+(S.cfg.pin==='1234'?'<div class="note" style="margin-top:12px">PIN awal: 1234. Ganti di Owner → Data.</div>':'')+'</section>';
+ const body=ownerData();
+ return '<section class="panel"><div class="ph"><h2>Owner</h2><button class="lnk" data-a="ownerOff">Keluar mode owner</button></div>'+body+'</section>';
 }
-function inPer(t){return perOk(t,rPer)}
 function perOk(t,per){const n=Date.now();if(per==='all')return true;if(per==='today')return startDay(t)===startDay(n);if(per==='7d')return t>=startDay(n)-6*864e5;const a=new Date(t),b=new Date(n);return a.getMonth()===b.getMonth()&&a.getFullYear()===b.getFullYear()}
-function ownerReport(){
- const stOk=x=>rStore==='all'||x===rStore;
- const tx=S.txs.filter(t=>!t.void&&inPer(t.t)&&stOk(t.store));const total=sum(tx,t=>t.total);
- const days=[0,1,2,3,4,5,6].map(i=>startDay(Date.now())-(6-i)*864e5);
- const vals=days.map(d=>sum(S.txs.filter(t=>!t.void&&startDay(t.t)===d&&stOk(t.store)),t=>t.total));const mx=Math.max.apply(null,vals.concat([1]));
- const bars=days.map((d,i)=>'<div><i style="height:'+Math.max(4,Math.round(vals[i]/mx*92))+'px"></i>'+DAY[new Date(d).getDay()]+'</div>').join('');
- const perStore=STORES().map(s=>s+' '+rp(sum(tx.filter(t=>t.store===s),t=>t.total))).join(' · ');
- const pl={today:'Hari ini','7d':'7 hari',month:'Bulan ini'}[rPer];
- const agg={};tx.forEach(t=>t.items.forEach(i=>{const a=agg[i.pid]||(agg[i.pid]={name:i.name,q:0,r:0});a.q+=i.qty;a.r+=i.qty*i.price}));
- const top=Object.keys(agg).map(k=>agg[k]).sort((a,b)=>b.q-a.q).slice(0,8).map(a=>'<div class="row" style="cursor:default"><div class="grow"><div class="t">'+esc(a.name)+'</div><div class="lbl">'+a.q+' pcs terjual</div></div><div class="v">'+rp(a.r)+'</div></div>').join('')||'<div class="empty">Belum ada penjualan.</div>';
- const shifts=S.shifts.filter(s=>inPer(s.closedAt)&&stOk(s.store)).slice().reverse().map(shiftRow).join('')||'<div class="empty">Belum ada shift ditutup di periode ini.</div>';
- const stock=LOCS().map(l=>{const m=stockMap(l);let q=0,neg=0;Object.keys(m).forEach(k=>{if(m[k]>0)q+=m[k];if(m[k]<0)neg++});return '<div class="it" style="cursor:default;margin:0"><div class="grow"><div class="lbl">'+l+'</div><div class="kv">'+q+' pcs</div>'+(neg?'<div class="lbl neg">'+neg+' produk minus</div>':'')+'</div></div>'}).join('');
- return '<div style="display:flex;flex-wrap:wrap;gap:8px"><div class="seg">'+[['today','Hari ini'],['7d','7 hari'],['month','Bulan ini']].map(x=>'<button class="'+(rPer===x[0]?'on':'')+'" data-a="per" data-p="'+x[0]+'">'+x[1]+'</button>').join('')+'</div><div class="seg">'+['all'].concat(STORES).map(x=>'<button class="'+(rStore===x?'on':'')+'" data-a="rst" data-s="'+x+'">'+(x==='all'?'Semua toko':x)+'</button>').join('')+'</div></div>'+
-  '<div class="hero"><div><span class="tag">'+pl+'</span><div class="hbig">'+rp(total)+'</div><div class="hs">'+tx.length+' transaksi · rata-rata '+rp(tx.length?total/tx.length:0)+'</div><div class="hl">'+perStore+'</div></div><div class="bars">'+bars+'</div></div>'+
-  '<div class="sub" style="margin-top:0">Produk terlaris</div><div class="card">'+top+'</div><div class="sub">Stok saat ini</div><div class="g3">'+stock+'</div><div class="sub">Riwayat shift</div><div class="card">'+shifts+'</div>';
-}
 function ownerData(){
  const ex=[['tx','Transaksi'],['moves','Pergerakan stok'],['shifts','Shift'],['att','Absen']].map(x=>'<button class="btn sec" data-a="exp" data-w="'+x[0]+'">Ekspor CSV · '+x[1]+'</button>').join('');
  return '<div class="sub" style="margin-top:0">Google Sheets</div><div class="note">Stok dikirim langsung. Kasir, shift dan absen dikirim saat tutup shift. Pakai URL dan PIN yang sama dengan dashboard.</div>'+
@@ -924,13 +947,15 @@ let NP=null;
 const A={},I={},C={};
 A.np=el=>{const root=$('#bg.open #sheet')||$('#app');const t=(NP&&document.contains(NP)&&root.contains(NP))?NP:$('[data-np]',root);if(!t)return;const k=el.dataset.k;let d=t.value.replace(/\D/g,'');const max=+t.dataset.max||10;if(k==='b')d=d.slice(0,-1);else if(k==='c')d='';else d=(d+k).slice(0,max);t.value=d;t.dispatchEvent(new Event('input',{bubbles:true}));try{t.focus({preventScroll:true})}catch(e){}};
 A.tab=el=>{closeMenu();if(el.dataset.t==='owner'&&!ownerOK){ownerPin();return}go(el.dataset.t)};
-A.menu=()=>menuOpen?closeMenu():openMenu();
+A.menu=()=>go('home');
 A.ownerOff=()=>{ownerOK=false;toast('Mode owner nonaktif');go('home')};
-A.eye=()=>{showKpi=!showKpi;renderChrome()};
+// Lock icon: opens Owner; tapped again while on Owner in owner mode = leave owner mode (owner 2026-11-29)
+A.ownBtn=el=>{if(ownerOK&&tab==='owner')A.ownerOff();else A.tab(el)};
 // Full screen inside a normal Chrome tab (hides the address bar). Installed app (Add to Home screen / Install app) is already full screen.
 // decided once at start: while a tab is in full screen, Chrome also reports display-mode fullscreen
 const INSTALLED=matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches||navigator.standalone===true;
 function fsUi(){const b=$('#fs');if(!b)return;const can=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled)&&!INSTALLED;b.style.display=can?'':'none';const on=!!(document.fullscreenElement||document.webkitFullscreenElement);b.innerHTML=svg(on?'shrink':'expand');b.title=b.ariaLabel=on?'Keluar layar penuh':'Layar penuh'}
+A.syncNow=()=>{if(!syncOn()){toast('Belum terhubung ke Google Sheets (Owner › Data)');return}spinUntil=Date.now()+1000;tries=0;syncBtnUi();kick(0)};
 A.fs=()=>{const d=document,el=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>toast('Layar penuh tidak didukung di browser ini'))}}catch(e){toast('Layar penuh tidak didukung di browser ini')}};
 document.addEventListener('fullscreenchange',fsUi);document.addEventListener('webkitfullscreenchange',fsUi);
 A.x=()=>closeSheet();
@@ -981,7 +1006,7 @@ function gate(next){if(ownerOK){next();return}toast('Khusus mode owner. Aktifkan
 function ownerPin(){GATE=()=>{ownerOK=true;touch();closeSheet();toast('Mode owner aktif');go('owner')};openSheet('<h3>Aktifkan mode owner</h3><div class="note">Masukkan PIN owner. Mode owner membuka semua fitur khusus owner tanpa PIN lagi.</div><div class="f"><input id="gpin" type="password" inputmode="none" data-np data-max="12" placeholder="••••" data-focus></div>'+npHtml(false)+'<div class="err" id="err"></div><button class="btn go" data-a="gateOk" data-enter>Aktifkan</button>',false);const f=$('#gpin');if(f)f.focus()}
 let lastAct=Date.now();const touch=()=>{lastAct=Date.now()};
 ['click','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,touch,true));
-setInterval(()=>{if(ownerOK&&Date.now()-lastAct>5*60000){ownerOK=false;toast('Mode owner nonaktif (tidak ada aktivitas)');if(tab==='owner'||tab==='audit')go('home');else render()}},15000);
+setInterval(()=>{if(ownerOK&&Date.now()-lastAct>5*60000){ownerOK=false;toast('Mode owner nonaktif (tidak ada aktivitas)');if(tab==='owner')go('home');else render()}},15000);
 A.gateOk=()=>{if($('#gpin').value!==S.cfg.pin)return err('PIN salah.');const n=GATE;GATE=null;if(n)n()};
 // Receipts (owner's decision 2026-11-07): anyone can change the payment method or cancel a receipt; no owner mode, no item edits.
 A.rcPay=el=>{const t=S.txs.find(x=>x.id===el.dataset.id);if(!t||t.void)return;SC={eid:t.id};const cur=t.pays&&t.pays.length>1?'':t.method;
@@ -1142,10 +1167,7 @@ A.mvEditSave=()=>{
 A.void=el=>twoTap(el,'Ketuk lagi untuk batalkan',()=>{const x=S.moves.find(m=>m.id===el.dataset.id);if(x){x.status='void';enqueue('POS Stok',x);save();render();toast('Dibatalkan (void)');kick(0)}});
 /* Owner */
 A.unlock=()=>{const v=$('#pin').value;if(v===S.cfg.pin){ownerOK=true;render()}else err('PIN salah.')};
-A.lock=()=>{ownerOK=false;if(tab==='audit')go('home');else render()};
-A.osub=el=>{osub=el.dataset.s;render()};
-A.per=el=>{rPer=el.dataset.p;render()};
-A.rst=el=>{rStore=el.dataset.s;render()};
+A.lock=()=>{ownerOK=false;if(tab==='owner')go('home');else render()};
 // Tablet yang belum pernah dipakai jualan: buang data contoh supaya tidak tercampur dengan data asli di Sheets
 function dropDemo(){
  if(S.txs.length||S.shifts.length||S.shift||!S.moves.some(m=>m.by==='Contoh'))return false;
@@ -1249,7 +1271,7 @@ function catParse(j){
 try{const c=localStorage.getItem(AU_CK);if(c)CAT=catParse(JSON.parse(c))}catch(e){}
 function catLoad(force){
  if(catBusy||(!force&&CAT&&Date.now()-catAt<5*60000))return;catBusy=true;
- fetch(auUrl(),{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{CAT=catParse(j);catAt=Date.now();catErr='';try{localStorage.setItem(AU_CK,JSON.stringify(j))}catch(e){}})
+ fetch(auUrl(),{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{CAT=catParse(j);catAt=Date.now();catErr='';try{localStorage.setItem(AU_CK,JSON.stringify(j))}catch(e){}setTimeout(auWarm,3000)})
   .catch(()=>{catErr='Katalog wismir.id tidak bisa dimuat. Periksa internet, lalu ketuk Muat ulang.'})
   .finally(()=>{catBusy=false;if(tab==='audit')softRender()});
 }
@@ -1258,33 +1280,45 @@ const auSizeTxt=p=>auSz(p)[0]==='all'?(p.uk||'All size'):'Size '+auSz(p).join(' 
 const auStores=()=>S.locs&&S.locs.stores.length?S.locs.stores:['Toko A','Toko B'];
 function auStore(){const L=auStores();const c=S.cfg.store,s=SRC(c);return L.indexOf(c)>=0?c:L.indexOf(s)>=0?s:L[0]}
 const auId=(st,f)=>st+'|'+f;
+const auBy=()=>ownerOK?'Owner':((S.shift&&S.shift.staff&&S.shift.staff.join(', '))||'Kasir');
 // Request (owner 2026-11-28): asks for a variation / size to be sent here. It never changes the status; it is stored in the same audit row
 // as z['q:<size>'] = time (older tablets and the dashboard only read z[<size>], so they ignore it and no new Sheet column is needed).
 const auReqT=(st,f,z)=>{const r=auRec(st,f);return (r&&r.z&&+r.z['q:'+z])||0};
-function auReqList(st){const G=[];(CAT||[]).forEach((p,i)=>{const ix=[];p.foto.forEach((f,j)=>{const zs=auSz(p).filter(z=>auReqT(st,f,z));if(zs.length)ix.push({j:j,zs:zs})});if(ix.length)G.push({p:p,i:i,ix:ix})});return G}
-const auReqN=st=>auReqList(st).reduce((n,g)=>n+g.ix.reduce((m,x)=>m+x.zs.length,0),0);
 function auRec(st,f){const id=auId(st,f);return S.audit.find(a=>a.id===id)}
 const auOf=(st,f,z)=>{const r=auRec(st,f);return (r&&r.z&&r.z[z])||'ok'};
 function auW(st,p,f){let w='ok';auSz(p).forEach(z=>{const s=auOf(st,f,z);if(AU_RANK[s]>AU_RANK[w])w=s});return w}
 function auNeed(st,list){let n=0;(list||CAT||[]).forEach(p=>p.foto.forEach(f=>{if(auW(st,p,f)!=='ok')n++}));return n}
 // best other store for one size: Cukup first, then Kurang; null when it is Habis everywhere else
 function auBest(st,f,z){let b=null;auStores().filter(x=>x!==st).forEach(x=>{const s=auOf(x,f,z);if(s!=='out'&&(!b||AU_RANK[s]<AU_RANK[b.s]))b={x:x,s:s}});return b}
-function auImg(f,full){if(f.charAt(0)==='#')return '<span class="mono">'+esc(f.slice(1,3).toUpperCase())+'</span>';const u=auPhoto(f);
- return '<img src="'+esc(full?u.u:u.t)+'" data-full="'+esc(u.u)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="if(this.dataset.full&&this.src!==this.dataset.full){this.src=this.dataset.full}else{this.style.visibility=\'hidden\'}">'}
+let auEager=0; // how many thumbnails of the page being built are loaded at once; the rest wait until they scroll into view
+function auImg(f,full){if(f.charAt(0)==='#')return '<span class="mono">'+esc(f.slice(1,3).toUpperCase())+'</span>';const u=auPhoto(f),eg=!!full||auEager-->0;
+ return '<img src="'+esc(u.t)+'" data-full="'+esc(u.u)+'"'+(full?' data-hi="1"':'')+' alt="" loading="'+(eg?'eager':'lazy')+'"'+(eg?' fetchpriority="high"':'')+' decoding="async" referrerpolicy="no-referrer" onerror="if(this.dataset.full&&this.src!==this.dataset.full){this.src=this.dataset.full}else{this.style.visibility=\'hidden\'}">'}
+// big photo: shows the small one at once, swaps to the big one when it has loaded; the neighbours are fetched ahead
+function hiSwap(root){(root||document).querySelectorAll('img[data-hi]').forEach(im=>{const u=im.dataset.full;if(!u||im.getAttribute('src')===u)return;const t=new Image();t.onload=()=>{if(im.isConnected)im.src=u};t.src=u})}
+function auPre(){if(!auK||!CAT)return;const a=auK.split('-'),p=CAT[+a[0]];if(!p)return;const n=p.foto.length,j=+a[1];[1,-1].forEach(d=>{const f=p.foto[((j+d)%n+n)%n];if(f&&f.charAt(0)!=='#'){const i=new Image();i.src=auPhoto(f).u}})}
+// 2) all small photos are fetched in the background (2 at a time, low priority), at most once every 12 hours, so Audit opens with them ready
+const AU_WARM='wismir_pos_warm';let warmRun=false;
+function auWarm(){if(warmRun||!CAT||!navigator.onLine)return;
+ try{const c=navigator.connection;if(c&&c.saveData)return;if(Date.now()-(+localStorage.getItem(AU_WARM)||0)<12*3600e3)return}catch(e){}
+ const q=[];CAT.forEach(p=>p.foto.forEach(f=>{if(f.charAt(0)!=='#')q.push(auPhoto(f).t)}));if(!q.length)return;warmRun=true;
+ let idx=0,done=0,fails=0;const total=q.length;
+ const step=()=>{if(idx>=total){if(done>=total){warmRun=false;try{localStorage.setItem(AU_WARM,String(Date.now()))}catch(e){}}return}
+  const u=q[idx++],im=new Image(),fin=ok=>{done++;if(!ok&&++fails>10){idx=total;warmRun=false;return}setTimeout(step,120)};
+  im.onload=()=>fin(true);im.onerror=()=>fin(false);try{im.fetchPriority='low'}catch(e){}im.src=u};
+ step();step()}
+setTimeout(()=>{catLoad(false);auWarm()},8000); // after start: fetch the catalog (if due) and warm the photos in the background
 const auCats=()=>{const s=[];(CAT||[]).forEach(p=>{if(s.indexOf(p.kat)<0)s.push(p.kat)});return s};
 const CHK='<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
-function viewAudit(){
- if(!ownerOK)return '<section class="panel" style="max-width:420px;margin:0 auto"><div class="ph"><h2>Audit</h2></div><div class="note">Audit hanya bisa dibuka di mode owner.</div><button class="btn" data-a="tab" data-t="owner">Aktifkan mode owner</button></section>';
+function viewAudit(){auEager=12;
  catLoad(false);
  const st=auStore(),L=auStores(),cats=auCats();if(cats.indexOf(auCat)<0)auCat=cats[0]||'';
- const n=CAT?auNeed(st):0,nq=CAT?auReqN(st):0;
- const fSeg='<div class="seg sc au-seg"><button class="'+(auF==='all'?'on':'')+'" data-a="auF" data-f="all"><span class="au-fd"><i class="au-dot ok"></i><i class="au-dot low"></i><i class="au-dot out"></i></span>Semua status</button><button class="'+(auF==='rs'?'on':'')+'" data-a="auF" data-f="rs"><span class="au-fd"><i class="au-dot low"></i><i class="au-dot out"></i></span>Perlu restock'+(n?'<span class="cnt">'+n+'</span>':'')+'</button><button class="'+(auF==='rq'?'on':'')+'" data-a="auF" data-f="rq"><span class="au-fd">'+svg('arrowIn')+'</span>Request'+(nq?'<span class="cnt">'+nq+'</span>':'')+'</button></div>';
+ const n=CAT?auNeed(st):0;
+ const fSeg='<div class="seg sc au-seg"><button class="'+(auF==='all'?'on':'')+'" data-a="auF" data-f="all">Semua status</button><button class="'+(auF==='rs'?'on':'')+'" data-a="auF" data-f="rs">Perlu restock'+(n?'<span class="cnt">'+n+'</span>':'')+'</button></div>';
  const cSeg=auF==='all'&&cats.length?'<div class="seg sc au-seg">'+cats.map(c=>'<button class="'+(c===auCat?'on':'')+'" data-a="auCat" data-c="'+esc(c)+'">'+esc(c)+'</button>').join('')+'</div>':'';
  const notes=(catErr?'<div class="note">'+esc(catErr)+'</div>':'')+(syncOn()&&S.codeV&&S.codeV<21?'<div class="note">Status audit tersimpan di tablet ini, tapi belum bisa dikirim: Apps Script (Code.gs) di Google Sheet perlu diperbarui ke versi terbaru.</div>':'');
  let body;
  if(!CAT)body='<div class="au-empty">'+(catBusy||!catErr?'Memuat katalog wismir.id…':'Katalog belum ada di tablet ini.')+'</div>';
  else if(auF==='rs')body=auRestock(st);
- else if(auF==='rq')body=auRequests(st);
  else{const P=CAT.map((p,i)=>({p:p,i:i})).filter(x=>x.p.kat===auCat);body=P.length?'<div class="au-grid">'+P.map(x=>auCard(st,x.p,x.i)).join('')+'</div>':'<div class="au-empty">Tidak ada produk di kategori ini.</div>'}
  return '<section class="panel"><div class="ph"><h2>Audit · '+esc(st)+'</h2><button class="lnk" data-a="auReload">'+(catBusy?'Memuat…':'Muat ulang')+'</button></div>'+
   '<div class="au-tools">'+fSeg+cSeg+'</div>'+notes+body+'</section>';
@@ -1297,18 +1331,11 @@ function auRestock(st){
  const G=CAT.map((p,i)=>({p:p,i:i,ix:p.foto.map((f,j)=>j).filter(j=>auW(st,p,p.foto[j])!=='ok')})).filter(g=>g.ix.length);
  return '<div class="au-sub">Variasi berstatus Kurang atau Habis di '+esc(st)+'. Ketuk foto untuk ubah status.</div>'+(G.length?G.map(g=>'<section class="au-grp"><div class="au-gh"><b>'+esc(g.p.nama)+'</b><span>'+esc(g.p.kat)+'</span><span>'+g.ix.length+' dari '+g.p.foto.length+' variasi</span></div><div class="au-rgrid">'+g.ix.map(j=>auRc(st,g.p,g.i,j)).join('')+'</div></section>').join(''):'<div class="au-empty">Semua variasi di '+esc(st)+' cukup.</div>');
 }
-function auRequests(st){
- const G=auReqList(st);
- return '<div class="au-sub">Barang yang diminta untuk dikirim ke '+esc(st)+'. Minta barang lewat tombol Request di pop up. Status tidak berubah.</div>'+(G.length?G.map(g=>'<section class="au-grp"><div class="au-gh"><b>'+esc(g.p.nama)+'</b><span>'+esc(g.p.kat)+'</span><span>'+g.ix.length+' variasi</span></div><div class="au-rgrid">'+g.ix.map(x=>auRq(st,g.p,g.i,x)).join('')+'</div></section>').join(''):'<div class="au-empty">Belum ada request untuk '+esc(st)+'.</div>');
-}
-function auRq(st,p,i,x){const f=p.foto[x.j];
- return '<div class="au-rc rq"><button class="au-pic" data-a="auOpen" data-k="'+i+'-'+x.j+'" aria-label="Buka '+esc(p.nama)+' variasi '+(x.j+1)+'">'+auImg(f)+'<span class="au-bdg rqb">Request</span></button><div class="au-rb"><b>Foto '+(x.j+1)+'</b><div class="au-rh"><span>Size</span><span>Dari</span><span></span></div>'+
-  x.zs.map(z=>{const b=auBest(st,f,z),t=auReqT(st,f,z);return '<div class="au-rr"><span class="au-szc"><span class="'+auOf(st,f,z)+'">'+(z==='all'?'All':esc(z))+'</span></span>'+(b?'<span class="au-bst"><i class="au-dot '+b.s+'"></i>'+esc(b.x)+' <em>'+dm(t)+'</em></span>':'<span class="au-bst none">Habis di semua toko</span>')+'<button class="au-rx" data-a="auReqDel" data-k="'+i+'-'+x.j+'" data-z="'+esc(z)+'" aria-label="Batalkan request size '+esc(z)+'">'+svg('x')+'</button></div>'}).join('')+'</div></div>'}
 function auRc(st,p,i,j){const f=p.foto[j];
  return '<div class="au-rc"><button class="au-pic" data-a="auOpen" data-k="'+i+'-'+j+'" aria-label="Ubah status '+esc(p.nama)+' variasi '+(j+1)+'">'+auImg(f)+'<span class="au-bdg">Restock</span></button><div class="au-rb"><b>Foto '+(j+1)+'</b><div class="au-rh"><span>Size</span><span>Dari</span></div>'+
   auSz(p).map(z=>{const s=auOf(st,f,z),b=s==='ok'?null:auBest(st,f,z);return '<div class="au-rr"><span class="au-szc"><span class="'+s+'">'+(z==='all'?'All':esc(z))+'</span></span>'+(s==='ok'?'<span class="au-bst none">–</span>':b?'<span class="au-bst"><i class="au-dot '+b.s+'"></i>'+esc(b.x)+'</span>':'<span class="au-bst none">Habis di semua toko</span>')+'</div>'}).join('')+'</div></div>'}
 // pop up
-function auPopHtml(){
+function auPopHtml(){auEager=60;
  const a=auK.split('-'),i=+a[0],j=+a[1],p=(CAT||[])[i];if(!p)return '';const f=p.foto[j],n=p.foto.length,st=auStore(),sz=auSz(p),one=sz[0]==='all';
  const btns=z=>{const cur=auOf(st,f,z);const rq=auReqT(st,f,z);return ['ok','low','out'].map(s=>'<button class="'+s+(cur===s?' on':'')+'" data-a="auSet" data-z="'+esc(z)+'" data-s="'+s+'" aria-pressed="'+(cur===s)+'"><i class="au-dot '+s+'"></i>'+AU_LBL[s]+'</button>').join('')+'<button class="rq'+(rq?' on':'')+'" data-a="auReq" data-z="'+esc(z)+'" aria-pressed="'+(!!rq)+'">Request</button>'};
  const nav=n>1?'<button class="au-nav l" data-a="auGo" data-d="-1" aria-label="Variasi sebelumnya">‹</button><button class="au-nav r" data-a="auGo" data-d="1" aria-label="Variasi berikutnya">›</button>':'';
@@ -1319,7 +1346,7 @@ function auPopHtml(){
   (oth?'<div class="au-lab">Toko lain</div><div class="au-ol">'+oth+'</div>':'')+'<button class="au-done" data-a="auClose">Selesai</button></div>';
 }
 function auPop(){let o=$('#aupop');if(!o){o=document.createElement('div');o.id='aupop';o.className='au-pop';o.hidden=true;o.setAttribute('data-a','auBg');o.innerHTML='<div class="au-dlg" role="dialog" aria-modal="true" aria-labelledby="auT" id="audlg"></div>';document.body.appendChild(o)}return o}
-function auShow(){const o=auPop();if(!auK||!CAT||tab!=='audit'||!ownerOK){o.hidden=true;auK=null;return}const h=auPopHtml();if(!h){auClose();return}o.hidden=false;$('#audlg').innerHTML=h}
+function auShow(){const o=auPop();if(!auK||!CAT||tab!=='audit'){o.hidden=true;auK=null;return}const h=auPopHtml();if(!h){auClose();return}o.hidden=false;$('#audlg').innerHTML=h;hiSwap($('#audlg'));auPre()}
 function auClose(){auK=null;auPop().hidden=true;if(auOpener&&document.body.contains(auOpener))auOpener.focus();auOpener=null}
 function auGoTo(j){const a=auK.split('-'),p=CAT[+a[0]],n=p.foto.length;auK=a[0]+'-'+(((j%n)+n)%n);auShow();const b=$('#audlg .au-th.on')||$('#audlg .au-st button');if(b)b.focus()}
 A.auOpen=el=>{auK=el.dataset.k;auOpener=el;auShow();const b=$('#audlg .au-st .on')||$('#audlg .au-st button');if(b)b.focus()};
@@ -1329,7 +1356,7 @@ A.auGo=el=>{if(!auK)return;const j=+auK.split('-')[1];auGoTo(el.dataset.j!=null?
 A.auSet=el=>{
  if(!auK)return;const a=auK.split('-'),p=CAT[+a[0]],f=p.foto[+a[1]],st=auStore(),id=auId(st,f);
  let r=S.audit.find(x=>x.id===id);if(!r){r={id:id,store:st,prod:p.nama,foto:f,z:{}};S.audit.push(r)}
- r.z=Object.assign({},r.z);r.z[el.dataset.z]=el.dataset.s;r.prod=p.nama;r.t=Date.now();r.by='Owner';
+ r.z=Object.assign({},r.z);r.z[el.dataset.z]=el.dataset.s;r.prod=p.nama;r.t=Date.now();r.by=auBy();
  enqueue('POS Audit',r);save();kick(1500);render();auShow();
  const b=$('#audlg [data-z="'+el.dataset.z+'"][data-s="'+el.dataset.s+'"]');if(b)b.focus();
  toast(p.nama+' variasi '+(+a[1]+1)+(el.dataset.z==='all'?'':' size '+el.dataset.z)+': '+AU_LBL[el.dataset.s]);
@@ -1337,11 +1364,48 @@ A.auSet=el=>{
 function auReqSet(k,z,on){
  const a=k.split('-'),p=CAT[+a[0]],f=p.foto[+a[1]],st=auStore(),id=auId(st,f);
  let r=S.audit.find(x=>x.id===id);if(!r){if(!on)return;r={id:id,store:st,prod:p.nama,foto:f,z:{}};S.audit.push(r)}
- r.z=Object.assign({},r.z);if(on)r.z['q:'+z]=Date.now();else delete r.z['q:'+z];r.prod=p.nama;r.t=Date.now();r.by='Owner';
+ r.z=Object.assign({},r.z);if(on){r.z['q:'+z]=Date.now();(S.rqSeen=S.rqSeen||{})[rqKey(r,z)]=1}else delete r.z['q:'+z];r.prod=p.nama;r.t=Date.now();r.by=auBy();
  enqueue('POS Audit',r);save();kick(1500);render();auShow();
  toast(on?'Request: '+p.nama+' variasi '+(+a[1]+1)+(z==='all'?'':' size '+z):'Request dibatalkan')}
 A.auReq=el=>{if(!auK)return;const a=auK.split('-'),f=CAT[+a[0]].foto[+a[1]];auReqSet(auK,el.dataset.z,!auReqT(auStore(),f,el.dataset.z))};
-A.auReqDel=el=>auReqSet(el.dataset.k,el.dataset.z,false);
+// Request pop up (owner 2026-11-29): a button beside the main menu, lists the requests of ALL stores (for every store)
+function rqAll(){const L=auStores(),by={};
+ S.audit.forEach(r=>{const zs=Object.keys(r.z||{}).filter(k=>k.slice(0,2)==='q:'&&+r.z[k]).map(k=>k.slice(2));if(zs.length)(by[r.store]=by[r.store]||[]).push({r:r,zs:zs})});
+ return L.filter(x=>by[x]).concat(Object.keys(by).filter(x=>L.indexOf(x)<0)).map(st=>({st:st,items:by[st].sort((a,b)=>b.r.t-a.r.t)}))}
+const rqCount=()=>rqAll().reduce((n,g)=>n+g.items.reduce((m,x)=>m+x.zs.length,0),0);
+const RQ_ORD=['XXS','XS','S','M','L','XL','XXL','3XL','XXXL','4XL','ALL'];
+function rqSort(r,zs){const p=(CAT||[]).find(q=>q.foto.indexOf(r.foto)>=0),ps=p?auSz(p):[];
+ const k=z=>{const i=ps.indexOf(z);if(i>=0)return i;const j=RQ_ORD.indexOf(String(z).toUpperCase());return 100+(j>=0?j:50)};
+ return zs.slice().sort((a,b)=>k(a)-k(b)||String(a).localeCompare(String(b)))}
+function rqItem(st,x){const r=x.r,zs=rqSort(r,x.zs);
+ const chips=zs.map(z=>'<button class="rq-chip" data-a="rqDel" data-id="'+esc(r.id)+'" data-z="'+esc(z)+'" aria-label="Batalkan request size '+esc(z==='all'?'All':z)+'">'+(z==='all'?'All':esc(z))+'</button>').join('');
+ const warn=zs.filter(z=>!auBest(st,r.foto,z)).map(z=>'<div class="rq-w">'+(z==='all'?'':'Size '+esc(z)+': ')+'habis di semua toko</div>').join('');
+ return '<div class="rq-c'+(x.fresh?' fresh':'')+'"><div class="rq-ph" data-a="rqZoom" data-id="'+esc(r.id)+'" role="button" tabindex="0" aria-label="Perbesar foto '+esc(r.prod||'')+'">'+auImg(r.foto)+'<div class="rq-sz">'+chips+'</div><button class="rq-del" data-a="rqDelAll" data-id="'+esc(r.id)+'" aria-label="Hapus semua request foto ini">'+svg('x')+'</button>'+(x.fresh?'<span class="rq-new">Baru</span>':'')+'</div><div class="rq-cb"><b>'+esc(r.prod||'Produk')+'</b>'+warn+'</div></div>'}
+const rqKey=(r,z)=>r.id+'|'+z+'|'+(+r.z['q:'+z]||0);
+// what this tablet has already shown (S.rqSeen) decides which requests are "Baru"; they stay marked while the page is open and lead the list
+function rqSeenSort(G){const seen=S.rqSeen||{},next={};let ch=false;
+ G.forEach(g=>g.items.forEach(x=>x.zs.forEach(z=>{const k=rqKey(x.r,z);next[k]=1;if(!seen[k]){rqNew.add(k);ch=true}})));
+ if(ch||Object.keys(seen).length!==Object.keys(next).length){S.rqSeen=next;save()}
+ G.forEach(g=>{g.items.forEach(x=>{x.fresh=x.zs.some(z=>rqNew.has(rqKey(x.r,z)))});g.items.sort((a,b)=>(b.fresh-a.fresh)||(b.r.t-a.r.t));g.fresh=g.items.some(x=>x.fresh)});
+ return G.slice().sort((a,b)=>(b.fresh-a.fresh))}
+function viewRq(){auEager=12;const G=rqSeenSort(rqAll());
+ return '<section class="panel rq-pg"><div class="ph"><h2>Request barang</h2><span>Dari semua toko</span></div>'+
+  (G.length?G.map(g=>'<section class="au-grp"><div class="au-gh"><b>Untuk '+esc(g.st)+'</b><span>'+g.items.reduce((m,x)=>m+x.zs.length,0)+' request</span></div><div class="au-rgrid">'+g.items.map(x=>rqItem(g.st,x)).join('')+'</div></section>').join(''):'<div class="au-empty">Belum ada request. Minta barang lewat tombol Request di halaman Audit.</div>')+'</section>'}
+A.rqOpen=()=>go('rq');
+A.rqDel=el=>twoTap(el,'Batalkan?',()=>{const r=S.audit.find(x=>x.id===el.dataset.id);if(!r)return;
+ r.z=Object.assign({},r.z);delete r.z['q:'+el.dataset.z];r.t=Date.now();r.by=auBy();
+ enqueue('POS Audit',r);save();kick(1500);render();toast('Request dibatalkan')});
+let rqZ=null;
+function rqZoomShow(){let o=$('#rqzoom');if(!o){o=document.createElement('div');o.id='rqzoom';o.className='au-pop';o.hidden=true;o.setAttribute('data-a','rqZoomClose');document.body.appendChild(o)}
+ const r=rqZ&&S.audit.find(x=>x.id===rqZ);if(!r){o.hidden=true;rqZ=null;return}
+ const zs=rqSort(r,Object.keys(r.z||{}).filter(k=>k.slice(0,2)==='q:'&&+r.z[k]).map(k=>k.slice(2)));
+ o.innerHTML='<div class="rq-zc">'+auImg(r.foto,true)+'<div class="rq-zt"><b>'+esc(r.prod||'Produk')+'</b><span>Untuk '+esc(r.store)+(zs.length?' · Size '+zs.map(z=>z==='all'?'All':esc(z)).join(', '):'')+'</span></div></div><button class="rq-zx" data-a="rqZoomClose" aria-label="Tutup">'+svg('x')+'</button>';o.hidden=false;hiSwap(o)}
+A.rqZoom=el=>{rqZ=el.dataset.id;rqZoomShow()};
+A.rqZoomClose=()=>{rqZ=null;rqZoomShow()};
+document.addEventListener('keydown',e=>{if(rqZ&&e.key==='Escape'){A.rqZoomClose();e.stopPropagation()}},true);
+A.rqDelAll=el=>twoTap(el,'Hapus?',()=>{const r=S.audit.find(x=>x.id===el.dataset.id);if(!r)return;
+ r.z=Object.assign({},r.z);Object.keys(r.z).forEach(k=>{if(k.slice(0,2)==='q:')delete r.z[k]});r.t=Date.now();r.by=auBy();
+ enqueue('POS Audit',r);save();kick(1500);render();toast('Request dihapus')});
 A.auF=el=>{auF=el.dataset.f;render()};
 A.auCat=el=>{auCat=el.dataset.c;render()};
 A.auReload=()=>{catErr='';catLoad(true);render()};
