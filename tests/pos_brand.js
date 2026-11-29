@@ -22,7 +22,7 @@ S0.products.forEach((p,i)=>{p.brand=i%2?'wismir':'karmila';p.category=p.category
  ok(col.atasan==='rgb(226, 236, 250)'&&col.gamis==='rgb(253, 242, 204)'&&col.bawahan==='rgb(251, 225, 220)'&&col.oneset==='rgb(236, 226, 247)'&&col.hijab==='rgb(255, 255, 255)','card colour per category: Atasan blue, Gamis yellow, Bawahan red, Oneset purple, others white '+JSON.stringify(col));
  await p.screenshot({path:'kasir-brand.png'});
  // ---- Stok: brand picker + one-tap Simpan ----
- await p.tap('#menuBtn');await p.tap('#menu [data-t=stock]');await p.waitForTimeout(300);
+ await p.tap('#menu [data-t=stock]');await p.waitForTimeout(300);
  const n0=await p.evaluate(()=>window.__wismir.S.moves.length);
  await p.click('[data-a=mvStart][data-m=in]');await p.waitForTimeout(200);
  ok(await p.$eval('#mvB',e=>e.value)==='karmila','Brand picker next to Produk, Karmila chosen by default');

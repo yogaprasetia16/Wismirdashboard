@@ -46,7 +46,7 @@ const txt=s=>s.replace(/\s/g,' ');
  ok(await D.evaluate(()=>S.pos.stok.filter(m=>String(m.id).startsWith('op-')).length===3),'still one count move per product × location (replaced, not added)');
  // the tablet sees the counted stock
  const A=await (await br.newContext({viewport:{width:1280,height:800}})).newPage();A.on('pageerror',e=>errs.push('pos: '+e.message));
- await A.goto(B+'/pos.html');await A.click('#menuBtn');await A.click('#menu [data-t=owner]');await A.fill('#gpin','1234');await A.click('[data-a=gateOk]');await A.click('[data-a=osub][data-s=data]');
+ await A.goto(B+'/pos.html');await A.click('#ownBtn');await A.fill('#gpin','1234');await A.click('[data-a=gateOk]');
  await A.fill('#gsu',URL_);await A.fill('#gsp','9999');await A.click('[data-a=gsSave]');
  await until(()=>A.evaluate(()=>window.__wismir.S.moves.length===6),12000,'tablet');
  const ts=await A.evaluate(()=>{const S=window.__wismir.S;let n=0;S.moves.forEach(m=>{if(m.status==='void'||m.pid!=='pa')return;if(m.to==='Toko C6')n+=m.qty;if(m.from==='Toko C6')n-=m.qty});return n});

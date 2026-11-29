@@ -5,7 +5,7 @@ const B='http://localhost:8765',URL_=B+'/exec';
 const dump=async()=>(await (await fetch(B+'/dump')).json()).o;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function until(fn,ms=10000,label=''){const t=Date.now();while(Date.now()-t<ms){try{if(await fn())return true}catch(e){}await sleep(250)}throw new Error('timeout '+label)}
-const nav=async(pg,t)=>{await pg.click('#menuBtn');await pg.click('#menu [data-t='+t+']');await pg.waitForTimeout(200)};
+const nav=async(pg,t)=>{await pg.click(t==='home'?'#menuBtn':t==='owner'?'#ownBtn':'#menu [data-t='+t+']');await pg.waitForTimeout(200)};
 let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
 (async()=>{
  const br=await chromium.launch();const errs=[];
@@ -19,7 +19,7 @@ let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
  await until(async()=>{const o=await dump();return o.Stok&&o.Stok.v.length===3&&o.Store&&o.Store.v.length===2},10000,'dash push');
  // tablet
  const A=await (await br.newContext({viewport:{width:1280,height:800}})).newPage();A.on('pageerror',e=>errs.push('pos: '+e.message));
- await A.goto(B+'/pos.html');await nav(A,'owner');await A.fill('#gpin','1234');await A.click('[data-a=gateOk]');await A.click('[data-a=osub][data-s=data]');
+ await A.goto(B+'/pos.html');await nav(A,'owner');await A.fill('#gpin','1234');await A.click('[data-a=gateOk]');
  await A.fill('#gsu',URL_);await A.fill('#gsp','9999');await A.click('[data-a=gsSave]');
  await until(()=>A.evaluate(()=>window.__wismir.S.products.length===2&&window.__wismir.S.cfg.store==='Toko A'),10000,'tablet lists');
  const ids=await A.evaluate(()=>Object.fromEntries(window.__wismir.S.products.map(p=>[p.name,p.id])));

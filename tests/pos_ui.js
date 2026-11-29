@@ -23,25 +23,28 @@ let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
  // ---------- navigation ----------
  ok(!(await p.$('#side'))&&!(await p.$('#bot')),'side rail and bottom bar are gone');
  ok((await p.textContent('#menuBtn')).includes('Shift'),'logo shows the current page (Shift)');
+ // menu = a bar next to the logo (owner 2026-11-29): always visible, Shift = the logo, Owner = the round lock button
+ ok(await p.isVisible('#menu'),'menu is a bar that is always visible (no drop-down)');
+ const items=await p.$$eval('#menu .mi',b=>b.map(x=>x.textContent.trim()));
+ ok(items.join()==='Kasir,Struk,Stok,Audit','menu items: '+items.join(', '));
+ const h=await p.$eval('#menu .mi',b=>b.getBoundingClientRect().height);ok(h>=36,'menu items are touch targets ('+h+' px)');
  const cdp=await ctx.newCDPSession(p);await cdp.send('Emulation.setCPUThrottlingRate',{rate:6});
- const ms=await p.evaluate(()=>{const b=document.querySelector('#menuBtn'),t0=performance.now();b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0}));return document.querySelector('#menu').classList.contains('open')?Math.round(performance.now()-t0):-1});
- ok(ms>=0&&ms<50,'menu opens immediately on touch ('+ms+' ms at 6x slower CPU)');
+ const ms=await p.evaluate(async()=>{const b=document.querySelector('#menu [data-t=stock]'),t0=performance.now();b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0}));await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));return document.querySelector('#curTab').textContent==='Stok'?Math.round(performance.now()-t0):-1});
+ ok(ms>=0&&ms<120,'menu item reacts on touch-down ('+ms+' ms at 6x slower CPU)');
  await cdp.send('Emulation.setCPUThrottlingRate',{rate:1});
- await p.evaluate(()=>document.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0})));
- ok(!(await p.isVisible('#menu')),'touching outside closes the menu');
- const items=await (async()=>{await p.tap('#menuBtn');await p.waitForTimeout(200);return p.$$eval('#menu .mi',b=>b.map(x=>x.textContent.trim()))})();
- ok(items.join()==='Shift,Kasir,Struk,Stok,Owner','menu items: '+items.join(', '));
- const h=await p.$eval('#menu .mi',b=>b.getBoundingClientRect().height);ok(h>=56,'menu items are big touch targets ('+h+' px)');
- await p.tap('#menu [data-t=stock]');await p.waitForTimeout(300);
- ok(!(await p.isVisible('#menu'))&&(await p.textContent('#menuBtn')).includes('Stok')&&(await p.textContent('#app')).includes('Stok inventaris'),'tapping "Stok" closes the menu and opens Stok');
- await p.tap('#menuBtn');await p.tap('#menu [data-t=owner]');await p.waitForTimeout(400);
+ await p.waitForTimeout(300);
+ ok((await p.textContent('#menuBtn')).includes('Stok')&&(await p.textContent('#app')).includes('Stok inventaris'),'tapping "Stok" opens Stok');
+ await p.tap('#menuBtn');await p.waitForTimeout(300);
+ ok((await p.textContent('#menuBtn')).includes('Shift')&&await p.$eval('#menuBtn',b=>b.classList.contains('on')),'tapping the logo opens Shift');
+ ok(!(await p.$('#eye'))&&await p.$eval('#kpis',e=>getComputedStyle(e).display==='none'),'no eye button and no sales figures in the header');
+ await p.tap('#ownBtn');await p.waitForTimeout(400);
  ok(await p.isVisible('#gpin'),'menu → Owner opens the PIN sheet and it stays open');
  await p.fill('#gpin','0000');await p.click('[data-a=gateOk]');ok(await p.evaluate(()=>window.__snd.includes('tone')),'error tone on wrong PIN');
  ok(await p.evaluate(()=>window.__snd.filter(x=>x==='tap').length>=3),'tap sound on button presses');
  await p.fill('#gpin','1234');await p.click('[data-a=gateOk]');await p.waitForTimeout(300);
- await p.click('#menuBtn');ok((await p.textContent('#menu')).includes('aktif'),'menu shows owner mode is active');await p.click('#menuBtn');
+ ok(await p.$eval('#ownBtn',b=>b.classList.contains('act')),'owner button shows owner mode is active');
  // ---------- printer settings ----------
- await p.click('[data-a=osub][data-s=data]');
+ 
  await p.click('[data-a=prMode][data-v=bt]');await p.click('[data-a=prConnect]');await p.waitForTimeout(200);
  const ro=await p.evaluate(()=>JSON.stringify(window.__reqOpts));
  ok(ro.includes('00001101-0000-1000-8000-00805f9b34fb'),'Sambungkan printer asks Chrome for a Bluetooth serial (SPP) printer');
@@ -61,7 +64,7 @@ let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
  ok(rt.includes('Terima kasih')&&rt.includes('Barang yang sudah dibeli tidak dapat ditukar'),'printed receipt: footer on two lines');
  // ---------- sale: price sheet layout, auto print + drawer ----------
  await p.click('[data-a=ownerOff]');
- await p.tap('#menuBtn');await p.tap('#menu [data-t=home]');await p.waitForTimeout(300);
+ await p.tap('#menuBtn');await p.waitForTimeout(300);
  await p.click('[data-a=tgStaff]');await p.fill('#cashStart','0');await p.click('[data-a=openShift]');await p.waitForTimeout(300);
  // a product that already has frequently used prices (the case that pushed the button down)
  const pid=await p.evaluate(()=>{const S=window.__wismir.S,id=S.products[0].id;S.prices[id]={150000:{n:5,t:1},175000:{n:3,t:2},200000:{n:2,t:3},250000:{n:1,t:4},99000:{n:1,t:5}};return id});
@@ -97,7 +100,7 @@ let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
  pr=await p.evaluate(()=>window.__printed.pop());ok(pr&&!pr.slice(0,8).join().includes('27,112'),'transfer sale: receipt printed, drawer stays closed');
  await p.click('#sheet [data-a=x]');
  // cash in opens drawer
- await p.tap('#menuBtn');await p.tap('#menu [data-t=home]');await p.waitForTimeout(300);
+ await p.tap('#menuBtn');await p.waitForTimeout(300);
  await p.click('[data-a=kas][data-t=in]');await p.fill('#kv','5000');await p.click('[data-a=kasSave]');await p.waitForTimeout(200);
  pr=await p.evaluate(()=>window.__printed.pop());ok(pr&&pr.join().includes('27,112,0,25,250'),'Tambah kas opens the drawer');
  // RawBT fallback builds an intent link
