@@ -88,7 +88,7 @@ const errs=[];
  ok(await P.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'phone 360 px: Request page fits');
  await P.click('.rq-ph img');await P.waitForSelector('#rqzoom:not([hidden])');
  ok((await P.textContent('.rq-zt')).includes('Toko B'),'tap a photo: it opens big with its name and store');
- await P.click('#rqzoom');
+ await P.click('#rqzoom .rq-zx');
  await P.screenshot({path:'/tmp/pos-audit-request.png'});
  await P.click('.rq-del');await P.click('.rq-del');ok(!!(await P.$('.au-empty')),'red X (two taps): the request is gone');
  await P.click('#menu [data-t=audit]');await P.waitForSelector('.au-card');
