@@ -33,7 +33,7 @@ const errs=[];
 
  const A=await tablet(br,{width:1280,height:800},'Toko A');
  await A.click('[data-a=ownerOff]');await A.waitForTimeout(200);
- const m=await menu(A);ok(m.join()==='pos,rc,stock,audit','Audit is in the menu without owner mode: '+m.join(','));
+ const m=await menu(A);ok(m.join()==='pos,rc,stock,audit,rq,owner','Audit is in the menu without owner mode: '+m.join(','));
  ok(await A.isVisible('#menu [data-t=rq]'),'Request is in the menu without owner mode');
  await A.click('#menu [data-t=audit]');
  await A.waitForSelector('.au-card',{timeout:10000});

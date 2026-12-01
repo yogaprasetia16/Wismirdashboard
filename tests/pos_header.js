@@ -17,8 +17,8 @@ const PIX='<svg xmlns="http://www.w3.org/2000/svg" width="30" height="40"><rect 
   await p.goto(B+'/pos.html');await p.waitForTimeout(500);
   const w=vp.width+' px: ';
   // header: logo icon = sync, store name beside "wismir", menu always visible as plain text, no eye, no sales figures
-  const o=await p.evaluate(()=>{const g=q=>document.querySelector(q).getBoundingClientRect();return {lm:g('#lm').left,title:g('.lt1').left,st:g('#stlbl').left,menu:g('#menu').left,menuV:getComputedStyle(document.querySelector('#menu')).display,bg:getComputedStyle(document.querySelector('#menu')).backgroundColor}});
-  ok(o.title>o.lm&&o.st>o.title&&o.menu>o.st&&o.menuV==='flex',w+'header order: logo icon, wismir + store name, menu (always visible)');
+  const o=await p.evaluate(()=>{const g=q=>document.querySelector(q).getBoundingClientRect();return {lm:g('#lm').left,title:g('.lt1').left,st:g('#stlbl').left,menu:innerWidth>860?g('#menu').left:g('#stlbl').right+1,menuTop:g('#menu').top,stBottom:g('#stlbl').bottom,wide:innerWidth>860,menuV:getComputedStyle(document.querySelector('#menu')).display,bg:getComputedStyle(document.querySelector('#menu')).backgroundColor}});
+  ok(o.title>o.lm&&o.st>o.title&&o.menu>o.st&&(o.wide||o.menuTop>o.stBottom)&&o.menuV==='flex',w+'header order: logo icon, wismir + store name, menu (always visible)');
   ok(o.bg==='rgba(0, 0, 0, 0)',w+'menu has no black block behind it');
   ok(!(await p.$('#eye'))&&!(await p.$('#syncBtn'))&&!(await p.$('#ownBtn'))&&!(await p.$('#rqBtn'))&&await p.$eval('#kpis',e=>getComputedStyle(e).display==='none'),w+'no eye / sync / lock / Request buttons in the header, no sales figures');
   ok((await p.$$eval('#menu .mi',b=>b.map(x=>x.dataset.t))).join()==='pos,rc,stock,audit,rq,owner'&&(await p.$$eval('#menu .mi svg',b=>b.every(x=>getComputedStyle(x).display==='none'))),w+'menu: Kasir, Struk, Stok, Audit, Request, Owner as text only (Shift = the word wismir)');
