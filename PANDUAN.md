@@ -119,18 +119,19 @@ Setelah tablet mulai dipakai, jangan mengganti alamat POS (misalnya mengganti na
 
 **Dashboard** bisa dipasang dengan cara yang sama di HP atau laptop (Chrome: ikon install di address bar, atau menu → Install).
 
-**Tanpa install:** di POS ada tombol **layar penuh** (ikon kotak sudut) di kanan atas. Tombol ini hilang otomatis kalau POS sudah dibuka sebagai aplikasi.
+**Tanpa install:** di **Owner → Data** (mode owner) ada tombol **Layar penuh**. Tombol ini hilang otomatis kalau POS sudah dibuka sebagai aplikasi.
 
 **Bonus:** setelah POS pernah dibuka sekali, POS tetap bisa dibuka walaupun internet toko mati. Transaksi tetap tersimpan di tablet dan dikirim saat internet kembali. Saat online, POS selalu mengambil versi terbaru.
 
 ## 7. Menu POS
 
-Pindah halaman dilakukan dari bagian atas layar (sejak 29-11-2026):
-- **Shift**: ketuk logo atau tulisan **wismir** di kiri atas. Di bawahnya tertulis halaman yang sedang dibuka.
-- **Kasir, Struk, Stok, Audit**: bar hitam di samping logo. Halaman yang sedang dibuka berwarna kuning. Di layar yang sempit, bar ini turun ke baris sendiri di bawah ikon-ikon.
-- **Request**: tombol bulat hitam di kanan Audit, dengan angka merah jumlah request.
-- **Owner**: ikon gembok di paling kanan. Ketuk lalu isi PIN. Saat mode owner aktif gemboknya terbuka dan hijau. Ketuk gembok sekali lagi di halaman Owner untuk keluar dari mode owner.
-- **Sinkron**: tombol bulat dengan dua panah di kiri ikon layar penuh. Ketuk untuk langsung mengirim dan mengambil data; ikonnya berputar selama proses. Angka kuning berarti ada data yang menunggu dikirim, angka merah atau tanda seru berarti pengiriman terakhir gagal (akan dicoba lagi sendiri).
+Pindah halaman dilakukan dari bagian atas layar (diubah 01-12-2026):
+- **Shift**: ketuk tulisan **wismir** di kiri atas. Di bawahnya tertulis halaman yang sedang dibuka. Di sebelah tulisan wismir ada label kecil nama toko tablet ini.
+- **Kasir, Struk, Stok, Audit, Request, Owner**: menu berupa tulisan di samping logo, selalu tampil. Halaman yang sedang dibuka berwarna kuning. Di layar yang sempit (HP), menu turun ke baris sendiri di bawah logo.
+- **Request**: dengan angka jumlah request. Kalau sedang di halaman lain, angka merah muncul di ikon logo.
+- **Owner**: ketuk lalu isi PIN. Saat mode owner aktif tulisannya hijau. Ketuk **Owner** sekali lagi di halaman Owner untuk keluar dari mode owner.
+- **Sinkron**: ketuk **ikon logo** di kiri atas untuk langsung mengirim dan mengambil data; ikonnya berputar selama proses. Angka kecil di pojok kanan bawah ikon berarti ada data yang menunggu dikirim (merah atau tanda seru berarti pengiriman terakhir gagal, akan dicoba lagi sendiri).
+- **Ganti toko** dan **Layar penuh**: ada di **Owner → Data** (mode owner), tidak lagi di bagian atas.
 - Kalau keranjang berisi barang dan Anda sedang di halaman lain, menu Kasir menampilkan angka jumlah barangnya.
 
 ## 8. Printer struk + laci uang (Kassen BT-P3200 atau printer Bluetooth lain)
@@ -566,7 +567,7 @@ Request dipakai supaya toko lain tahu **toko mana butuh barang apa, lengkap deng
 
 Cara pakai:
 1. Di Audit, ketuk kartu produk. Di pop up, tiap size punya tombol ke-4 **Request** (garis putus-putus biru). Ketuk untuk meminta size itu, ketuk lagi untuk membatalkan. Status Cukup/Kurang/Habis tidak berubah.
-2. Ketuk tombol bulat hitam di kanan **Audit** untuk membuka halaman **Request barang**. Isinya request dari **semua toko**, dikelompokkan "Untuk Toko A", "Untuk Toko B", dan seterusnya. Angka merah di tombol itu adalah jumlah request.
+2. Ketuk menu **Request** (di sebelah **Audit**) untuk membuka halaman **Request barang**. Isinya request dari **semua toko**, dikelompokkan "Untuk Toko A", "Untuk Toko B", dan seterusnya. Angka merah di tombol itu adalah jumlah request.
 3. Ketuk foto untuk melihatnya besar. Ketuk pil biru berisi size (misalnya **M**) lalu ketuk lagi "Batalkan?" untuk membatalkan size itu. Tombol bulat merah bersilang di pojok foto menghapus semua request foto itu (dua ketukan).
 4. Request yang belum pernah ditampilkan di tablet itu diberi tanda merah **Baru** dan tampil paling depan.
 

@@ -26,24 +26,26 @@ svg{stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-l
 .hd{display:flex;align-items:center;gap:16px}
 .logo.on .lt small{color:var(--ink);font-weight:800}.logo{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;letter-spacing:-.03em;border:0;background:none;color:var(--ink);font-family:inherit;padding:6px 10px 6px 6px;margin:-6px 0 -6px -6px;border-radius:18px;cursor:pointer;position:relative;text-align:left}
 .logo:active,.logo[aria-expanded=true]{background:var(--seg)}
-.lt{display:flex;flex-direction:column;line-height:1.05}.lt small{font-size:12.5px;font-weight:600;letter-spacing:0;color:var(--mute);margin-top:3px}
-.chev{width:28px;height:28px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;margin-left:4px;flex:none}.chev svg{width:15px;height:15px;stroke-width:2.4;transition:transform .15s}
-.logo[aria-expanded=true] .chev svg{transform:rotate(180deg)}
+.lt{display:flex;flex-direction:column;line-height:1.05}.lt1{display:flex;align-items:center;gap:8px}.stp{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;letter-spacing:0;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px 8px 3px 7px;line-height:1.1}.stp i{width:6px;height:6px;border-radius:50%;background:var(--green);flex:none}.lt small{font-size:12.5px;font-weight:600;letter-spacing:0;color:var(--mute);margin-top:3px}
+
+
 #lbd{position:absolute;top:-2px;left:34px;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--amber);color:#16181b;font-size:11.5px;font-weight:700;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 /* navigation menu: opens from the logo */
-.menu{display:flex;gap:6px;background:var(--dark);border-radius:24px;padding:4px;margin:0;flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}.menu::-webkit-scrollbar{display:none}
+.menu{display:flex;gap:4px;background:none;border-radius:24px;padding:0;margin:0 0 0 6px;flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}.menu::-webkit-scrollbar{display:none}
+
 @keyframes mnu{from{opacity:0;transform:translateY(-6px)}}
-.mi{display:flex;align-items:center;gap:7px;flex:0 0 auto;justify-content:center;position:relative;white-space:nowrap;height:38px;padding:0 13px;border:0;border-radius:15px;background:none;color:#e9edef;font-family:inherit;font-size:13.5px;font-weight:600;cursor:pointer;text-align:left}
-.mi svg{width:18px;height:18px;flex:none}
-.mi:active{background:rgba(255,255,255,.1)}
-.mi.on{background:var(--amber);color:#16181b;border-radius:99px}
+.mi{display:flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;position:relative;white-space:nowrap;height:38px;padding:0 15px;border:0;border-radius:99px;background:none;color:var(--ink);font-family:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.mi svg{display:none}
+@media (max-width:860px){.hd{flex-wrap:wrap}.logo{order:1}.hr2{order:2;margin-left:auto}.menu{order:3;flex:1 1 100%;margin:0}.mi{flex:1 1 0;padding:0 4px;font-size:13px}}
+.mi.act:not(.on){color:var(--green)}.mi:active{background:rgba(0,0,0,.07)}
+.mi.on{background:var(--amber);color:#16181b}
 .mi .mb{margin-left:2px;min-width:24px;height:24px;padding:0 8px;border-radius:99px;background:var(--amber);color:#16181b;font-size:12.5px;display:grid;place-items:center}
 .mi.on .mb{background:#16181b;color:#fff}
 .lm{width:40px;height:40px;border-radius:13px;background:var(--dark);color:#fff;display:grid;place-items:center}.lm svg{width:20px;height:20px}
 .bd{background:var(--amber);color:#16181b;border-radius:99px;font-size:11px;font-weight:700;padding:1px 7px;margin-left:7px}
 .hr2{margin-left:auto;display:flex;align-items:center;gap:10px}
 .sync.own{background:var(--amber);border-color:transparent;color:#16181b}.sync.own i{background:#16181b!important}
-.sync{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:9px 15px;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink)}
+.sync#stChip:active{transform:none}.sync{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:9px 15px;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink)}
 .sync i{width:8px;height:8px;border-radius:50%;background:var(--green)}
 h1{font-size:38px;line-height:1.05;font-weight:700;letter-spacing:-.035em;margin:0}
 #kpis{display:flex;gap:26px;flex:1;justify-content:center;min-width:0}
@@ -178,8 +180,8 @@ h2{font-size:17px;font-weight:700;margin:0;letter-spacing:-.01em}
 @media print{body *{visibility:hidden}#rcpt,#rcpt *{visibility:visible}.sheet-bg{position:absolute!important;inset:auto!important;left:0;top:0;background:none!important;display:block!important}.sheet{background:none!important;padding:0!important;max-height:none!important;animation:none;border-radius:0}#rcpt{position:absolute;left:0;top:0;width:100%;margin:0;border-radius:0;padding:0}}
 .sync.prc i{background:var(--amber)}.sync.prc.on i{background:var(--green)}.sync.prc.wait i{background:none;width:12px;height:12px;margin:-2px;border:2px solid var(--amber);border-right-color:transparent;animation:prspin .7s linear infinite}
 @keyframes prspin{to{transform:rotate(360deg)}}
-#syncBtn{position:relative}.sbd{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;border-radius:10px;background:var(--amber);color:#16181b;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 5px;pointer-events:none}.sbd.bad{background:var(--red);color:#fff}
-#syncBtn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#syncBtn.spin svg{animation:prspin .9s linear infinite}
+#lm{position:relative}.sbd{position:absolute;bottom:-5px;right:-5px;min-width:19px;height:19px;border-radius:10px;background:var(--amber);color:#16181b;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 5px;pointer-events:none}.sbd.bad{background:var(--red);color:#fff}
+#lm.spin svg{animation:prspin .9s linear infinite}
 .sync.prc .pri{display:grid;place-items:center}.sync.prc .pri svg{width:18px;height:18px}
 @media (prefers-reduced-motion:reduce){.sync.prc.wait i{animation:none}}
 /* ---------- Audit (owner mode, 2026-11-27): photo variations from the wismir.id catalog, status per store per size ---------- */
@@ -259,8 +261,8 @@ h2{font-size:17px;font-weight:700;margin:0;letter-spacing:-.01em}
 .au-bst em{font-style:normal;color:var(--mute);font-weight:500;font-size:11px}
 .au-ol div{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;flex-wrap:wrap}.au-ol div:last-child{border-bottom:0}.au-ol b{white-space:nowrap}.au-ol em{font-style:normal;color:var(--mute);font-size:12px;margin-left:auto}
 .au-done{border:0;background:var(--green);color:#fff;border-radius:14px;padding:14px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
-@media (max-width:1060px){.hd{flex-wrap:wrap}.logo{order:1}.hr2{order:2}.navrow{order:3;flex-basis:100%;margin:0}.menu{flex:1 1 0}.mi{flex:1 1 0}}
-@media (max-width:640px){.mi{flex-direction:column;gap:3px;height:50px;padding:0 2px;font-size:11px;border-radius:15px}.mi svg{width:20px;height:20px}.mi .mb{position:absolute;top:3px;right:6px;min-width:19px;height:19px;font-size:11px;padding:0 5px}}
+
+
 @media (max-width:520px){.au-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.au-rgrid{grid-template-columns:minmax(0,1fr)}
  .au-pop{place-items:end center}.au-dlg{grid-template-columns:minmax(0,1fr);grid-template-rows:34% minmax(0,1fr);border-radius:24px 24px 0 0;width:100%;padding-bottom:env(safe-area-inset-bottom,0px)}
  .au-bd{padding:16px}.au-th{width:30px;border-radius:7px}.au-ths{bottom:8px;gap:5px}.au-st button .au-dot{display:none}.au-st{gap:5px}.au-st button{font-size:12.5px;padding:12px 0;min-width:0}.au-szr .au-st button{font-size:12px;padding:10px 0}.au-szr{grid-template-columns:40px minmax(0,1fr)}.au-ol em{width:100%;margin-left:0}}
@@ -269,10 +271,11 @@ h2{font-size:17px;font-weight:700;margin:0;letter-spacing:-.01em}
 <body>
 <div class="wrap">
  <header class="hd">
-  <button class="logo" id="menuBtn" title="Shift" aria-label="Shift"><span class="lm" id="lm"></span><span class="lt">wismir<small id="curTab"></small></span><span id="lbd" style="display:none"></span></button>
-  <div class="navrow"><nav class="menu" id="menu" aria-label="Menu utama"></nav><button class="eye" id="rqBtn" data-a="rqOpen" aria-label="Request barang" title="Request barang"></button></div>
+  <button class="logo" id="menuBtn" title="Shift"><span class="lm" id="lm"></span><span class="lt"><span class="lt1">wismir<span class="stp" title="Toko tablet ini"><i></i><span id="stlbl"></span></span></span><small id="curTab"></small></span><span id="lbd" style="display:none"></span></button>
+  
+  <nav class="menu" id="menu" aria-label="Menu utama"></nav>
   <div id="kpis"></div>
-  <div class="hr2"><button class="sync prc" id="prChip" data-a="prChip" style="display:none" title="Printer"><i></i><span class="pri" id="prIco"></span><span id="prName">Printer</span></button><button class="eye" id="syncBtn" data-a="syncNow" title="Sinkronkan" aria-label="Sinkronkan"></button><button class="eye" id="fs" data-a="fs" style="display:none"></button><button class="sync" data-a="storeSwitch" title="Ganti toko"><i></i><span id="stlbl"></span></button><button class="eye" id="ownBtn" data-a="ownBtn" data-t="owner" title="Owner" aria-label="Owner"></button></div>
+  <div class="hr2"><button class="sync prc" id="prChip" data-a="prChip" style="display:none" title="Printer"><i></i><span class="pri" id="prIco"></span><span id="prName">Printer</span></button></div>
  </header>
  <main id="app"></main>
 </div>
@@ -328,6 +331,7 @@ const IC={
  power:'<path d="M12 3v8"/><path d="M6.6 6.6a8 8 0 1 0 10.8 0"/>',
  down:'<path d="M6 9l6 6 6-6"/>',
  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+ req:'<path d="M4 10v4h3l7 4V6L7 10H4z"/><path d="M17.5 9a4 4 0 0 1 0 6"/><path d="M7 14l1 5h2.5l-1-4.5"/>',
  arrowIn:'<path d="M12 4v10M8 10l4 4 4-4"/><path d="M5 19h14"/>',
  card:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/>',
  swap:'<path d="M7 7h13l-3-3M17 17H4l3 3"/>',
@@ -530,12 +534,12 @@ function syncText(){if(!syncOn())return 'Belum terhubung ke Google Sheets.';cons
 function syncUi(){const e=$('#syncst');if(e)e.innerHTML=syncText();syncBtnUi()}
 // header sync button: turns while a send / pull is running (at least 1 s after a tap so the tap is always visible)
 let spinUntil=0;
-function syncBtnUi(){const b=$('#syncBtn');if(!b)return;const on=flushing||pulling||Date.now()<spinUntil;b.classList.toggle('spin',on);b.setAttribute('aria-busy',String(on));
+function syncBtnUi(){const b=$('#lm');if(!b)return;const on=flushing||pulling||Date.now()<spinUntil;b.classList.toggle('spin',on);b.setAttribute('aria-busy',String(on));
  const n=syncOn()?sendable().length:0,bad=syncOn()&&!!syncErr;let bd=b.querySelector('.sbd');
- if(!n&&!bad){if(bd)bd.remove();b.title='Sinkronkan';b.setAttribute('aria-label','Sinkronkan');return}
+ if(!n&&!bad){if(bd)bd.remove();b.title='Ketuk untuk sinkron';return}
  if(!bd){bd=document.createElement('span');b.appendChild(bd)}
  const c='sbd'+(bad?' bad':''),t=n?(n>99?'99+':String(n)):'!';if(bd.className!==c)bd.className=c;if(bd.textContent!==t)bd.textContent=t;
- const m=(bad?'Gagal terkirim ('+syncErr+'). ':'')+(n?n+' data menunggu dikirim':'');if(b.title!==m){b.title=m;b.setAttribute('aria-label','Sinkronkan. '+m)}}
+ const m=(bad?'Gagal terkirim ('+syncErr+'). ':'')+(n?n+' data menunggu dikirim':'');if(b.title!==m){b.title=m}}
 setInterval(syncBtnUi,300);
 
 /* ---------- ui helpers ---------- */
@@ -698,23 +702,23 @@ function csv(rows){return '﻿'+rows.map(r=>r.map(c=>{c=c==null?'':String(c);ret
 
 /* ---------- chrome / nav ---------- */
 // Audit appears in the menu only while owner mode is on (owner 2026-11-27)
-const TABS=[['home','Shift','home'],['pos','Kasir','cart'],['rc','Struk','rcpt'],['stock','Stok','box'],['audit','Audit','audit'],['owner','Owner','lock'],['rq','Request','arrowIn']];
+const TABS=[['home','Shift','home'],['pos','Kasir','cart'],['rc','Struk','rcpt'],['stock','Stok','box'],['audit','Audit','audit'],['rq','Request','req'],['owner','Owner','lock']];
 let navOwner=false,menuOpen=false;
-function menuHtml(){const q=cartQty();return TABS.filter(t=>t[0]!=='home'&&t[0]!=='owner'&&t[0]!=='rq').map(t=>{const ic=t[0]==='owner'?(ownerOK?'unlock':'lock'):t[2];return '<button class="mi'+(t[0]===tab?' on':'')+'" data-a="tab" data-t="'+t[0]+'" role="menuitem">'+svg(ic)+'<span>'+t[1]+(t[0]==='owner'&&ownerOK?' · aktif':'')+'</span>'+(t[0]==='pos'&&q?'<b class="mb">'+q+'</b>':'')+'</button>'}).join('')}
+function menuHtml(){const q=cartQty();return TABS.filter(t=>t[0]!=='home').map(t=>{const ic=t[0]==='owner'?(ownerOK?'unlock':'lock'):t[2];return '<button class="mi'+(t[0]===tab?' on':'')+(t[0]==='owner'&&ownerOK?' act':'')+'" data-a="tab" data-t="'+t[0]+'" role="menuitem" title="'+t[1]+'" aria-label="'+t[1]+'">'+svg(ic)+'<span>'+t[1]+(t[0]==='owner'&&ownerOK?' · aktif':'')+'</span>'+(t[0]==='pos'&&q?'<b class="mb">'+q+'</b>':'')+(t[0]==='rq'&&rqCount()?'<b class="mb">'+rqCount()+'</b>':'')+'</button>'}).join('')}
 function buildNav(){$('#lm').innerHTML=svg('store');$('#menu').innerHTML=menuHtml()}
-function openMenu(){const m=$('#menu'),r=$('#menuBtn').getBoundingClientRect();m.innerHTML=menuHtml();m.style.left=Math.max(14,r.left)+'px';m.style.top=(r.bottom+10)+'px';m.classList.add('open');$('#menuBtn').setAttribute('aria-expanded','true');menuOpen=true}
+function openMenu(){const m=$('#menu'),r=$('#menuBtn').getBoundingClientRect();m.innerHTML=menuHtml();const ph=innerWidth<=640,lf=ph?8:r.right+8;m.style.left=lf+'px';m.style.maxWidth=(innerWidth-lf-8)+'px';m.style.top=(r.top+r.height/2-27)+'px';m.classList.add('open');$('#menuBtn').setAttribute('aria-expanded','true');menuOpen=true;const on=m.querySelector('.on');if(on)m.scrollLeft=Math.max(0,on.offsetLeft-20)}
 function closeMenu(){if(!menuOpen)return;$('#menu').classList.remove('open');$('#menuBtn').setAttribute('aria-expanded','false');menuOpen=false}
-function setBadge(){const q=cartQty(),b=$('#lbd');b.style.display=q&&tab!=='pos'?'':'none';b.textContent=q}
+function setBadge(){const q=cartQty(),r=rqCount(),b=$('#lbd');const showQ=q&&tab!=='pos',showR=!showQ&&r&&tab!=='rq';b.style.display=showQ||showR?'':'none';b.textContent=showQ?q:r;b.style.background=showR?'var(--red)':'';b.style.color=showR?'#fff':''}
 function renderChrome(){
  const pc=$('#prChip');if(pc){pc.style.display=prAuto()?'':'none';setPr(PRS)}
  const st=S.cfg.store;
- $('#stlbl').textContent=st;{const sb=$('#syncBtn');if(!sb.querySelector('svg'))sb.innerHTML=svg('sync')}$('.sync i').style.background=S.shift?'var(--green)':'var(--amber)';
+ $('#stlbl').textContent=st;$('.stp i').style.background=S.shift?'var(--green)':'var(--amber)';
  const ss=shiftStats();
  $('#kpis').innerHTML=[['cash','Penjualan shift',ss?rp(ss.total):'—'],['rcpt','Transaksi',ss?String(ss.n):'—'],['wallet','Kas di laci',ss?rp(ss.expected):'—']].map(k=>'<div class="kpi"><div class="ic">'+svg(k[0])+'</div><div><div class="kv">'+(showKpi?k[2]:'••••')+'</div><div class="lbl">'+k[1]+'</div></div></div>').join('');
- {if(tab!=='rq')rqNew.clear();const b=$('#rqBtn'),n=rqCount();b.innerHTML=svg('arrowIn')+(n?'<span class="rqn">'+n+'</span>':'');b.setAttribute('aria-label','Request barang'+(n?' ('+n+')':''))}
+ {if(tab!=='rq')rqNew.clear();}
  // Owner 2026-11-29: no sales figures (Penjualan shift / Transaksi / Kas di laci) and no eye button in the header on any tab
  $('#kpis').style.display='none';
- $('#curTab').textContent=(TABS.find(t=>t[0]===tab)||[0,''])[1];$('#menu').innerHTML=menuHtml();$('#menuBtn').classList.toggle('on',tab==='home');{const ob=$('#ownBtn');ob.innerHTML=svg(ownerOK?'unlock':'lock');ob.classList.toggle('on',tab==='owner');$('#rqBtn').classList.toggle('on',tab==='rq');ob.classList.toggle('act',ownerOK);ob.title=ob.ariaLabel=ownerOK?'Owner (mode owner aktif)':'Owner'}
+ $('#curTab').textContent=(TABS.find(t=>t[0]===tab)||[0,''])[1];$('#menu').innerHTML=menuHtml();$('#menuBtn').classList.toggle('on',tab==='home');
  setBadge();
 }
 
@@ -929,7 +933,8 @@ function viewOwner(){
 function perOk(t,per){const n=Date.now();if(per==='all')return true;if(per==='today')return startDay(t)===startDay(n);if(per==='7d')return t>=startDay(n)-6*864e5;const a=new Date(t),b=new Date(n);return a.getMonth()===b.getMonth()&&a.getFullYear()===b.getFullYear()}
 function ownerData(){
  const ex=[['tx','Transaksi'],['moves','Pergerakan stok'],['shifts','Shift'],['att','Absen']].map(x=>'<button class="btn sec" data-a="exp" data-w="'+x[0]+'">Ekspor CSV · '+x[1]+'</button>').join('');
- return '<div class="sub" style="margin-top:0">Google Sheets</div><div class="note">Stok dikirim langsung. Kasir, shift dan absen dikirim saat tutup shift. Pakai URL dan PIN yang sama dengan dashboard.</div>'+
+ return '<div class="sub" style="margin-top:0">Toko tablet ini</div><div class="note">Tablet ini dipakai di <b>'+esc(S.cfg.store||'-')+'</b>. Ganti toko hanya bisa di mode owner dan saat tidak ada shift berjalan.</div><button class="btn sec" data-a="storeSwitch">Ganti toko</button>'+fsHtml()+
+  '<div class="sub">Google Sheets</div><div class="note">Stok dikirim langsung. Kasir, shift dan absen dikirim saat tutup shift. Pakai URL dan PIN yang sama dengan dashboard.</div>'+
   '<div class="f"><label>URL Web App (Apps Script)</label><input id="gsu" value="'+esc(S.cfg.url||'')+'" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off" spellcheck="false"></div>'+
   '<div class="f"><label>PIN Google Sheets</label><input id="gsp" type="password" value="'+esc(S.cfg.spin||'')+'" autocomplete="off"></div>'+
   '<div class="note" id="syncst">'+syncText()+'</div><button class="btn" data-a="gsSave">Simpan &amp; sinkron sekarang</button><button class="btn sec" data-a="gsAll">Kirim semua data tablet ke Sheets</button>'+
@@ -954,11 +959,15 @@ A.ownBtn=el=>{if(ownerOK&&tab==='owner')A.ownerOff();else A.tab(el)};
 // Full screen inside a normal Chrome tab (hides the address bar). Installed app (Add to Home screen / Install app) is already full screen.
 // decided once at start: while a tab is in full screen, Chrome also reports display-mode fullscreen
 const INSTALLED=matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches||navigator.standalone===true;
-function fsUi(){const b=$('#fs');if(!b)return;const can=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled)&&!INSTALLED;b.style.display=can?'':'none';const on=!!(document.fullscreenElement||document.webkitFullscreenElement);b.innerHTML=svg(on?'shrink':'expand');b.title=b.ariaLabel=on?'Keluar layar penuh':'Layar penuh'}
+const fsCan=()=>!!(document.fullscreenEnabled||document.webkitFullscreenEnabled)&&!INSTALLED;
+const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+function fsHtml(){return fsCan()?'<div class="sub">Layar penuh</div><button class="btn sec" id="fs" data-a="fs">'+svg(fsOn()?'shrink':'expand')+' <span>'+(fsOn()?'Keluar layar penuh':'Layar penuh')+'</span></button>':''}
+function fsUi(){const b=$('#fs');if(!b)return;b.innerHTML=svg(fsOn()?'shrink':'expand')+' <span>'+(fsOn()?'Keluar layar penuh':'Layar penuh')+'</span>'}
 A.syncNow=()=>{if(!syncOn()){toast('Belum terhubung ke Google Sheets (Owner › Data)');return}spinUntil=Date.now()+1000;tries=0;syncBtnUi();kick(0)};
 A.fs=()=>{const d=document,el=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>toast('Layar penuh tidak didukung di browser ini'))}}catch(e){toast('Layar penuh tidak didukung di browser ini')}};
 document.addEventListener('fullscreenchange',fsUi);document.addEventListener('webkitfullscreenchange',fsUi);
 A.x=()=>closeSheet();
+A.noop=()=>{};
 A.storeSwitch=()=>{if(S.shift){toast('Tutup shift dulu untuk pindah toko');return}gate(storeSheet)};
 function storeSheet(){const st=STORES();openSheet('<h3>Tablet ini dipakai di</h3>'+(st.length?st.map(x=>'<div class="it'+(x===S.cfg.store?' sel':'')+'" data-a="setStore" data-s="'+esc(x)+'"><div class="th">'+esc(x.slice(0,1).toUpperCase())+'</div><div class="grow"><div class="t">'+esc(x)+'</div>'+(isOnl(x)?'<div class="lbl">Toko online · stok dari '+esc(SRC(x))+'</div>':'')+'</div><div class="chk'+(x===S.cfg.store?' on':'')+'">'+(x===S.cfg.store?'✓':'')+'</div></div>').join(''):'<div class="empty">Belum ada toko. Tambahkan di dashboard: Operational → Store, tipe <b>Physical store</b>.</div>'),false)}
 A.setStore=el=>{S.cfg.store=el.dataset.s;stLoc=SRC(S.cfg.store);sel.clear();S.cart=[];save();closeSheet();render()};
@@ -1425,9 +1434,10 @@ document.addEventListener('pointerdown',e=>{
  const c=x=>e.target.closest&&e.target.closest(x);
  const t=c('button,[data-a]');
  if(t&&!t.disabled)snd('tap');
+ if(c('#lm')){navTap=Date.now();A.syncNow();return}
  if(c('#menuBtn')){navTap=Date.now();A.menu();return}
  const mi=c('#menu [data-t]');
- if(mi){navTap=Date.now();closeMenu();const l=(TABS.find(x=>x[0]===mi.dataset.t)||[])[1];if(l&&(mi.dataset.t!=='owner'||ownerOK))$('#curTab').textContent=l;requestAnimationFrame(()=>setTimeout(()=>A.tab(mi),0));return}
+ if(mi){navTap=Date.now();closeMenu();const l=(TABS.find(x=>x[0]===mi.dataset.t)||[])[1];if(l&&(mi.dataset.t!=='owner'||ownerOK))$('#curTab').textContent=l;requestAnimationFrame(()=>setTimeout(()=>(mi.dataset.t==='owner'?A.ownBtn:A.tab)(mi),0));return}
  if(menuOpen&&!c('#menu')){navTap=Date.now();closeMenu()}
 },true);
 document.addEventListener('click',e=>{

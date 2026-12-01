@@ -23,10 +23,10 @@ let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
  // ---------- navigation ----------
  ok(!(await p.$('#side'))&&!(await p.$('#bot')),'side rail and bottom bar are gone');
  ok((await p.textContent('#menuBtn')).includes('Shift'),'logo shows the current page (Shift)');
- // menu = a bar next to the logo (owner 2026-11-29): always visible, Shift = the logo, Owner = the round lock button
+ // menu = plain text always visible beside the logo (owner 2026-12-01): Shift = the word wismir, Owner is the last item
  ok(await p.isVisible('#menu'),'menu is a bar that is always visible (no drop-down)');
  const items=await p.$$eval('#menu .mi',b=>b.map(x=>x.textContent.trim()));
- ok(items.join()==='Kasir,Struk,Stok,Audit','menu items: '+items.join(', '));
+ ok(items.join()==='Kasir,Struk,Stok,Audit,Request,Owner','menu items: '+items.join(', '));
  const h=await p.$eval('#menu .mi',b=>b.getBoundingClientRect().height);ok(h>=36,'menu items are touch targets ('+h+' px)');
  const cdp=await ctx.newCDPSession(p);await cdp.send('Emulation.setCPUThrottlingRate',{rate:6});
  const ms=await p.evaluate(async()=>{const b=document.querySelector('#menu [data-t=stock]'),t0=performance.now();b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0}));await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));return document.querySelector('#curTab').textContent==='Stok'?Math.round(performance.now()-t0):-1});
@@ -37,12 +37,12 @@ let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
  await p.tap('#menuBtn');await p.waitForTimeout(300);
  ok((await p.textContent('#menuBtn')).includes('Shift')&&await p.$eval('#menuBtn',b=>b.classList.contains('on')),'tapping the logo opens Shift');
  ok(!(await p.$('#eye'))&&await p.$eval('#kpis',e=>getComputedStyle(e).display==='none'),'no eye button and no sales figures in the header');
- await p.tap('#ownBtn');await p.waitForTimeout(400);
+ await p.tap('#menu [data-t=owner]');await p.waitForTimeout(400);
  ok(await p.isVisible('#gpin'),'menu → Owner opens the PIN sheet and it stays open');
  await p.fill('#gpin','0000');await p.click('[data-a=gateOk]');ok(await p.evaluate(()=>window.__snd.includes('tone')),'error tone on wrong PIN');
  ok(await p.evaluate(()=>window.__snd.filter(x=>x==='tap').length>=3),'tap sound on button presses');
  await p.fill('#gpin','1234');await p.click('[data-a=gateOk]');await p.waitForTimeout(300);
- ok(await p.$eval('#ownBtn',b=>b.classList.contains('act')),'owner button shows owner mode is active');
+ ok(await p.$eval('#menu [data-t=owner]',b=>b.classList.contains('act')),'Owner menu item shows owner mode is active');
  // ---------- printer settings ----------
  
  await p.click('[data-a=prMode][data-v=bt]');await p.click('[data-a=prConnect]');await p.waitForTimeout(200);
