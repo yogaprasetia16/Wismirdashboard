@@ -6,7 +6,7 @@ const dump=async()=>(await (await fetch(B+'/dump')).json()).o;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function until(fn,ms=15000,label=''){const t=Date.now();while(Date.now()-t<ms){try{if(await fn())return true}catch(e){}await sleep(250)}throw new Error('timeout '+label)}
 let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
-const nav=async(pg,t)=>{await pg.click(t==='home'?'#menuBtn':t==='owner'?'#ownBtn':'#menu [data-t='+t+']');await pg.waitForTimeout(200)};
+const nav=async(pg,t)=>{await pg.click(t==='home'?'#menuBtn':t==='owner'?'#menu [data-t=owner]':'#menu [data-t='+t+']');await pg.waitForTimeout(200)};
 const rows=(o,tab)=>{const t=o[tab];if(!t||!t.v.length)return[];const h=t.v[0];return t.v.slice(1).map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]])))};
 (async()=>{
  const br=await chromium.launch();const errs=[];

@@ -28,7 +28,7 @@ const chip=p=>p.evaluate(()=>{const b=document.querySelector('#prChip');return !
  await ctx.addInitScript(INIT,[SAMPLE,true]);
  await p.goto('http://localhost:8765/pos.html');await sleep(300);
  ok(await chip(p)==='hidden','no Printer button while the printer mode is "Cetak biasa"');
- await p.tap('#ownBtn');await p.fill('#gpin','1234');await p.click('[data-a=gateOk]');
+ await p.tap('#menu [data-t=owner]');await p.fill('#gpin','1234');await p.click('[data-a=gateOk]');
  await p.click('[data-a=prMode][data-v=bt]');await p.click('[data-a=prConnect]');
  ok(await until(async()=>await chip(p)==='on'),'first time: owner connects once in settings, Printer button turns green');
  ok(await p.evaluate(()=>{const b=document.querySelector('#prChip');return b.textContent.trim()==='BT-P3200'&&!!b.querySelector('svg')}),'header button shows a printer icon and the printer\'s own name');
@@ -46,7 +46,7 @@ const chip=p=>p.evaluate(()=>{const b=document.querySelector('#prChip');return !
  ok(await until(async()=>await chip(p)==='off'),'link dropped: button goes amber');
  await p.evaluate(()=>localStorage.setItem('fakePrinterOn','1'));
  ok(await until(async()=>await chip(p)==='on'),'… and reconnects by itself');
- await p.evaluate(()=>window.__chunks=[]);await p.tap('#ownBtn');await p.fill('#gpin','1234');await p.click('[data-a=gateOk]');await p.click('[data-a=prTest]');
+ await p.evaluate(()=>window.__chunks=[]);await p.tap('#menu [data-t=owner]');await p.fill('#gpin','1234');await p.click('[data-a=gateOk]');await p.click('[data-a=prTest]');
  ok(await until(async()=>(await p.evaluate(()=>window.__chunks.length))>10),'printing works after the automatic reconnect');
  await ctx.close();
  // ---- Chrome that can NOT reconnect silently (no getDevices) ----

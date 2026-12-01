@@ -16,21 +16,23 @@ const PIX='<svg xmlns="http://www.w3.org/2000/svg" width="30" height="40"><rect 
   await p.addInitScript(st=>{try{if(!localStorage.getItem('wismir_pos_v1'))localStorage.setItem('wismir_pos_v1',JSON.stringify(st))}catch(e){}},SAMPLE);
   await p.goto(B+'/pos.html');await p.waitForTimeout(500);
   const w=vp.width+' px: ';
-  // header: order, sizes, no figures
-  const o=await p.evaluate(()=>{const g=q=>document.querySelector(q).getBoundingClientRect();return {sync:g('#syncBtn').left,store:g('[data-a=storeSwitch]').left,own:g('#ownBtn').left,ow:g('#ownBtn').width,sw:g('#syncBtn').width,rq:g('#rqBtn').width}});
-  ok(o.sync<o.store&&o.store<o.own,w+'header order: sync, store name, owner lock');
-  ok(Math.round(o.ow)===38&&Math.round(o.sw)===38&&Math.round(o.rq)===38,w+'round buttons are the same size (38 px)');
-  ok(!(await p.$('#eye'))&&await p.$eval('#kpis',e=>getComputedStyle(e).display==='none'),w+'no eye button, no sales figures');
-  ok((await p.$$eval('#menu .mi',b=>b.map(x=>x.dataset.t))).join()==='pos,rc,stock,audit',w+'menu bar: Kasir, Struk, Stok, Audit (Shift = the logo, Owner = the lock)');
-  // lock: PIN, again = leave owner mode
-  await p.click('#ownBtn');await p.fill('#gpin','1234');await p.click('[data-a=gateOk]');await p.waitForTimeout(300);
-  ok(await p.$eval('#ownBtn',b=>b.classList.contains('act')&&b.classList.contains('on')),w+'lock shows owner mode is on');
+  // header: logo icon = sync, store name beside "wismir", menu always visible as plain text, no eye, no sales figures
+  const o=await p.evaluate(()=>{const g=q=>document.querySelector(q).getBoundingClientRect();return {lm:g('#lm').left,title:g('.lt1').left,st:g('#stlbl').left,menu:g('#menu').left,menuV:getComputedStyle(document.querySelector('#menu')).display,bg:getComputedStyle(document.querySelector('#menu')).backgroundColor}});
+  ok(o.title>o.lm&&o.st>o.title&&o.menu>o.st&&o.menuV==='flex',w+'header order: logo icon, wismir + store name, menu (always visible)');
+  ok(o.bg==='rgba(0, 0, 0, 0)',w+'menu has no black block behind it');
+  ok(!(await p.$('#eye'))&&!(await p.$('#syncBtn'))&&!(await p.$('#ownBtn'))&&!(await p.$('#rqBtn'))&&await p.$eval('#kpis',e=>getComputedStyle(e).display==='none'),w+'no eye / sync / lock / Request buttons in the header, no sales figures');
+  ok((await p.$$eval('#menu .mi',b=>b.map(x=>x.dataset.t))).join()==='pos,rc,stock,audit,rq,owner'&&(await p.$$eval('#menu .mi svg',b=>b.every(x=>getComputedStyle(x).display==='none'))),w+'menu: Kasir, Struk, Stok, Audit, Request, Owner as text only (Shift = the word wismir)');
+  ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),w+'header fits, the page does not scroll sideways');
+  // Owner in the menu: PIN, again = leave owner mode
+  await p.click('#menu [data-t=owner]');await p.fill('#gpin','1234');await p.click('[data-a=gateOk]');await p.waitForTimeout(300);
+  ok(await p.$eval('#menu [data-t=owner]',b=>b.classList.contains('act')&&b.classList.contains('on')),w+'Owner item shows owner mode is on');
   ok((await p.$$('[data-a=osub]')).length===0&&!!(await p.$('#gsu')),w+'Owner page: no Laporan, only the Data settings');
-  await p.click('#ownBtn');await p.waitForTimeout(300);
-  ok(!(await p.$eval('#ownBtn',b=>b.classList.contains('act')))&&(await p.textContent('#menuBtn')).includes('Shift'),w+'lock tapped again on Owner: leaves owner mode, back to Shift');
-  // sync button: offline-free checks (no Sheet connected)
-  await p.click('#syncBtn');await p.waitForTimeout(200);
-  ok((await p.textContent('#syncBtn')).trim()===''&&!!(await p.$('#toast, .toast')),w+'sync button without a Sheet: says it is not connected');
+  ok(!!(await p.$('[data-a=storeSwitch]'))&&!!(await p.$('#fs')),w+'Owner page has Ganti toko and Layar penuh');
+  await p.click('#menu [data-t=owner]');await p.waitForTimeout(300);
+  ok(!(await p.$eval('#menu [data-t=owner]',b=>b.classList.contains('act')))&&(await p.textContent('#menuBtn')).includes('Shift'),w+'Owner tapped again: leaves owner mode, back to Shift');
+  // logo icon = sync button (no Sheet connected)
+  await p.click('#lm');await p.waitForTimeout(200);
+  ok(!(await p.evaluate(()=>document.querySelector('#menu').classList.contains('open')))&&!!(await p.$('#toast, .toast')),w+'logo icon: sync button, says it is not connected, does not change page');
   // Shift page: 4 cards in one row
   await p.click('[data-a=tgStaff]').catch(()=>{});await p.fill('#cashStart','0');await p.click('[data-a=openShift]');await p.waitForTimeout(500);
   await p.click('#menuBtn');await p.waitForTimeout(300);
@@ -42,8 +44,8 @@ const PIX='<svg xmlns="http://www.w3.org/2000/svg" width="30" height="40"><rect 
   // Request page: badge, Baru, zoom, two-tap delete
   await p.evaluate(()=>{const S=window.__wismir.S,n=Date.now();S.audit.push({id:'Toko A|a1.jpg',store:'Toko A',prod:'Gamis Contoh',foto:'a1.jpg',z:{'q:L':n,'q:S':n-1e3},by:'x',t:n})});
   await p.click('#menu [data-t=stock]');await p.waitForTimeout(300);
-  ok((await p.textContent('#rqBtn')).trim()==='2',w+'Request button shows how many requests there are');
-  await p.click('#rqBtn');await p.waitForSelector('.rq-c');
+  ok((await p.textContent('#lbd')).trim()==='2'&&(await p.textContent('#menu [data-t=rq]')).includes('2'),w+'Request shows how many requests there are (menu item and logo)');
+  await p.click('#menu [data-t=rq]');await p.waitForSelector('.rq-c');
   ok((await p.$$eval('.rq-chip',b=>b.map(x=>x.textContent.trim()))).join()==='S,L'&&!!(await p.$('.rq-new')),w+'sizes in order, stacked on the photo; new request is marked Baru');
   await p.click('.rq-ph img',{position:{x:40,y:120}});await p.waitForSelector('#rqzoom:not([hidden])');
   ok((await p.textContent('.rq-zt')).includes('Gamis Contoh'),w+'tap a photo: big view with its name');await p.click('#rqzoom');
@@ -51,7 +53,7 @@ const PIX='<svg xmlns="http://www.w3.org/2000/svg" width="30" height="40"><rect 
   ok((await p.$$('.rq-chip')).length===1,w+'second tap cancels that size only');
   await p.click('.rq-del');ok((await p.textContent('.rq-del')).includes('Hapus?'),w+'red X: first tap asks "Hapus?"');await p.click('.rq-del');await p.waitForTimeout(200);
   ok(!!(await p.$('.au-empty')),w+'second tap removes the photo\'s requests');
-  await p.click('#menuBtn');await p.waitForTimeout(200);await p.click('#menu [data-t=pos]');await p.click('#rqBtn');await p.waitForSelector('.au-empty');
+  await p.click('#menuBtn');await p.waitForTimeout(200);await p.click('#menu [data-t=pos]');await p.click('#menu [data-t=rq]');await p.waitForSelector('.au-empty');
   ok(!(await p.$('.rq-new')),w+'a request already shown is no longer marked Baru');
   await ctx.close();
  }

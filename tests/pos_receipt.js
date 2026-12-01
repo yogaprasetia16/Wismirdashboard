@@ -11,7 +11,7 @@ const S0=require('./pos-sample')();
  await p.click('[data-a=tgStaff]');await p.fill('#cashStart','0');await p.click('[data-a=openShift]');await p.waitForTimeout(300);
  const sell=async(i,price,m)=>{await p.click('#grid .pc >> nth='+i);await p.fill('#pp',price);await p.click('[data-a=addLine]');await p.click('[data-a=pay]');await p.click('[data-a=setMethod][data-m='+m+']');await p.click('#sheet [data-a=x]')};
  await sell(0,'100000','Tunai');await p.waitForTimeout(20);await sell(1,'50000','Tunai');
- const nav=async t=>{await p.tap(t==='home'?'#menuBtn':t==='owner'?'#ownBtn':'#menu [data-t='+t+']');await p.waitForTimeout(200)};
+ const nav=async t=>{await p.tap(t==='home'?'#menuBtn':t==='owner'?'#menu [data-t=owner]':'#menu [data-t='+t+']');await p.waitForTimeout(200)};
  await nav('rc');
  ok(await p.evaluate(()=>!window.__wismir.ownerOK),'owner mode is off');
  await p.click('.row[data-a=viewTx] >> nth=1');
