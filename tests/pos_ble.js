@@ -18,7 +18,7 @@ async function tablet(br,printer){
   else Object.defineProperty(navigator,'bluetooth',{value:undefined,configurable:true});
  },[SAMPLE,printer]);
  await p.goto('http://localhost:8765/pos.html');await p.waitForTimeout(400);
- await p.tap('#menu [data-t=owner]');await p.fill('#gpin','1234');await p.click('[data-a=gateOk]');
+ await p.tap('#ownBtn');await p.fill('#gpin','1234');await p.click('[data-a=gateOk]');
  await p.click('[data-a=prMode][data-v=bt]');await p.waitForTimeout(200);
  return {p,errs};
 }

@@ -8,6 +8,8 @@
  const f0=window.fetch;
  window.fetch=function(u,o){return /katalog\.json/.test(String(u))?Promise.resolve(new Response(JSON.stringify(CAT),{status:200,headers:{'content-type':'application/json'}})):f0.apply(this,arguments)};
  window.__auImgDemo=img;
+ // QRIS sample (a made-up merchant, never the owner's real code): lets the QRIS payment screen be clicked through in the preview
+ S.cfg=S.cfg||{};S.cfg.pm=['Tunai','Transfer','EDC','QRIS'];S.cfg.qris='00020101021126400011ID.CO.TEST.WWW011893600000000000000151370014ID.CO.QRIS.WWW0215ID12345678901235204565153033605802ID5906wismir6007JAKARTA61051023062070703A0163044B30';
  S.audit=S.audit||[];if(!S.audit.length){const t=Date.now(),A=(st,f,z,h)=>({id:st+'|'+f,store:st,prod:'',foto:f,z:z,by:'Owner',t:t-h*3600000});
   S.audit=[A('Toko A','a2.jpg',{M:'low'},2),A('Toko A','a4.jpg',{L:'out',XL:'low'},2),A('Toko A','b1.jpg',{XL:'low'},5),A('Toko A','c3.jpg',{all:'out'},26),A('Toko B','a2.jpg',{S:'out'},3),A('Toko B','a1.jpg',{XL:'low'},3),A('Toko B','d2.jpg',{L:'out'},30)]}
 })();

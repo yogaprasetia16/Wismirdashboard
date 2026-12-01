@@ -127,9 +127,9 @@ Setelah tablet mulai dipakai, jangan mengganti alamat POS (misalnya mengganti na
 
 Pindah halaman dilakukan dari bagian atas layar (diubah 01-12-2026):
 - **Shift**: ketuk tulisan **wismir** di kiri atas. Di bawahnya tertulis halaman yang sedang dibuka. Di sebelah tulisan wismir ada label kecil nama toko tablet ini.
-- **Kasir, Struk, Stok, Audit, Request, Owner**: menu berupa tulisan di samping logo, selalu tampil. Halaman yang sedang dibuka berwarna kuning. Di layar yang sempit (HP), menu turun ke baris sendiri di bawah logo.
+- **Kasir, Struk, Stok, Audit, Request**: menu berupa tulisan di samping logo, selalu tampil. Halaman yang sedang dibuka berupa pil hitam dengan tulisan putih. Di layar yang sempit (HP), menu turun ke baris sendiri di bawah logo.
 - **Request**: dengan angka jumlah request. Kalau sedang di halaman lain, angka merah muncul di ikon logo.
-- **Owner**: ketuk lalu isi PIN. Saat mode owner aktif tulisannya hijau. Ketuk **Owner** sekali lagi di halaman Owner untuk keluar dari mode owner.
+- **Owner**: **ikon gembok** bulat di pojok kanan atas. Ketuk lalu isi PIN. Saat mode owner aktif gemboknya terbuka dan hijau. Ketuk gembok sekali lagi di halaman Owner untuk keluar dari mode owner.
 - **Sinkron**: ketuk **ikon logo** di kiri atas untuk langsung mengirim dan mengambil data; ikonnya berputar selama proses. Angka kecil di pojok kanan bawah ikon berarti ada data yang menunggu dikirim (merah atau tanda seru berarti pengiriman terakhir gagal, akan dicoba lagi sendiri).
 - **Ganti toko** dan **Layar penuh**: ada di **Owner → Data** (mode owner), tidak lagi di bagian atas.
 - Kalau keranjang berisi barang dan Anda sedang di halaman lain, menu Kasir menampilkan angka jumlah barangnya.
@@ -579,3 +579,24 @@ Catatan:
 
 Tablet kini menyimpan foto produk dari wismir.id, jadi foto yang sudah pernah dibuka langsung muncul, juga saat internet lambat atau mati. Beberapa saat setelah aplikasi dibuka, foto kecil diunduh sendiri di latar belakang (paling sering sekali per 12 jam). Tablet perlu **dibuka ulang sekali** setelah pembaruan supaya aturan baru ini aktif. Kalau foto masih terasa lambat, periksa ukuran foto kecil di website (idealnya 30-60 KB per foto).
 
+## 39. Metode pembayaran per tablet dan QRIS (tanpa update Code.gs)
+
+**Memilih metode yang dipakai di tiap tablet**
+1. Masuk mode owner (ikon gembok, PIN). Di **Owner → Data → Metode pembayaran** ada daftar: Tunai, Transfer, EDC, QRIS.
+2. Centang metode yang dipakai di tablet itu. Hanya yang dicentang tampil di jendela Pembayaran kasir. Minimal satu harus aktif.
+3. Pengaturan ini tersimpan di tiap tablet, jadi toko A dan toko B bisa berbeda. Tablet yang belum pernah diatur tetap menampilkan Tunai, Transfer, EDC.
+
+**QRIS: POS membuat QR dinamis sendiri dari QRIS statis toko**
+1. Siapkan **teks QRIS statis** toko: pindai stiker QRIS toko dengan aplikasi pemindai QR biasa, lalu salin teks hasilnya (diawali `000201`). Jangan bagikan teks ini ke orang lain.
+2. Di **Owner → Data**, centang **QRIS**. Muncul kotak **QRIS statis toko ini**. Tempel teksnya, lalu ketuk **Simpan QRIS**. Kalau teksnya salah atau terpotong, POS memberi tahu. Kalau benar, tampil "Terpasang: wismir".
+3. Di kasir, pilih **QRIS** saat membayar. POS menampilkan QR sesuai total belanja (dinamis), nama merchant, dan tombol **Pelanggan sudah bayar**.
+4. Minta pelanggan memindai. **Setelah uang masuk** (bunyi soundbox atau notifikasi aplikasi merchant), baru ketuk **Pelanggan sudah bayar**. POS tidak bisa tahu sendiri apakah uang sudah masuk.
+5. Tombol **X** merah menutup layar QRIS tanpa membuat penjualan.
+6. Tablet yang belum diisi teks QRIS: memilih QRIS hanya mencatat metodenya, tanpa QR.
+7. Untuk menghapus QRIS dari tablet: Owner → Data → **Hapus QRIS**.
+
+**Pop up**
+- Semua pop up hanya tertutup dengan tombol **X** merah di pojoknya. Menyentuh area di luar pop up tidak menutupnya.
+- Jendela Pembayaran dibuat lebih besar di tablet dan laptop supaya mudah ditekan.
+
+**Catatan**: total QRIS ikut di total penjualan dan di struk, tetapi di Google Sheet ringkasan shift belum ada kolom khusus QRIS (hanya Tunai, Transfer, EDC).

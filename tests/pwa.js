@@ -11,7 +11,7 @@ let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
   ok(!man.errors.length,page+': manifest parsed without errors '+JSON.stringify(man.errors));
  }
  await pg.goto('http://localhost:8765/pos.html');await pg.waitForTimeout(500);
- await pg.click('#menu [data-t=owner]');await pg.fill('#gpin','1234');await pg.click('[data-a=gateOk]');await pg.waitForTimeout(300);
+ await pg.click('#ownBtn');await pg.fill('#gpin','1234');await pg.click('[data-a=gateOk]');await pg.waitForTimeout(300);
  ok(await pg.isVisible('#fs'),'POS in a normal tab: Owner page has the full-screen button');
  await pg.click('#fs');await pg.waitForTimeout(300);
  ok(await pg.evaluate(()=>!!document.fullscreenElement),'tapping it enters full screen');
@@ -24,6 +24,6 @@ let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
  await ctx.setOffline(false);
  // installed mode: button hidden
  const ap=await (await br.newContext()).newPage();await ap.addInitScript(()=>{const m=window.matchMedia;window.matchMedia=q=>q.includes('display-mode')?{matches:true,addEventListener(){},removeEventListener(){}}:m.call(window,q)});
- await ap.goto('http://localhost:8765/pos.html');await ap.waitForTimeout(300);await ap.click('#menu [data-t=owner]');await ap.fill('#gpin','1234');await ap.click('[data-a=gateOk]');await ap.waitForTimeout(300);ok(!(await ap.$('#fs')),'installed app: no full-screen button (already full screen)');
+ await ap.goto('http://localhost:8765/pos.html');await ap.waitForTimeout(300);await ap.click('#ownBtn');await ap.fill('#gpin','1234');await ap.click('[data-a=gateOk]');await ap.waitForTimeout(300);ok(!(await ap.$('#fs')),'installed app: no full-screen button (already full screen)');
  ok(errs.length===0,'no page errors '+errs.join(';'));
  await br.close();console.log(fail?fail+' FAILED':'ALL PASSED');process.exit(fail?1:0)})();
