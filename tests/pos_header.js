@@ -40,7 +40,7 @@ const PIX='<svg xmlns="http://www.w3.org/2000/svg" width="30" height="40"><rect 
   const cards=await p.$$eval('.shb button',b=>b.map(x=>x.textContent.trim()));
   ok(cards.join()==='Ke kasir,Tambah kas,Kurangi kas,Tutup shift',w+'Shift page: 4 cards: '+cards.join(', '));
   ok(await p.evaluate(()=>{const t=[...document.querySelectorAll('.shb button')].map(c=>Math.round(c.getBoundingClientRect().top));return t.every(v=>v===t[0])&&document.documentElement.scrollWidth<=innerWidth}),w+'the 4 cards sit in one row and the page does not scroll sideways');
-  await p.click('.shb .in');await p.waitForTimeout(200);ok((await p.textContent('.sheet h3')).includes('Tambah kas'),w+'Tambah kas card opens its sheet');await p.keyboard.press('Escape');
+  await p.click('.shb .in');await p.waitForTimeout(200);ok((await p.textContent('.sheet h3')).includes('Tambah kas'),w+'Tambah kas card opens its sheet');await p.click('#sheet [data-a=x]');await p.waitForTimeout(250);
   await p.click('.shb .go');await p.waitForTimeout(200);ok((await p.textContent('#menuBtn')).includes('Kasir'),w+'Ke kasir card opens Kasir');
   // Request page: badge, Baru, zoom, two-tap delete
   await p.evaluate(()=>{const S=window.__wismir.S,n=Date.now();S.audit.push({id:'Toko A|a1.jpg',store:'Toko A',prod:'Gamis Contoh',foto:'a1.jpg',z:{'q:L':n,'q:S':n-1e3},by:'x',t:n})});
