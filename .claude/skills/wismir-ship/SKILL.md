@@ -21,7 +21,9 @@ Only when `Code.gs` changed:
 
 ## 2. Test and preview
 
-1. `bash tests/run_all.sh` must end with `EVERYTHING PASSED`. Never ship on a red run. Fix it, or report the failure to the owner.
+1. **Owner's rule (2026-12-01): test only what changed.** Run only the tests of the part that changed, plus the tests of every part it is tied to (example: Request is tied to payment, so test both). Pick them from `tests/run_all.sh` (it lists what each test covers) and run each against a fresh fake Sheets server, one at a time (two runs at once collide on port 8765). Everything else is not tested. A full `bash tests/run_all.sh` (must end with `EVERYTHING PASSED`) only when the owner asks, or when the change reaches everything (shared header/navigation helpers used by almost every test, `Code.gs`, storage/sync core).
+   - In the message to the owner, **always say which parts were not tested and what could go wrong there** (for example: "Kasir, Struk, and Stok were not tested; if the menu change broke their buttons, cashiers could not open them").
+   - Never ship on a red test. Fix it, or report the failure to the owner.
 2. For visual changes:
    - Run `node tests/make_preview.js <scratchpad-dir>`.
    - Send the preview HTML with `SendUserFile` display `render`.
