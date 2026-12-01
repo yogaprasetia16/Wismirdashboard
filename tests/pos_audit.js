@@ -16,7 +16,7 @@ async function tablet(br,vp,store){
  await ctx.route('https://wismir.id/**',r=>{const u=r.request().url();if(u.endsWith('katalog.json'))return r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(CAT)});return r.fulfill({status:200,contentType:'image/svg+xml',body:PIX})});
  const p=await ctx.newPage();p.on('pageerror',e=>errs.push(store+': '+e.message));
  await p.goto(B+'/pos.html');
- await p.click('#menu [data-t=owner]');await p.fill('#gpin','1234');await p.click('[data-a=gateOk]');
+ await p.click('#ownBtn');await p.fill('#gpin','1234');await p.click('[data-a=gateOk]');
  await p.fill('#gsu',URL_);await p.fill('#gsp','9999');await p.click('[data-a=gsSave]');
  await until(()=>p.evaluate(()=>!!(window.__wismir.S.locs&&window.__wismir.S.locs.stores.length===2)),10000,'stores '+store);
  return p;
@@ -33,7 +33,7 @@ const errs=[];
 
  const A=await tablet(br,{width:1280,height:800},'Toko A');
  await A.click('[data-a=ownerOff]');await A.waitForTimeout(200);
- const m=await menu(A);ok(m.join()==='pos,rc,stock,audit,rq,owner','Audit is in the menu without owner mode: '+m.join(','));
+ const m=await menu(A);ok(m.join()==='pos,rc,stock,audit,rq','Audit is in the menu without owner mode: '+m.join(','));
  ok(await A.isVisible('#menu [data-t=rq]'),'Request is in the menu without owner mode');
  await A.click('#menu [data-t=audit]');
  await A.waitForSelector('.au-card',{timeout:10000});
@@ -64,7 +64,7 @@ const errs=[];
  await P.click('#menu [data-t=audit]');await P.waitForSelector('.au-card',{timeout:10000});
  ok(!(await P.$('[data-a=auSt]')),'no store picker inside Audit');
  ok(await P.$eval('#kpis',e=>getComputedStyle(e).display==='none')&&!(await P.$('#eye')),'no sales figures and no eye button in the header');
- await P.click('#menu [data-t=owner]');await P.waitForTimeout(200);await P.click('[data-a=storeSwitch]');await P.click('[data-a=setStore][data-s="Toko B"]');await P.waitForTimeout(200);await P.click('#menu [data-t=audit]');await P.waitForSelector('.au-card',{timeout:10000});
+ await P.click('#ownBtn');await P.waitForTimeout(200);await P.click('[data-a=storeSwitch]');await P.click('[data-a=setStore][data-s="Toko B"]');await P.waitForTimeout(200);await P.click('#menu [data-t=audit]');await P.waitForSelector('.au-card',{timeout:10000});
  ok((await P.textContent('#app h2')).includes('Toko B'),'Audit follows the store chosen at the top right: Toko B');
  await until(()=>P.evaluate(()=>window.__wismir.S.audit.length===1),15000,'pulled');
  await P.click('.au-card .au-pic');await P.waitForSelector('#aupop:not([hidden])');

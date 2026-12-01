@@ -19,17 +19,18 @@ const PIX='<svg xmlns="http://www.w3.org/2000/svg" width="30" height="40"><rect 
   // header: logo icon = sync, store name beside "wismir", menu always visible as plain text, no eye, no sales figures
   const o=await p.evaluate(()=>{const g=q=>document.querySelector(q).getBoundingClientRect();return {lm:g('#lm').left,title:g('.lt1').left,st:g('#stlbl').left,menu:innerWidth>860?g('#menu').left:g('#stlbl').right+1,menuTop:g('#menu').top,stBottom:g('#stlbl').bottom,wide:innerWidth>860,menuV:getComputedStyle(document.querySelector('#menu')).display,bg:getComputedStyle(document.querySelector('#menu')).backgroundColor}});
   ok(o.title>o.lm&&o.st>o.title&&o.menu>o.st&&(o.wide||o.menuTop>o.stBottom)&&o.menuV==='flex',w+'header order: logo icon, wismir + store name, menu (always visible)');
+  ok(await p.evaluate(()=>{const l=document.querySelector('#ownBtn').getBoundingClientRect(),g=document.querySelector('#menuBtn').getBoundingClientRect();return innerWidth-l.right<30&&Math.abs((l.top+l.height/2)-(g.top+g.height/2))<30}),w+'Owner lock icon: far right, same row as the logo');
   ok(o.bg==='rgba(0, 0, 0, 0)',w+'menu has no black block behind it');
-  ok(!(await p.$('#eye'))&&!(await p.$('#syncBtn'))&&!(await p.$('#ownBtn'))&&!(await p.$('#rqBtn'))&&await p.$eval('#kpis',e=>getComputedStyle(e).display==='none'),w+'no eye / sync / lock / Request buttons in the header, no sales figures');
-  ok((await p.$$eval('#menu .mi',b=>b.map(x=>x.dataset.t))).join()==='pos,rc,stock,audit,rq,owner'&&(await p.$$eval('#menu .mi svg',b=>b.every(x=>getComputedStyle(x).display==='none'))),w+'menu: Kasir, Struk, Stok, Audit, Request, Owner as text only (Shift = the word wismir)');
+  ok(!(await p.$('#eye'))&&!(await p.$('#syncBtn'))&&!(await p.$('#rqBtn'))&&await p.$eval('#kpis',e=>getComputedStyle(e).display==='none'),w+'no eye / sync / Request buttons in the header, no sales figures');
+  ok((await p.$$eval('#menu .mi',b=>b.map(x=>x.dataset.t))).join()==='pos,rc,stock,audit,rq'&&(await p.$$eval('#menu .mi svg',b=>b.every(x=>getComputedStyle(x).display==='none'))),w+'menu: Kasir, Struk, Stok, Audit, Request as text only (Shift = the word wismir, Owner = the round lock at the far right)');
   ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),w+'header fits, the page does not scroll sideways');
   // Owner in the menu: PIN, again = leave owner mode
-  await p.click('#menu [data-t=owner]');await p.fill('#gpin','1234');await p.click('[data-a=gateOk]');await p.waitForTimeout(300);
-  ok(await p.$eval('#menu [data-t=owner]',b=>b.classList.contains('act')&&b.classList.contains('on')),w+'Owner item shows owner mode is on');
+  await p.click('#ownBtn');await p.fill('#gpin','1234');await p.click('[data-a=gateOk]');await p.waitForTimeout(300);
+  ok(await p.$eval('#ownBtn',b=>b.classList.contains('act')&&b.classList.contains('on')),w+'lock shows owner mode is on');
   ok((await p.$$('[data-a=osub]')).length===0&&!!(await p.$('#gsu')),w+'Owner page: no Laporan, only the Data settings');
   ok(!!(await p.$('[data-a=storeSwitch]'))&&!!(await p.$('#fs')),w+'Owner page has Ganti toko and Layar penuh');
-  await p.click('#menu [data-t=owner]');await p.waitForTimeout(300);
-  ok(!(await p.$eval('#menu [data-t=owner]',b=>b.classList.contains('act')))&&(await p.textContent('#menuBtn')).includes('Shift'),w+'Owner tapped again: leaves owner mode, back to Shift');
+  await p.click('#ownBtn');await p.waitForTimeout(300);
+  ok(!(await p.$eval('#ownBtn',b=>b.classList.contains('act')))&&(await p.textContent('#menuBtn')).includes('Shift'),w+'lock tapped again on Owner: leaves owner mode, back to Shift');
   // logo icon = sync button (no Sheet connected)
   await p.click('#lm');await p.waitForTimeout(200);
   ok(!(await p.evaluate(()=>document.querySelector('#menu').classList.contains('open')))&&!!(await p.$('#toast, .toast')),w+'logo icon: sync button, says it is not connected, does not change page');
