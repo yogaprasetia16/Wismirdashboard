@@ -600,3 +600,8 @@ Tablet kini menyimpan foto produk dari wismir.id, jadi foto yang sudah pernah di
 - Jendela Pembayaran dibuat lebih besar di tablet dan laptop supaya mudah ditekan.
 
 **Catatan**: total QRIS ikut di total penjualan dan di struk, tetapi di Google Sheet ringkasan shift belum ada kolom khusus QRIS (hanya Tunai, Transfer, EDC).
+
+## 37. Tagihan supplier otomatis jadi reminder, harga per produk di New sale
+
+- **Reminder tagihan supplier:** setiap bulan di Production › Supplier yang belum dibayar dan tagihannya lebih dari 0 muncul di **Reminders › Production** pada tanggal **1 bulan berikutnya** (contoh: tagihan Oktober muncul 1 November). Ketuk reminder-nya untuk membuka rincian bulan itu, lalu tekan **Mark as paid**. Reminder hilang sendiri. Tagihan 0 tidak dibuatkan reminder.
+- **New transaction (Overview):** Date dan Store sejajar. Daftar produk hanya berisi produk yang dicentang untuk toko itu di Operational › Store. Ada kolom **Price**: isi harga per produk untuk menghitung Total otomatis, atau isi Total untuk menghitung harga otomatis.
