@@ -579,6 +579,13 @@ Catatan:
 
 Tablet kini menyimpan foto produk dari wismir.id, jadi foto yang sudah pernah dibuka langsung muncul, juga saat internet lambat atau mati. Beberapa saat setelah aplikasi dibuka, foto kecil diunduh sendiri di latar belakang (paling sering sekali per 12 jam). Tablet perlu **dibuka ulang sekali** setelah pembaruan supaya aturan baru ini aktif. Kalau foto masih terasa lambat, periksa ukuran foto kecil di website (idealnya 30-60 KB per foto).
 
+**Foto lebih tajam (04-12-2026)**
+- Foto besar di pop up Audit sekarang langsung tajam: foto tidak ditampilkan sampai versi penuhnya siap, jadi tidak ada lagi foto buram yang berkedip saat menekan ‹ ›. Kalau jaringan lambat, foto kecil tampil setelah sekitar 0,35 detik lalu diganti foto tajam.
+- Foto di sebelahnya disiapkan lebih dulu di belakang layar, dan kartu produk di Audit dan Request ikut diganti foto tajam saat terlihat di layar.
+- Semua itu berhenti kalau mode **hemat data** aktif, dan tidak dilakukan di layar kecil yang tidak membutuhkannya.
+- Foto yang sudah pernah dibuka tersimpan di tablet (foto tajam 7 hari, foto kecil 1 hari), jadi pemakaian data hanya sekali di awal.
+
+
 ## 39. Metode pembayaran per tablet dan QRIS (tanpa update Code.gs)
 
 **Memilih metode yang dipakai di tiap tablet**
