@@ -30,7 +30,7 @@ let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
  // an old link / old state to Sales lands on Income
  await D.evaluate(()=>{fv='sales';render()});
  ok(await D.evaluate(()=>fv==='tx'&&txf==='Income'),'old "Sales" view now opens Income');
- await D.screenshot({path:'fin-expense.png'});
+ await D.screenshot({path:__dirname+'/fin-expense.png'});
  ok(errs.length===0,'no page errors '+errs.join(';'));
  await br.close();console.log(fail?fail+' FAILED':'ALL PASSED');process.exit(fail?1:0);
 })().catch(e=>{console.error('ERROR',e.message);process.exit(1)});
