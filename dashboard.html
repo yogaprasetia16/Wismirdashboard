@@ -322,7 +322,7 @@ const hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-d
 // S.base = copy of the Sheet as this device last saw it; local edits = differences from it
 const snap=()=>JSON.parse(JSON.stringify(dashData()));
 // Code.gs version this dashboard expects (must match CODE_VERSION in Code.gs)
-const NEED_CODE=22;
+const NEED_CODE=23;
 // An older Code.gs leaves out columns it does not know yet: keep this device's values for those keys
 // instead of wiping them, so a new field survives until Code.gs is updated (then they reach the Sheet).
 let kmN=0; // values kept this way: they still have to reach the Sheet
@@ -1673,12 +1673,17 @@ function vAtt(){
   return `<div class="lbl" style="margin:0 4px 14px">${pl} · from the store tablet (POS)</div>`+(names.length?`<div class="sg">${names.map(n=>`<div class="sc2" style="cursor:default"><div class="sav">${esc(n[0].toUpperCase())}</div><div class="t">${esc(n)}</div><div class="lbl">Last ${fmtD(by[n].last)}</div><span class="pill">${by[n].n} ${by[n].n===1?'shift':'shifts'}</span></div>`).join('')}</div>`:`<div class="card">${empty('No attendance in this period.')}</div>`)+
   `<div class="sub">Store shifts in this period</div><div class="card">${sh.length?sh.map(s=>`<div class="row" onclick="posShift('${esc(s.id)}')"><div class="grow"><div class="t">${esc(s.toko)} · ${fmtD(nd(s.tanggal))}</div><div class="lbl">${esc(s.buka)}–${esc(s.tutup)} · ${esc(s.karyawan||'Owner')}</div></div><b>${rp(s.totalPenjualan)}</b></div>`).join(''):empty('No closed shifts in this period.')}</div>`;
 }
+// Payment methods of a shift (owner 2026-12-04): only the methods active on that store's tablet when the shift closed
+// (column `metode`, Code.gs v23); a method with an amount always shows. Older rows without `metode`: Cash/Transfer/EDC as before, QRIS only with an amount.
+function shiftPays(s){const all=[['Tunai','Cash','tunai'],['Transfer','Transfer','transfer'],['EDC','EDC','edc'],['QRIS','QRIS','qris']];
+  const on=String(s.metode||'').trim()?String(s.metode).split(',').map(x=>x.trim()):['Tunai','Transfer','EDC'];
+  return all.filter(m=>on.indexOf(m[0])>=0||+s[m[2]]).map(m=>[m[1],+s[m[2]]||0])}
 function posShift(id){
   const s=P('shift').find(x=>String(x.id)===id);if(!s)return;closePop();
   const kv=(a,b)=>`<div class="row" style="cursor:default"><div class="grow lbl">${a}</div><b>${b}</b></div>`;
   $('#sheet').oninput=null;
   $('#sheet').innerHTML=`<h3>Store shift</h3><div class="lbl" style="margin:-8px 6px 12px">${esc(s.toko)} · ${fmtD(nd(s.tanggal))} · ${esc(s.buka)}–${esc(s.tutup)} · read-only</div>
-  <div class="card">${kv('Staff',esc(s.karyawan||'Owner'))}${kv('Transactions',+s.transaksi||0)}${kv('Cash',rp(s.tunai))}${kv('Transfer',rp(s.transfer))}${kv('EDC',rp(s.edc))}${kv('Total sales',rp(s.totalPenjualan))}</div>
+  <div class="card">${kv('Staff',esc(s.karyawan||'Owner'))}${kv('Transactions',+s.transaksi||0)}${shiftPays(s).map(x=>kv(x[0],rp(x[1]))).join('')}${kv('Total sales',rp(s.totalPenjualan))}</div>
   <div class="card">${kv('Opening cash',rp(s.kasAwal))}${kv('Cash sales',rp(s.penjualanTunai))}${kv('Cash in',rp(s.kasMasuk))}${kv('Cash out',rp(s.kasKeluar))}${kv('Expected cash in drawer',rp(s.kasSeharusnya))}</div>
   <button class="btn sec" id="no">Close</button>`;
   $('#no').onclick=close;$('#bg').classList.add('open');

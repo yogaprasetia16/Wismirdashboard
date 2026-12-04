@@ -606,9 +606,16 @@ Tablet kini menyimpan foto produk dari wismir.id, jadi foto yang sudah pernah di
 - Semua pop up hanya tertutup dengan tombol **X** merah di pojoknya. Menyentuh area di luar pop up tidak menutupnya.
 - Jendela Pembayaran dibuat lebih besar di tablet dan laptop supaya mudah ditekan.
 
-**Catatan**: total QRIS ikut di total penjualan dan di struk, tetapi di Google Sheet ringkasan shift belum ada kolom khusus QRIS (hanya Tunai, Transfer, EDC).
+**Catatan**: sejak Code.gs versi 23, ringkasan shift di Google Sheet punya kolom **qris** sendiri (lihat bagian 40).
 
 ## 37. Tagihan supplier otomatis jadi reminder, harga per produk di New sale
 
 - **Reminder tagihan supplier:** setiap bulan di Production › Supplier yang belum dibayar dan tagihannya lebih dari 0 muncul di **Reminders › Production** pada tanggal **1 bulan berikutnya** (contoh: tagihan Oktober muncul 1 November). Ketuk reminder-nya untuk membuka rincian bulan itu, lalu tekan **Mark as paid**. Reminder hilang sendiri. Tagihan 0 tidak dibuatkan reminder.
 - **New transaction (Overview):** Date dan Store sejajar. Daftar produk hanya berisi produk yang dicentang untuk toko itu di Operational › Store. Ada kolom **Price**: isi harga per produk untuk menghitung Total otomatis, atau isi Total untuk menghitung harga otomatis.
+
+## 40. Kolom QRIS di rekap shift (perlu Code.gs DASHBOARD versi 23)
+
+- Tab **POS Shift** di Google Sheet mendapat dua kolom baru di paling kanan: **qris** (total QRIS shift itu) dan **metode** (metode pembayaran yang aktif di tablet toko itu saat shift ditutup, contoh `Tunai,Transfer,EDC,QRIS`).
+- Rekap shift di tablet (Tutup shift, detail shift) dan di dashboard (Operational › Attendance › ketuk satu shift) **hanya menampilkan metode yang aktif di toko itu**. Toko yang tidak mengaktifkan QRIS tidak melihat baris QRIS. Metode yang dimatikan belakangan tetap tampil kalau shift itu punya penjualan dengan metode tersebut.
+- Shift lama (sebelum pembaruan) tetap seperti dulu: Cash, Transfer, EDC.
+- Perlu **Code.gs DASHBOARD versi 23**. Sebelum diperbarui, total QRIS tetap masuk ke total penjualan, hanya kolom QRIS-nya belum terisi.
