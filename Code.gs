@@ -435,18 +435,16 @@ function tgTasks() {
   const L = ['Reminder WISMIR · ' + fmt(today), ''];
   const late = dated.filter(function (t) { return t.tempo < today; });
   const now = dated.filter(function (t) { return t.tempo === today; });
-  const next = dated.filter(function (t) { return t.tempo > today; });
   const line = function (t, mark) { return mark + ' ' + t.judul + ' (' + fmt(t.tempo) + (t.div ? ' · ' + t.div : '') + ')'; };
   if (late.length) { L.push('TERLEWAT (' + late.length + ')'); late.forEach(function (t) { L.push(line(t, '🔴')); }); L.push(''); }
   if (now.length) { L.push('HARI INI (' + now.length + ')'); now.forEach(function (t) { L.push(line(t, '🟠')); }); L.push(''); }
-  if (next.length) { L.push('AKAN DATANG (' + next.length + ')'); next.forEach(function (t) { L.push(line(t, '•')); }); L.push(''); }
   if (undated.length) {
     L.push('TANPA TANGGAL (' + undated.length + ')');
     const by = {};
     undated.forEach(function (t) { const d = t.div || 'Operational'; (by[d] = by[d] || []).push(t.judul); });
     Object.keys(by).forEach(function (d) { L.push(d + ':'); by[d].forEach(function (j) { L.push('• ' + j); }); });
   }
-  if (!rows.length) L.push('Tidak ada reminder yang belum selesai. 🎉');
+  if (!late.length && !now.length && !undated.length) L.push('Tidak ada reminder hari ini. 🎉');
   return L.join('\n').trim();
 }
 
