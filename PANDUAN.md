@@ -619,3 +619,14 @@ Tablet kini menyimpan foto produk dari wismir.id, jadi foto yang sudah pernah di
 - Rekap shift di tablet (Tutup shift, detail shift) dan di dashboard (Operational › Attendance › ketuk satu shift) **hanya menampilkan metode yang aktif di toko itu**. Toko yang tidak mengaktifkan QRIS tidak melihat baris QRIS. Metode yang dimatikan belakangan tetap tampil kalau shift itu punya penjualan dengan metode tersebut.
 - Shift lama (sebelum pembaruan) tetap seperti dulu: Cash, Transfer, EDC.
 - Perlu **Code.gs DASHBOARD versi 23**. Sebelum diperbarui, total QRIS tetap masuk ke total penjualan, hanya kolom QRIS-nya belum terisi.
+
+## 41. Reminder dikirim ke Telegram (perlu Code.gs DASHBOARD, menu baru "Telegram")
+
+Sekali pasang (±3 menit):
+1. Buka bot kamu di Telegram (t.me/wsmrrmdrbot) dan tekan **Start**.
+2. Buka link Code.gs https://github.com/yogaprasetia16/Wismirdashboard/blob/main/Code.gs → **Copy raw file** → di Apps Script (dari Google Sheet **Dashboard-wismir**: Extensions → Apps Script) hapus isi lama, tempel, **Ctrl+S**, lalu **Deploy → Manage deployments → Edit → New version → Deploy** (bukan "New deployment").
+3. Muat ulang Google Sheet. Muncul menu **WISMIR → Telegram: sambungkan bot**. Klik, tempel token bot, OK. Google minta izin: pilih **Izinkan** (Advanced → Go to ... → Allow). Pesan percobaan masuk ke Telegram.
+4. **WISMIR → Telegram: kirim reminder sekarang** untuk kirim daftar kapan saja.
+5. **WISMIR → Telegram: kirim otomatis tiap pagi (jam 8)** untuk jadwal harian. Hentikan lewat menu **hentikan kirim otomatis**.
+
+Isi pesan: TERLEWAT, HARI INI, AKAN DATANG (urut tanggal), lalu TANPA TANGGAL per divisi. Reminder tagihan supplier (dihitung dashboard, tidak disimpan di Sheet) belum ikut. Token disimpan di Script Properties, tidak di kode.

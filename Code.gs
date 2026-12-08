@@ -70,6 +70,10 @@ function onOpen() {
   SpreadsheetApp.getUi().createMenu('WISMIR')
     .addItem('Atur PIN', 'setPin')
     .addItem('Siapkan tab', 'setup')
+    .addItem('Telegram: sambungkan bot', 'tgConnect')
+    .addItem('Telegram: kirim reminder sekarang', 'tgSendNow')
+    .addItem('Telegram: kirim otomatis tiap pagi (jam 8)', 'tgSchedule')
+    .addItem('Telegram: hentikan kirim otomatis', 'tgUnschedule')
     .addToUi();
 }
 
@@ -349,4 +353,92 @@ function upsert(name, items) {
     const x = rowsFrom(name, fresh), rg = sh.getRange(sh.getLastRow() + 1, 1, x.vals.length, cols.length);
     rg.setNumberFormats(x.fmts); rg.setValues(x.vals);
   }
+}
+
+
+// ---- Telegram: daftar reminder (owner 2026-12-08) ----
+// Token bot dan chat id disimpan di Script Properties (TG_TOKEN, TG_CHAT), TIDAK di kode (repo ini publik).
+function tgApi(method, payload) {
+  const tok = PropertiesService.getScriptProperties().getProperty('TG_TOKEN');
+  if (!tok) throw new Error('Bot Telegram belum disambungkan. Menu WISMIR > Telegram: sambungkan bot.');
+  const r = UrlFetchApp.fetch('https://api.telegram.org/bot' + tok + '/' + method, {
+    method: 'post', contentType: 'application/json', payload: JSON.stringify(payload || {}), muteHttpExceptions: true
+  });
+  return JSON.parse(r.getContentText());
+}
+
+// Langkah 1: tempel token, lalu ambil chat id dari pesan "Start" yang Yoga kirim ke bot.
+function tgConnect() {
+  const ui = SpreadsheetApp.getUi(), props = PropertiesService.getScriptProperties();
+  const r = ui.prompt('Sambungkan bot Telegram', 'Tempel token bot dari BotFather. Sebelumnya buka bot di Telegram dan tekan Start.', ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  const tok = r.getResponseText().trim();
+  if (!/^\d+:[\w-]{20,}$/.test(tok)) { ui.alert('Token tidak terlihat benar. Contoh bentuknya: 123456789:AAxxxx...'); return; }
+  props.setProperty('TG_TOKEN', tok);
+  let j;
+  try { j = tgApi('getUpdates', {}); } catch (e) { ui.alert('Gagal menghubungi Telegram: ' + e.message); return; }
+  if (!j.ok) { props.deleteProperty('TG_TOKEN'); ui.alert('Telegram menolak token ini: ' + (j.description || '') + '. Token tidak disimpan.'); return; }
+  const m = (j.result || []).map(function (u) { return u.message || u.my_chat_member; }).filter(function (x) { return x && x.chat; }).pop();
+  if (!m) { ui.alert('Token benar, tapi belum ada pesan ke bot. Buka bot di Telegram, tekan Start (atau kirim "halo"), lalu jalankan menu ini lagi.'); return; }
+  props.setProperty('TG_CHAT', String(m.chat.id));
+  tgSend('Bot WISMIR tersambung. Reminder akan dikirim ke sini.');
+  ui.alert('Tersambung. Pesan percobaan sudah dikirim ke Telegram.');
+}
+
+function tgTasks() {
+  const tz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
+  const today = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
+  const rows = readSheet('Tugas').filter(function (t) { return !String(t.selesai || '').trim() && String(t.judul || '').trim(); });
+  const dated = rows.filter(function (t) { return t.tempo; }).sort(function (a, b) { return a.tempo < b.tempo ? -1 : a.tempo > b.tempo ? 1 : 0; });
+  const undated = rows.filter(function (t) { return !t.tempo; });
+  const fmt = function (d) { const p = d.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; };
+  const L = ['Reminder WISMIR · ' + fmt(today), ''];
+  const late = dated.filter(function (t) { return t.tempo < today; });
+  const now = dated.filter(function (t) { return t.tempo === today; });
+  const next = dated.filter(function (t) { return t.tempo > today; });
+  const line = function (t, mark) { return mark + ' ' + t.judul + ' (' + fmt(t.tempo) + (t.div ? ' · ' + t.div : '') + ')'; };
+  if (late.length) { L.push('TERLEWAT (' + late.length + ')'); late.forEach(function (t) { L.push(line(t, '🔴')); }); L.push(''); }
+  if (now.length) { L.push('HARI INI (' + now.length + ')'); now.forEach(function (t) { L.push(line(t, '🟠')); }); L.push(''); }
+  if (next.length) { L.push('AKAN DATANG (' + next.length + ')'); next.forEach(function (t) { L.push(line(t, '•')); }); L.push(''); }
+  if (undated.length) {
+    L.push('TANPA TANGGAL (' + undated.length + ')');
+    const by = {};
+    undated.forEach(function (t) { const d = t.div || 'Operational'; (by[d] = by[d] || []).push(t.judul); });
+    Object.keys(by).forEach(function (d) { L.push(d + ':'); by[d].forEach(function (j) { L.push('• ' + j); }); });
+  }
+  if (!rows.length) L.push('Tidak ada reminder yang belum selesai. 🎉');
+  return L.join('\n').trim();
+}
+
+function tgSend(text) {
+  const chat = PropertiesService.getScriptProperties().getProperty('TG_CHAT');
+  if (!chat) throw new Error('Chat Telegram belum diketahui. Menu WISMIR > Telegram: sambungkan bot.');
+  // batas Telegram 4096 karakter per pesan: pecah per baris
+  const parts = []; let cur = '';
+  text.split('\n').forEach(function (l) {
+    if ((cur + '\n' + l).length > 3800) { parts.push(cur); cur = l; } else cur = cur ? cur + '\n' + l : l;
+  });
+  if (cur) parts.push(cur);
+  parts.forEach(function (p) {
+    const j = tgApi('sendMessage', { chat_id: chat, text: p });
+    if (!j.ok) throw new Error('Telegram: ' + (j.description || 'gagal kirim'));
+  });
+}
+
+// Dipanggil oleh trigger harian (tanpa layar) dan oleh menu.
+function tgSendDaily() { tgSend(tgTasks()); }
+
+function tgSendNow() {
+  try { tgSendDaily(); tell('Terkirim ke Telegram.'); } catch (e) { tell('Belum terkirim: ' + e.message); }
+}
+
+function tgSchedule() {
+  tgUnschedule(true);
+  ScriptApp.newTrigger('tgSendDaily').timeBased().everyDays(1).atHour(8).inTimezone('Asia/Jakarta').create();
+  tell('Aktif: reminder dikirim ke Telegram tiap pagi sekitar jam 8 WIB. Google memberi jeda sampai 1 jam. Saat pertama kali, Google minta izin akses internet (UrlFetch): pilih Izinkan.');
+}
+
+function tgUnschedule(quiet) {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'tgSendDaily') ScriptApp.deleteTrigger(t); });
+  if (quiet !== true) tell('Kirim otomatis dihentikan.');
 }
