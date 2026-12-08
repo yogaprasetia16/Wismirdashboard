@@ -14,7 +14,7 @@ ok(!/GANTI-PIN|const PIN\s*=/.test(fs.readFileSync(require('path').join(__dirnam
 const g=pin=>JSON.parse(vm.runInContext(`doGet({parameter:{pin:${JSON.stringify(pin)}}}).t`,ctx));
 ok(g('x').error.includes('Atur PIN'),'before a PIN is set, requests are refused with a hint');
 vm.runInContext('setup()',ctx);ok(alerts.pop().includes('Atur PIN'),'setup works without editing code and tells the next step');
-vm.runInContext('onOpen()',ctx);ok(menu.join()==='Atur PIN:setPin,Siapkan tab:setup','menu WISMIR: Atur PIN, Siapkan tab');
+vm.runInContext('onOpen()',ctx);ok(menu.join().startsWith('Atur PIN:setPin,Siapkan tab:setup')&&menu.join().includes('tgConnect'),'menu WISMIR: Atur PIN, Siapkan tab');
 answer='12';vm.runInContext('setPin()',ctx);ok(!props.PIN&&alerts.pop().includes('minimal'),'too-short PIN rejected');
 answer='wismir2580';vm.runInContext('setPin()',ctx);ok(props.PIN==='wismir2580','PIN saved in Script Properties');
 ok(g('wrong').error==='PIN salah'&&g('wismir2580').ok===true,'wrong PIN refused, right PIN accepted');
