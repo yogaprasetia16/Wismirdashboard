@@ -629,4 +629,4 @@ Sekali pasang (±3 menit):
 4. **WISMIR → Telegram: kirim reminder sekarang** untuk kirim daftar kapan saja.
 5. **WISMIR → Telegram: kirim otomatis tiap pagi (jam 8)** untuk jadwal harian. Hentikan lewat menu **hentikan kirim otomatis**.
 
-Isi pesan: TERLEWAT, HARI INI, AKAN DATANG (urut tanggal), lalu TANPA TANGGAL per divisi. Reminder tagihan supplier (dihitung dashboard, tidak disimpan di Sheet) belum ikut. Token disimpan di Script Properties, tidak di kode.
+Isi pesan: TERLEWAT, HARI INI, AKAN DATANG (urut tanggal), lalu TANPA TANGGAL per divisi. Tagihan supplier yang belum dibayar ikut (dihitung ulang dari stok masuk Supplier × COGS, sama dengan dashboard), jatuh tempo tanggal 1 bulan berikutnya. Token disimpan di Script Properties, tidak di kode.

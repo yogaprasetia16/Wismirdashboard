@@ -385,10 +385,50 @@ function tgConnect() {
   ui.alert('Tersambung. Pesan percobaan sudah dikirim ke Telegram.');
 }
 
+// Tagihan supplier yang belum dibayar: sama dengan dashboard (suppMonths/suppTasks).
+// Per bulan: stok masuk dari 'Supplier' dikurangi stok keluar ke 'Supplier', dikali COGS produk pada tanggal gerak itu.
+// Bulan sudah lewat + belum ada di tab Supplier + tagihan > 0 = reminder, jatuh tempo tanggal 1 bulan berikutnya.
+function tgSupplierTasks(today) {
+  const prods = {}, byName = {};
+  readSheet('Stok').forEach(function (p) { prods[String(p.id)] = p; byName[p.nama] = p; });
+  const hist = {};
+  readSheet('COGS').forEach(function (x) { (hist[String(x.pid)] = hist[String(x.pid)] || []).push({ d: String(x.dari || ''), c: +x.cogs || 0 }); });
+  Object.keys(hist).forEach(function (k) { hist[k].sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; }); });
+  const cogsOn = function (p, date) {
+    const cur = p.cogs !== '' && p.cogs != null ? +p.cogs || 0 : 0, l = hist[String(p.id)];
+    if (!l) return cur;
+    let v = null;
+    for (let i = 0; i < l.length; i++) { if (!l[i].d || l[i].d <= date) v = l[i].c; else break; }
+    return v == null ? l[0].c : v;
+  };
+  const tot = {};
+  readSheet('POS Stok').forEach(function (m) {
+    if (m.status === 'void') return;
+    const inn = m.dari === 'Supplier', out = m.ke === 'Supplier';
+    if (!inn && !out) return;
+    const mo = String(m.tanggal).slice(0, 7);
+    if (!/^\d{4}-\d{2}$/.test(mo)) return;
+    const p = prods[String(m.pid)] || byName[m.produk];
+    tot[mo] = (tot[mo] || 0) + (inn ? 1 : -1) * (+m.qty || 0) * (p ? cogsOn(p, String(m.tanggal)) : 0);
+  });
+  const paid = {};
+  readSheet('Supplier').forEach(function (x) { paid[String(x.bulan)] = true; });
+  const BLN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  const cur = today.slice(0, 7), res = [];
+  Object.keys(tot).sort().forEach(function (mo) {
+    if (mo >= cur || paid[mo] || Math.round(tot[mo]) <= 0) return;
+    const y = +mo.slice(0, 4), mm = +mo.slice(5, 7);
+    const due = (mm === 12 ? (y + 1) + '-01' : y + '-' + ('0' + (mm + 1)).slice(-2)) + '-01';
+    res.push({ judul: 'Bayar supplier · ' + BLN[mm - 1] + ' ' + y + ' · Rp ' + String(Math.round(tot[mo])).replace(/\B(?=(\d{3})+(?!\d))/g, '.'), tempo: due, div: 'Production' });
+  });
+  return res;
+}
+
 function tgTasks() {
   const tz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
   const today = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
   const rows = readSheet('Tugas').filter(function (t) { return !String(t.selesai || '').trim() && String(t.judul || '').trim(); });
+  try { tgSupplierTasks(today).forEach(function (t) { rows.push(t); }); } catch (e) { Logger.log('supplier: ' + e.message); }
   const dated = rows.filter(function (t) { return t.tempo; }).sort(function (a, b) { return a.tempo < b.tempo ? -1 : a.tempo > b.tempo ? 1 : 0; });
   const undated = rows.filter(function (t) { return !t.tempo; });
   const fmt = function (d) { const p = d.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; };
