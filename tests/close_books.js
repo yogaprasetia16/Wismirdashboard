@@ -55,10 +55,6 @@ const mv=(id,d,pid,dari,ke,qty,o={})=>Object.assign({id,tanggal:d,jam:'10:00',pr
  ok(rows(await dump(),'POS Stok').length===hist.length&&!(await dump())['POS Stok Arsip'],'dry run changed nothing');
  r=await call('tutupBuku','2026-12',true);ok(!r.ok&&/sudah lewat/.test(r.text),'current month cannot be closed');
 
- // ---- an old tablet (no pv) blocks it ----
- await prop('pvOld',Date.now());
- r=await call('tutupBuku','2026-11',true);ok(!r.ok&&/versi lama/.test(r.text),'old tablet version blocks closing');
- await prop('pvOld','0');
 
  // ---- real run through the monthly trigger function, report goes to Telegram ----
  await prop('TG_TOKEN','111:AAAAAAAAAAAAAAAAAAAAAAAA');await prop('TG_CHAT','5');
@@ -88,6 +84,9 @@ const mv=(id,d,pid,dari,ke,qty,o={})=>Object.assign({id,tanggal:d,jam:'10:00',pr
  const w=await post({action:'upsert',rows:{'POS Stok':[mv('x1','2026-11-15','pa','Gudang','Toko A',1),mv('x2','2026-12-05','pa','Gudang','Toko A',1)]}});
  ok(w.ok&&w.locked===1,'write into the closed month refused (locked=1)');
  const ids=rows(await dump(),'POS Stok').map(x=>x.id);ok(!ids.includes('x1')&&ids.includes('x2'),'only the December row was written');
+ // ---- an old tablet (pull without pv) never receives the summary rows ----
+ const old=await (await fetch(URL_+'?pos=1&pin=9999&since=0')).json(),nw=await (await fetch(URL_+'?pos=1&pin=9999&since=0&pv=2')).json();
+ ok(!old.data['POS Stok'].some(x=>x.id.startsWith('TB-'))&&nw.data['POS Stok'].some(x=>x.id.startsWith('TB-')),'old tablet gets no summary rows, new tablet does');
  // ---- running again does nothing ----
  r=await call('tutupBuku','2026-11');ok(r.ok&&/tidak ada transaksi/.test(r.text),'second run: nothing to do');
 

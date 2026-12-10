@@ -270,12 +270,13 @@ function doGet(e) {
     if (p.pos) {
       // POS: ambil perubahan sejak sync terakhir
       const since = Number(p.since) || 0;
-      // v24: tablet versi lama (tanpa pv) tidak mengerti tutup buku; catat kapan terakhir ada, tutup buku menolak jalan selama itu.
-      if (!p.pv) PropertiesService.getScriptProperties().setProperty('pvOld', String(Date.now()));
       Object.keys(POS).forEach(function (n) { data[n] = readSheet(n, since); });
       data.Stok = readSheet('Stok');   // daftar produk dari dashboard (selalu lengkap, ukurannya kecil)
       data.Staff = readSheet('Staff'); // daftar karyawan dari dashboard
       data.Store = readSheet('Store'); // daftar toko & gudang dari dashboard
+      // v24: tablet versi lama (tanpa pv) tidak mengerti rekap tutup buku: rekapnya tidak dikirim, jadi tablet itu tetap
+      // memakai rincian miliknya sendiri (konsisten) sampai aplikasinya diperbarui. Tablet baru membuang rincian dan menarik rekap.
+      if (!p.pv && data['POS Stok']) data['POS Stok'] = data['POS Stok'].filter(function (r) { return String(r.id).indexOf('TB-') !== 0; });
       return out({ ok: true, v: CODE_VERSION, now: Date.now(), epoch: posEpoch(), closedTo: bukuTutupTo(), data: data });
     }
     // Dashboard: semua tab dashboard + ringkasan POS (tanpa detail struk supaya ringan)
@@ -647,9 +648,6 @@ function tutupBuku(target, dry) {
   try {
     if (!/^\d{4}-\d{2}$/.test(target || '')) return { ok: false, text: 'Bulan tidak valid.' };
     if (target >= tbToday().slice(0, 7)) return { ok: false, text: 'Hanya bulan yang sudah lewat yang bisa ditutup.' };
-    const old = Number(PropertiesService.getScriptProperties().getProperty('pvOld') || 0);
-    if (old && Date.now() - old < 3 * 86400000)
-      return { ok: false, text: 'Ada tablet POS yang masih memakai versi lama (terakhir sinkron ' + Utilities.formatDate(new Date(old), 'Asia/Jakarta', 'yyyy-MM-dd') + '). Buka aplikasi POS di semua tablet supaya diperbarui, lalu coba lagi 3 hari setelah tablet terakhir yang lama berhenti sinkron.' };
     const pl = tbPlan(target), label = pl.closedTo ? tbName(pl.closedTo) + ' → ' + tbName(target) : 'sampai ' + tbName(target);
     if (!pl.cand.length) return { ok: true, text: 'Tutup buku ' + label + ': tidak ada transaksi yang perlu direkap.' };
     const before = tbSig(pl.all, pl.ctx), afterRows = pl.keep.concat(pl.sums), after = tbSig(afterRows, pl.ctx);
