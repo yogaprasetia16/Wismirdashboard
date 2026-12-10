@@ -74,6 +74,10 @@ function onOpen() {
     .addItem('Telegram: kirim reminder sekarang', 'tgSendNow')
     .addItem('Telegram: kirim otomatis tiap pagi (jam 8)', 'tgSchedule')
     .addItem('Telegram: hentikan kirim otomatis', 'tgUnschedule')
+    .addItem('Tutup buku: cek dulu (tidak mengubah apa pun)', 'tbCek')
+    .addItem('Tutup buku: jalankan untuk bulan lalu', 'tbJalan')
+    .addItem('Tutup buku: aktifkan jadwal (tiap tgl 5 jam 02.00)', 'tbJadwal')
+    .addItem('Tutup buku: hentikan jadwal', 'tbHentikan')
     .addToUi();
 }
 
@@ -115,7 +119,8 @@ function setup() {
 // Dipakai supaya perangkat dengan data lama tidak menimpa perubahan dari perangkat lain.
 // Versi kode ini. Naikkan setiap kali Code.gs berubah; dashboard memberi tahu owner kalau Apps Script masih versi lama.
 // v17: kode katalog website (v14-v15) dipindah kembali ke Apps Script katalog yang terpisah; Code.gs ini hanya untuk dashboard + kasir.
-const CODE_VERSION = 23;
+// v24 (owner 2026-12-10): Tutup buku stok bulanan (POS Stok bulan lama direkap, detail ke tab arsip; bulan yang ditutup terkunci).
+const CODE_VERSION = 24;
 
 function dashVer() { return PropertiesService.getScriptProperties().getProperty('dashVer') || '0'; }
 // Penanda "Mulai baru" POS: berubah saat riwayat POS dikosongkan, supaya semua tablet ikut membersihkan datanya.
@@ -265,11 +270,13 @@ function doGet(e) {
     if (p.pos) {
       // POS: ambil perubahan sejak sync terakhir
       const since = Number(p.since) || 0;
+      // v24: tablet versi lama (tanpa pv) tidak mengerti tutup buku; catat kapan terakhir ada, tutup buku menolak jalan selama itu.
+      if (!p.pv) PropertiesService.getScriptProperties().setProperty('pvOld', String(Date.now()));
       Object.keys(POS).forEach(function (n) { data[n] = readSheet(n, since); });
       data.Stok = readSheet('Stok');   // daftar produk dari dashboard (selalu lengkap, ukurannya kecil)
       data.Staff = readSheet('Staff'); // daftar karyawan dari dashboard
       data.Store = readSheet('Store'); // daftar toko & gudang dari dashboard
-      return out({ ok: true, v: CODE_VERSION, now: Date.now(), epoch: posEpoch(), data: data });
+      return out({ ok: true, v: CODE_VERSION, now: Date.now(), epoch: posEpoch(), closedTo: bukuTutupTo(), data: data });
     }
     // Dashboard: semua tab dashboard + ringkasan POS (tanpa detail struk supaya ringan)
     Object.keys(HEADERS).forEach(function (n) { data[n] = readSheet(n); });
@@ -301,14 +308,27 @@ function doPost(e) {
       });
       const ep = String(Date.now());
       PropertiesService.getScriptProperties().setProperty('posEpoch', ep);
+      PropertiesService.getScriptProperties().deleteProperty('bukuTutup'); // POS Stok kosong lagi: tidak ada bulan terkunci
       return out({ ok: true, reset: true, epoch: ep });
     }
 
     if (body.action === 'upsert') {
       // Dari POS: tambah baris baru / perbarui baris dengan id yang sama
       const rows = body.rows || {};
-      Object.keys(rows).forEach(function (n) { if (POS[n]) upsert(n, rows[n] || []); });
-      return out({ ok: true, now: Date.now() });
+      // v24: bulan yang sudah ditutup buku terkunci: baris POS Stok bertanggal di bulan itu ditolak (jumlahnya dikembalikan di 'locked').
+      const ct = bukuTutupTo();
+      let locked = 0;
+      Object.keys(rows).forEach(function (n) {
+        let it = rows[n] || [];
+        if (POS[n]) {
+          if (n === 'POS Stok' && ct) {
+            const okRows = it.filter(function (x) { const d = String((x && x.tanggal) || '').slice(0, 7); return !(d && d <= ct); });
+            locked += it.length - okRows.length; it = okRows;
+          }
+          upsert(n, it);
+        }
+      });
+      return out({ ok: true, now: Date.now(), locked: locked });
     }
 
     // Dari Dashboard: tulis ulang tab dashboard saja. Tab POS tidak pernah disentuh di sini.
@@ -391,16 +411,7 @@ function tgConnect() {
 function tgSupplierTasks(today) {
   const prods = {}, byName = {};
   readSheet('Stok').forEach(function (p) { prods[String(p.id)] = p; byName[p.nama] = p; });
-  const hist = {};
-  readSheet('COGS').forEach(function (x) { (hist[String(x.pid)] = hist[String(x.pid)] || []).push({ d: String(x.dari || ''), c: +x.cogs || 0 }); });
-  Object.keys(hist).forEach(function (k) { hist[k].sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; }); });
-  const cogsOn = function (p, date) {
-    const cur = p.cogs !== '' && p.cogs != null ? +p.cogs || 0 : 0, l = hist[String(p.id)];
-    if (!l) return cur;
-    let v = null;
-    for (let i = 0; i < l.length; i++) { if (!l[i].d || l[i].d <= date) v = l[i].c; else break; }
-    return v == null ? l[0].c : v;
-  };
+  const cogsOn = cogsFn();
   const tot = {};
   readSheet('POS Stok').forEach(function (m) {
     if (m.status === 'void') return;
@@ -479,4 +490,218 @@ function tgSchedule() {
 function tgUnschedule(quiet) {
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'tgSendDaily') ScriptApp.deleteTrigger(t); });
   if (quiet !== true) tell('Kirim otomatis dihentikan.');
+}
+
+
+// ---- Tutup buku stok bulanan (v24, owner 2026-12-10) ----
+// Transaksi stok (POS Stok) bulan yang sudah lewat direkap jadi 1 baris per bulan + produk + dari + ke + jenis gerak
+// (+ COGS pada tanggalnya dan toko shift, supaya laporan penjualan, tagihan supplier dan laba bulan lama tidak berubah).
+// Detail lama TIDAK dihapus: dipindah ke tab 'POS Stok Arsip'. Salinan utuh sebelum rekap ada di 'POS Stok Cadangan'.
+// Bulan yang sudah ditutup terkunci (lihat doPost upsert). Hasil dikirim ke Telegram.
+const ARSIP = 'POS Stok Arsip', CADANGAN = 'POS Stok Cadangan';
+function bukuTutupTo() { return PropertiesService.getScriptProperties().getProperty('bukuTutup') || ''; }
+
+function cogsFn() {
+  const hist = {};
+  readSheet('COGS').forEach(function (x) { (hist[String(x.pid)] = hist[String(x.pid)] || []).push({ d: String(x.dari || ''), c: +x.cogs || 0 }); });
+  Object.keys(hist).forEach(function (k) { hist[k].sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; }); });
+  return function (p, date) {
+    const cur = p.cogs !== '' && p.cogs != null ? +p.cogs || 0 : 0, l = hist[String(p.id)];
+    if (!l) return cur;
+    let v = null;
+    for (let i = 0; i < l.length; i++) { if (!l[i].d || l[i].d <= date) v = l[i].c; else break; }
+    return v == null ? l[0].c : v;
+  };
+}
+
+function tbToday() {
+  const tz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
+  return Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
+}
+function tbPrevMonth() {
+  const t = tbToday(); let y = +t.slice(0, 4), m = +t.slice(5, 7) - 1;
+  if (m < 1) { m = 12; y--; }
+  return y + '-' + ('0' + m).slice(-2);
+}
+function tbName(ym) {
+  const B = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  return B[+ym.slice(5, 7) - 1] + ' ' + ym.slice(0, 4);
+}
+function tbNum(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+function tbHash(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+
+// Semua baris POS Stok apa adanya, termasuk _upd (readSheet membuang _upd).
+function stokRaw() {
+  const name = 'POS Stok', sh = sheetFor(name), cols = colsFor(name), last = sh.getLastRow();
+  if (last < 2) return [];
+  const tz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
+  const out = [];
+  sh.getRange(2, 1, last - 1, cols.length).getValues().forEach(function (r) {
+    if (r[0] === '') return;
+    const o = {};
+    cols.forEach(function (c, i) {
+      let v = r[i];
+      if (v instanceof Date) v = Utilities.formatDate(v, tz, c === 'jam' ? 'HH:mm' : 'yyyy-MM-dd');
+      else if (!isNum(name, c) && v !== '') v = String(v);
+      o[c] = v;
+    });
+    out.push(o);
+  });
+  return out;
+}
+
+// Tulis semua baris ke POS Stok: data baru di atas data lama, baru sisanya dikosongkan (tab tidak pernah kosong di tengah jalan).
+function stokWrite(rows) {
+  const sh = sheetFor('POS Stok'), cols = colsFor('POS Stok'), last = sh.getLastRow();
+  if (rows.length) { const x = rowsFrom('POS Stok', rows), rg = sh.getRange(2, 1, rows.length, cols.length); rg.setNumberFormats(x.fmts); rg.setValues(x.vals); }
+  if (last > rows.length + 1) sh.getRange(rows.length + 2, 1, last - rows.length - 1, cols.length).clearContent();
+}
+
+function extraSheet(name) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(name);
+  if (!sh) sh = ss.insertSheet(name);
+  const cols = colsFor('POS Stok');
+  sh.getRange(1, 1, 1, cols.length).setNumberFormat('@').setValues([cols]).setFontWeight('bold');
+  return sh;
+}
+
+// Pembanding sebelum/sesudah: stok per produk x lokasi (seluruh sheet), serta per bulan: qty, nilai penjualan, dan nilai COGS
+// (qty x COGS pada tanggal barisnya) per jenis gerak / toko. Kalau salah satu beda, tutup buku dibatalkan.
+function tbSig(rows, ctx) {
+  const stock = {}, qty = {}, nilai = {}, cogsv = {};
+  const add = function (o, k, v) { o[k] = (o[k] || 0) + v; };
+  rows.forEach(function (r) {
+    if (String(r.status) === 'void') return;
+    const q = +r.qty || 0, pid = String(r.pid || r.produk || '');
+    if (r.ke) add(stock, pid + '|' + r.ke, q);
+    if (r.dari) add(stock, pid + '|' + r.dari, -q);
+    const m = String(r.tanggal).slice(0, 7);
+    if (m > ctx.closedTo && m <= ctx.target) {
+      add(qty, [m, pid, r.dari, r.ke, r.jenis].join('|'), q);
+      add(nilai, [m, pid, r.dari, r.ke, r.jenis].join('|'), +r.nilai || 0);
+      const toko = ctx.shiftToko[String(r.ref || '')] || String(r.dari || '');
+      const p = ctx.prods[String(r.pid)] || ctx.byName[r.produk];
+      add(cogsv, [m, pid, r.jenis, r.dari, r.ke, toko].join('|'), q * (p ? ctx.cogsOn(p, String(r.tanggal)) : 0));
+    }
+  });
+  return { stock: stock, qty: qty, nilai: nilai, cogsv: cogsv };
+}
+function tbSame(a, b) {
+  const keys = {}; Object.keys(a).forEach(function (k) { keys[k] = 1; }); Object.keys(b).forEach(function (k) { keys[k] = 1; });
+  const bad = [];
+  Object.keys(keys).forEach(function (k) { if (Math.abs((a[k] || 0) - (b[k] || 0)) > 0.5) bad.push(k); });
+  return bad;
+}
+function tbCompare(x, y) {
+  const parts = [];
+  ['stock', 'qty', 'nilai', 'cogsv'].forEach(function (n) { const bad = tbSame(x[n], y[n]); if (bad.length) parts.push(n + ' (' + bad.length + ' beda, contoh ' + bad[0] + ')'); });
+  return parts;
+}
+
+// Rencana rekap untuk semua bulan setelah bulan yang sudah ditutup sampai 'target' (yyyy-mm).
+function tbPlan(target) {
+  const closedTo = bukuTutupTo(), all = stokRaw();
+  const prods = {}, byName = {};
+  readSheet('Stok').forEach(function (p) { prods[String(p.id)] = p; byName[p.nama] = p; });
+  const shiftToko = {};
+  readSheet('POS Shift').forEach(function (x) { if (x.toko) shiftToko[String(x.id)] = String(x.toko); });
+  const ctx = { closedTo: closedTo, target: target, prods: prods, byName: byName, shiftToko: shiftToko, cogsOn: cogsFn() };
+  const cand = [], keep = [];
+  all.forEach(function (r) {
+    const m = String(r.tanggal).slice(0, 7);
+    (/^\d{4}-\d{2}$/.test(m) && m > closedTo && m <= target ? cand : keep).push(r);
+  });
+  const groups = {}, order = [];
+  cand.forEach(function (r) {
+    if (String(r.status) === 'void') return; // baris batal tidak ikut direkap (hanya ke arsip)
+    const m = String(r.tanggal).slice(0, 7), isSale = String(r.jenis) === 'sale' || String(r.ke) === 'Sale';
+    const toko = isSale ? (shiftToko[String(r.ref || '')] || '') : '';
+    const p = prods[String(r.pid)] || byName[r.produk];
+    const cg = p ? ctx.cogsOn(p, String(r.tanggal)) : 0;
+    const key = [m, r.pid || r.produk, r.dari, r.ke, r.jenis, cg, toko].join('|');
+    let g = groups[key];
+    if (!g) { g = groups[key] = { m: m, first: r, toko: toko, n: 0, qty: 0, nilai: 0, hasNilai: false, ref: toko ? String(r.ref || '') : '' }; order.push(key); }
+    const a = String(r.tanggal) + '|' + String(r.jam) + '|' + String(r.t);
+    if (a < String(g.first.tanggal) + '|' + String(g.first.jam) + '|' + String(g.first.t)) g.first = r;
+    g.n++; g.qty += +r.qty || 0;
+    if (r.nilai !== '' && r.nilai != null) { g.hasNilai = true; g.nilai += +r.nilai || 0; }
+  });
+  const now = Date.now(), used = {}, sums = [];
+  order.sort().forEach(function (key) {
+    const g = groups[key], f = g.first;
+    if (g.qty === 0 && !g.nilai) return;
+    let id = 'TB-' + g.m + '-' + tbHash(key), c = 0;
+    while (used[id]) id = 'TB-' + g.m + '-' + tbHash(key) + (++c);
+    used[id] = 1;
+    sums.push({ id: id, tanggal: f.tanggal, jam: f.jam, produk: f.produk, dari: f.dari, ke: f.ke, qty: g.qty, oleh: 'Rekap', catatan: 'Rekap ' + g.m + ' · ' + g.n + ' baris',
+      status: 'ok', jenis: f.jenis, ref: g.ref, pid: f.pid, t: f.t, nilai: g.hasNilai ? g.nilai : '', _upd: now });
+  });
+  return { ctx: ctx, all: all, cand: cand, keep: keep, sums: sums, closedTo: closedTo };
+}
+
+// dry = true: hanya cek dan lapor, tidak mengubah apa pun. Mengembalikan {ok, text}.
+function tutupBuku(target, dry) {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) return { ok: false, text: 'Sheet sedang dipakai, coba lagi sebentar.' };
+  try {
+    if (!/^\d{4}-\d{2}$/.test(target || '')) return { ok: false, text: 'Bulan tidak valid.' };
+    if (target >= tbToday().slice(0, 7)) return { ok: false, text: 'Hanya bulan yang sudah lewat yang bisa ditutup.' };
+    const old = Number(PropertiesService.getScriptProperties().getProperty('pvOld') || 0);
+    if (old && Date.now() - old < 3 * 86400000)
+      return { ok: false, text: 'Ada tablet POS yang masih memakai versi lama (terakhir sinkron ' + Utilities.formatDate(new Date(old), 'Asia/Jakarta', 'yyyy-MM-dd') + '). Buka aplikasi POS di semua tablet supaya diperbarui, lalu coba lagi 3 hari setelah tablet terakhir yang lama berhenti sinkron.' };
+    const pl = tbPlan(target), label = pl.closedTo ? tbName(pl.closedTo) + ' → ' + tbName(target) : 'sampai ' + tbName(target);
+    if (!pl.cand.length) return { ok: true, text: 'Tutup buku ' + label + ': tidak ada transaksi yang perlu direkap.' };
+    const before = tbSig(pl.all, pl.ctx), afterRows = pl.keep.concat(pl.sums), after = tbSig(afterRows, pl.ctx);
+    const diff = tbCompare(before, after);
+    if (diff.length) return { ok: false, text: 'Tutup buku ' + label + ' DIBATALKAN, hitungan sebelum dan sesudah beda: ' + diff.join('; ') + '. Tidak ada data yang diubah.' };
+    const info = 'POS Stok ' + tbNum(pl.all.length) + ' baris → ' + tbNum(afterRows.length) + ' baris (' + tbNum(pl.cand.length) + ' baris detail dipindah ke tab ' + ARSIP + ')';
+    if (dry) return { ok: true, text: 'CEK tutup buku ' + label + ': siap. ' + info + '. Stok per produk/toko, jumlah penjualan, nilai dan COGS sebelum = sesudah. Belum ada yang diubah.' };
+
+    // 1) cadangan utuh  2) arsip detail  3) tulis POS Stok  4) cek ulang; gagal = kembalikan
+    const cad = extraSheet(CADANGAN);
+    if (cad.getLastRow() > 1) cad.getRange(2, 1, cad.getLastRow() - 1, colsFor('POS Stok').length).clearContent();
+    if (pl.all.length) { const x = rowsFrom('POS Stok', pl.all), rg = cad.getRange(2, 1, pl.all.length, colsFor('POS Stok').length); rg.setNumberFormats(x.fmts); rg.setValues(x.vals); }
+    const ar = extraSheet(ARSIP), haveIds = {}, alast = ar.getLastRow();
+    if (alast > 1) ar.getRange(2, 1, alast - 1, 1).getValues().forEach(function (r) { haveIds[String(r[0])] = 1; });
+    const toArch = pl.cand.filter(function (r) { return !haveIds[String(r.id)]; });
+    if (toArch.length) { const x = rowsFrom('POS Stok', toArch), rg = ar.getRange(ar.getLastRow() + 1, 1, toArch.length, colsFor('POS Stok').length); rg.setNumberFormats(x.fmts); rg.setValues(x.vals); }
+    const archived = {}; ar.getRange(2, 1, Math.max(1, ar.getLastRow() - 1), 1).getValues().forEach(function (r) { archived[String(r[0])] = 1; });
+    const missing = pl.cand.filter(function (r) { return !archived[String(r.id)]; }).length;
+    if (missing) return { ok: false, text: 'Tutup buku ' + label + ' DIBATALKAN: ' + missing + ' baris gagal masuk arsip. POS Stok tidak diubah.' };
+
+    stokWrite(afterRows);
+    const chk = tbSig(stokRaw(), pl.ctx), diff2 = tbCompare(before, chk);
+    if (diff2.length) {
+      stokWrite(pl.all);
+      return { ok: false, text: 'Tutup buku ' + label + ' GAGAL pada pemeriksaan akhir (' + diff2.join('; ') + '). POS Stok sudah dikembalikan seperti semula.' };
+    }
+    PropertiesService.getScriptProperties().setProperty('bukuTutup', target);
+    return { ok: true, text: 'Tutup buku ' + label + ' BERHASIL. ' + info + '. Cadangan utuh sebelum rekap: tab ' + CADANGAN + '. Bulan sampai ' + tbName(target) + ' sekarang terkunci.' };
+  } catch (e) {
+    return { ok: false, text: 'Tutup buku gagal: ' + e.message };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function tbNotify(r) {
+  try { tgSend((r.ok ? '✅ ' : '⚠️ ') + r.text); } catch (e) { Logger.log('telegram: ' + e.message); }
+}
+function tutupBukuOtomatis() { tbNotify(tutupBuku(tbPrevMonth(), false)); } // trigger bulanan
+function tbCek() { tell(tutupBuku(tbPrevMonth(), true).text); }
+function tbJalan() {
+  const ui = SpreadsheetApp.getUi(), c = tutupBuku(tbPrevMonth(), true);
+  if (!c.ok) { ui.alert(c.text); return; }
+  if (ui.alert('Tutup buku', c.text + '\n\nJalankan sekarang? Detail dipindah ke arsip, bulan itu terkunci.', ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
+  const r = tutupBuku(tbPrevMonth(), false); tbNotify(r); ui.alert(r.text);
+}
+function tbJadwal() {
+  tbHentikan(true);
+  ScriptApp.newTrigger('tutupBukuOtomatis').timeBased().onMonthDay(5).atHour(2).inTimezone('Asia/Jakarta').create();
+  tell('Aktif: tiap tanggal 5 sekitar jam 02.00 WIB, bulan sebelumnya ditutup otomatis dan hasilnya dikirim ke Telegram. Saat pertama kali, Google minta izin: pilih Izinkan.');
+}
+function tbHentikan(quiet) {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'tutupBukuOtomatis') ScriptApp.deleteTrigger(t); });
+  if (quiet !== true) tell('Jadwal tutup buku dihentikan.');
 }

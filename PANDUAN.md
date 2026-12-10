@@ -630,3 +630,27 @@ Sekali pasang (±3 menit):
 5. **WISMIR → Telegram: kirim otomatis tiap pagi (jam 8)** untuk jadwal harian. Hentikan lewat menu **hentikan kirim otomatis**.
 
 Isi pesan: tanggal hari ini, TERLEWAT, HARI INI, lalu TANPA TANGGAL per divisi (yang akan datang tidak dikirim). Tagihan supplier yang belum dibayar ikut (dihitung ulang dari stok masuk Supplier × COGS, sama dengan dashboard), jatuh tempo tanggal 1 bulan berikutnya. Token disimpan di Script Properties, tidak di kode.
+
+## 42. Tutup buku stok bulanan (perlu Code.gs DASHBOARD versi 24)
+
+Supaya Google Sheet tidak makin berat, transaksi stok bulan yang sudah lewat direkap.
+
+**Apa yang terjadi**
+- Tab **POS Stok**: transaksi satu bulan digabung jadi 1 baris per produk + toko + jenis gerak (masuk dari supplier, pindah toko, terjual, retur, koreksi). Penjualan dipisah per toko, dan stok masuk supplier dipisah kalau COGS berubah di tengah bulan, supaya laporan, laba, dan tagihan supplier bulan lama **tidak berubah**.
+- Detail lengkap **tidak dihapus**: dipindah ke tab **POS Stok Arsip**. Salinan utuh POS Stok sebelum rekap ada di tab **POS Stok Cadangan** (diganti tiap kali rekap jalan).
+- Bulan yang sudah ditutup **terkunci**: stok bulan itu tidak bisa diubah lagi dari tablet maupun dashboard (dashboard akan bilang "That month is closed").
+- Pengaman: stok per produk per toko, jumlah dan rupiah penjualan, dan nilai COGS dihitung sebelum dan sesudah. Kalau ada yang beda, rekap dibatalkan dan tidak ada yang diubah. Kalau pemeriksaan akhir gagal, POS Stok dikembalikan seperti semula.
+- Hasilnya (berhasil, jumlah baris sebelum → sesudah, atau gagal) dikirim ke Telegram.
+- Tablet POS otomatis membuang rincian lama bulan itu dan menarik rekapnya (satu kali, beberapa detik). Tablet versi lama dicek: rekap menolak jalan kalau masih ada tablet versi lama yang sinkron.
+
+**Cara pasang (sekali)**
+1. Update Code.gs DASHBOARD (Copy raw file → tempel → Ctrl+S → Deploy → Manage deployments → Edit → New version → Deploy).
+2. Buka aplikasi POS di semua tablet sekali (tutup lalu buka lagi) supaya memakai versi terbaru.
+3. Muat ulang Google Sheet. Menu **WISMIR → Tutup buku: cek dulu** menampilkan rencana (berapa baris jadi berapa) tanpa mengubah apa pun.
+4. Kalau angkanya masuk akal: **Tutup buku: jalankan untuk bulan lalu**, jawab Ya. Pertama kali, semua bulan lama sampai bulan lalu ikut direkap sekaligus.
+5. **Tutup buku: aktifkan jadwal**: setelah itu tiap tanggal 5 jam 02.00 WIB bulan sebelumnya ditutup otomatis (jeda supaya retur dan koreksi akhir bulan masuk dulu). Google minta izin sekali: Izinkan.
+
+**Catatan**
+- Karena bulan lalu baru direkap tanggal 5, "Top products 7 hari terakhir" di Overview untuk tanggal 28–30 bulan lalu bisa kosong pada tanggal 1–5 (rekap bulan itu bertanggal awal bulan). Angka bulanan, laporan, dan stok tidak terpengaruh.
+- Membatalkan struk lama (bulan yang sudah ditutup) tetap menandai struknya batal, tetapi stoknya tidak dikembalikan.
+- Kalau ada yang tidak beres: data lengkap ada di POS Stok Arsip dan POS Stok Cadangan; kabari saya sebelum mengubah apa pun di Sheet.

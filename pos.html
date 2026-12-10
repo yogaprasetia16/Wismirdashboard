@@ -415,7 +415,8 @@ function syncShiftMoves(shId){
  const skip=perRc(),q={},v={};S.txs.forEach(t=>{if(t.shiftId!==shId||t.void||skip.has(t.id))return;t.items.forEach(i=>{q[i.pid]=(q[i.pid]||0)+i.qty;v[i.pid]=(v[i.pid]||0)+i.qty*(+i.price||0)})});
  const pids=new Set(Object.keys(q));S.moves.forEach(m=>{if(String(m.id)==='S-'+shId+'-'+m.pid)pids.add(m.pid)});
  pids.forEach(pid=>{const id='S-'+shId+'-'+pid,n=q[pid]||0;let m=S.moves.find(x=>x.id===id);
-  if(!m){if(!n)return;m={id:id,t:Date.now(),pid:pid,from:SRC(sh.store),to:'Sale',qty:n,by:'Sistem',note:'Penjualan shift '+shId,status:'ok',kind:'sale',ref:shId,val:v[pid]||0};S.moves.push(m);enqueue('POS Stok',m);return}
+  if(!m){if(!n)return;if(S.closedTo&&ymd(sh.openedAt||0).slice(0,7)<=S.closedTo)return; // shift bulan yang sudah ditutup buku: jangan buat baris penjualan baru
+   m={id:id,t:Date.now(),pid:pid,from:SRC(sh.store),to:'Sale',qty:n,by:'Sistem',note:'Penjualan shift '+shId,status:'ok',kind:'sale',ref:shId,val:v[pid]||0};S.moves.push(m);enqueue('POS Stok',m);return}
   const st=n?'ok':'void',qq=n||m.qty,vv=n?(v[pid]||0):(m.val||0);if(m.qty!==qq||m.status!==st||(m.val!=null&&m.val!==vv)){m.qty=qq;m.status=st;m.val=vv;enqueue('POS Stok',m)}})}
 // Once after the update: shift rows sent before 'nilai' existed get their value from this tablet's own receipts. Only when the
 // receipts here add up to exactly the row's quantity (so a tablet that does not hold all receipts of a shift never changes it).
@@ -479,10 +480,16 @@ async function flush(){
 async function pull(){
  if(!syncOn()||pulling||resetting)return;pulling=true;const g=gen;
  try{
-  const j=await jfetch(S.cfg.url+'?pos=1&pin='+encodeURIComponent(S.cfg.spin)+'&since='+(S.since||0));if(!j.ok)throw new Error(j.error||'Ditolak server');
+  const j=await jfetch(S.cfg.url+'?pos=1&pin='+encodeURIComponent(S.cfg.spin)+'&since='+(S.since||0)+'&pv=2');if(!j.ok)throw new Error(j.error||'Ditolak server');
   if(g!==gen)return; // started before 'Mulai baru': stale
   // another device pressed "Mulai baru": drop this tablet's history too, then pull again from zero
   if(j.epoch&&String(j.epoch)!==S.epoch){gen++;wipeHistory(true);S.epoch=String(j.epoch);S.since=0;save();pulling=false;softRender();toast('Riwayat uji coba dibersihkan (Mulai baru)');kick(0);return}
+  // Tutup buku (Code.gs v24): bulan lama direkap di Sheet. Buang rincian lokal bulan itu (kecuali yang belum terkirim / shift berjalan),
+  // lalu tarik ulang dari awal supaya rekapnya masuk dan stok tidak terhitung dua kali.
+  const ct=String(j.closedTo||'');
+  if(ct!==String(S.closedTo||'')){const old=String(S.closedTo||'');S.closedTo=ct;
+   if(ct&&ct>old){const keep=new Set(S.outbox.filter(x=>x.s==='POS Stok').map(x=>x.id));S.moves=S.moves.filter(m=>keep.has(m.id)||(S.shift&&m.ref===S.shift.id)||ymd(m.t).slice(0,7)>ct)}
+   S.since=0;save();pulling=false;softRender();kick(0);return}
   let ch=false,reSync=false;
   Object.keys(COL).forEach(sh=>{
    const rows=(j.data&&j.data[sh])||[];if(!rows.length)return;

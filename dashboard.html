@@ -322,7 +322,7 @@ const hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-d
 // S.base = copy of the Sheet as this device last saw it; local edits = differences from it
 const snap=()=>JSON.parse(JSON.stringify(dashData()));
 // Code.gs version this dashboard expects (must match CODE_VERSION in Code.gs)
-const NEED_CODE=23;
+const NEED_CODE=24;
 // An older Code.gs leaves out columns it does not know yet: keep this device's values for those keys
 // instead of wiping them, so a new field survives until Code.gs is updated (then they reach the Sheet).
 let kmN=0; // values kept this way: they still have to reach the Sheet
@@ -651,7 +651,7 @@ async function saveSale(ed,del){
   // rows of the old version that are not in the new one (or all of them when deleting) are voided: stock comes back
   if(ed)ed.rows.forEach(r=>{if(!mv.some(m=>m.id===r.id))mv.push({...r,status:'void',catatan:String(r.catatan||'')+(del?' · dihapus ':' · diubah ')+today()})});
   const b=del?$('#rm'):$('#ok');b.disabled=true;b.textContent=del?'Deleting…':'Saving…';err('');
-  try{const j=await jfetch(S.cfg.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin:S.cfg.pin,action:'upsert',rows:{'POS Kasir':[rc],'POS Stok':mv}})});if(!j.ok)throw new Error(j.error||'failed');
+  try{const j=await jfetch(S.cfg.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin:S.cfg.pin,action:'upsert',rows:{'POS Kasir':[rc],'POS Stok':mv}})});if(!j.ok)throw new Error(j.error||'failed');if(j.locked)throw new Error('That month is closed (books closed), it cannot be changed');
     close();setStatus((del?'Sale deleted: ':ed?'Sale changed: ':'Sale saved: ')+rp(total)+' · '+st);await pullSheets();render()}
   catch(e){err((del?'Not deleted: ':'Not saved: ')+(e.message||'no connection')+'. Try again.');b.disabled=false;b.textContent=del?'Delete sale':ed?'Save changes':'Save sale'}}
 function addTx(){form('Add transaction',txFields(),v=>{S.tx.push({id:uid(),...v});save()})}
@@ -1757,7 +1757,7 @@ function opRow(x,date){const id='op-'+date+'-'+x.p.id+'-'+x.l.toLowerCase().repl
   const own=P('stok').find(m=>String(m.id)===id&&m.status!=='void'),cur=sys+(own?(own.ke===x.l?1:-1)*(+own.qty||0):0);
   return{...x,id,sys,cur,diff:x.count-sys,had:!!own}}
 const opMove=(r,d,src)=>({id:r.id,tanggal:d,jam:'23:59',produk:r.p.nama,dari:r.diff>0?'Koreksi opname':r.l,ke:r.diff>0?r.l:'Koreksi opname',qty:Math.abs(r.diff),oleh:'Dashboard',catatan:'Opname ('+src+'): system '+r.sys+', counted '+r.count,status:r.diff?'ok':'void',jenis:'',ref:'',pid:r.p.id,t:String(new Date(d+'T23:59:00').getTime())});
-const upsertStok=async mv=>{const j=await (await fetch(S.cfg.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin:S.cfg.pin,action:'upsert',rows:{'POS Stok':mv}})})).json();if(!j.ok)throw new Error(j.error||'failed')};
+const upsertStok=async mv=>{const j=await (await fetch(S.cfg.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin:S.cfg.pin,action:'upsert',rows:{'POS Stok':mv}})})).json();if(!j.ok)throw new Error(j.error||'failed');if(j.locked)throw new Error('That month is closed (books closed), its stock cannot be changed')};
 // Operational › Stock › Products (owner 2026-11-13): tap a stock number to type the counted stock of that product at that
 // location; saved as an opname of today (same row id as Import stock count, so a second count today replaces the first).
 function cellCount(pid,loc){
