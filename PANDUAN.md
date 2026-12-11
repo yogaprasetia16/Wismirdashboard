@@ -654,3 +654,10 @@ Supaya Google Sheet tidak makin berat, transaksi stok bulan yang sudah lewat dir
 - Karena bulan lalu baru direkap tanggal 5, "Top products 7 hari terakhir" di Overview untuk tanggal 28–30 bulan lalu bisa kosong pada tanggal 1–5 (rekap bulan itu bertanggal awal bulan). Angka bulanan, laporan, dan stok tidak terpengaruh.
 - Membatalkan struk lama (bulan yang sudah ditutup) tetap menandai struknya batal, tetapi stoknya tidak dikembalikan.
 - Kalau ada yang tidak beres: data lengkap ada di POS Stok Arsip dan POS Stok Cadangan; kabari saya sebelum mengubah apa pun di Sheet.
+
+## 43. Dashboard dibuka lebih cepat (perlu Code.gs DASHBOARD versi 25)
+
+- Dashboard menyimpan data stok di perangkat. Setelah pembukaan pertama, pembukaan dan muat ulang berikutnya hanya mengambil baris stok yang **baru atau berubah** dari Sheet, bukan seluruh tab.
+- Supaya angka pasti cocok: sekali sehari dashboard mengambil semua data stok lagi, dan otomatis juga setelah **Tutup buku** atau **Mulai baru**.
+- Tab lain (keuangan, shift, absen, audit, dan lain-lain) tetap dimuat penuh seperti biasa.
+- Kalau Code.gs belum diupdate ke versi 25, dashboard tetap jalan seperti dulu (muat penuh) dan menampilkan "Update Code.gs".

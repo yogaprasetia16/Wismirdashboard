@@ -322,7 +322,7 @@ const hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-d
 // S.base = copy of the Sheet as this device last saw it; local edits = differences from it
 const snap=()=>JSON.parse(JSON.stringify(dashData()));
 // Code.gs version this dashboard expects (must match CODE_VERSION in Code.gs)
-const NEED_CODE=24;
+const NEED_CODE=25;
 // An older Code.gs leaves out columns it does not know yet: keep this device's values for those keys
 // instead of wiping them, so a new field survives until Code.gs is updated (then they reach the Sheet).
 let kmN=0; // values kept this way: they still have to reach the Sheet
@@ -381,11 +381,19 @@ async function _pushSheets(tries=0){
       const g=await jfetch(S.cfg.url+'?pin='+encodeURIComponent(S.cfg.pin));
       if(!g.ok)return setStatus('Failed: '+(g.error||'wrong PIN'));
       mergeInto(g.data);S.cfg.ver=String(g.ver);S.base=JSON.parse(JSON.stringify(g.data));
-      for(const k in POSK){const d=g.data[POSK[k]];if(d)S.pos[k]=d}
+      applyPos(g);
       persist();render();return pushSheets(tries+1);
     }
     else setStatus('Failed: '+(j.error||'wrong PIN'));
   }catch(e){setStatus('Could not connect. Your data is safe on this device and will be sent next time.')}
+}
+// POS tabs from a load. POS Stok may be incremental (Code.gs v25 `stok.inc`): merge the changed rows by id into the saved copy.
+function applyPos(j){
+  for(const k in POSK){const d=j.data[POSK[k]];if(!d)continue;
+    if(k==='stok'&&j.stok&&j.stok.inc){const m=new Map((S.pos.stok||[]).map(x=>[String(x.id),x]));d.forEach(x=>m.set(String(x.id),x));S.pos.stok=[...m.values()]}
+    else S.pos[k]=d}
+  if(j.stok){S.cfg.stokKey=j.stok.key;S.cfg.stokAt=Math.max(0,(+j.stok.now||0)-5000);if(!j.stok.inc)S.cfg.stokFull=Date.now()}
+  else{delete S.cfg.stokAt;delete S.cfg.stokKey} // older Code.gs: always a full load
 }
 async function _pullSheets(){
   if(!S.cfg.url)return setStatus('Add your Google Sheets URL in Settings first.');
@@ -396,7 +404,9 @@ async function _pullSheets(){
   }
   setStatus('Loading from Google Sheets…');
   try{
-    const j=await jfetch(S.cfg.url+'?pin='+encodeURIComponent(S.cfg.pin));
+    // POS Stok is the biggest tab: after the first full load only the rows that changed are fetched; a full load again at least once a day
+    const incS=S.pos.stok&&S.cfg.stokAt&&S.cfg.stokKey&&Date.now()-(S.cfg.stokFull||0)<864e5;
+    const j=await jfetch(S.cfg.url+'?pin='+encodeURIComponent(S.cfg.pin)+(incS?'&stokSince='+S.cfg.stokAt+'&stokKey='+encodeURIComponent(S.cfg.stokKey):''));
     if(!j.ok)return setStatus('Failed: '+(j.error||'wrong PIN'));
     kmN=0;
     const busy=S.cfg.pulled&&S.cfg.dirty; // edited while loading: keep local, send it instead
@@ -410,7 +420,7 @@ async function _pullSheets(){
       S.cfg.pulled=1;S.cfg.dirty=0;setBase(j.ver);Object.assign(S.base,srvTab); // base = what the Sheet has
 
     }
-    for(const k in POSK){const d=j.data[POSK[k]];if(d)S.pos[k]=d}
+    applyPos(j);
     S.cfg.codeOld=(+j.v||0)<NEED_CODE;
     // device-only values (older Code.gs): mark as unsent, so they go up before the next load and land once Code.gs is updated
     if(!busy&&(S.cfg.codeOld||kept)&&kmN)S.cfg.dirty=(S.cfg.dirty||0)+1;
