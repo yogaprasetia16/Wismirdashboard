@@ -120,7 +120,8 @@ function setup() {
 // Versi kode ini. Naikkan setiap kali Code.gs berubah; dashboard memberi tahu owner kalau Apps Script masih versi lama.
 // v17: kode katalog website (v14-v15) dipindah kembali ke Apps Script katalog yang terpisah; Code.gs ini hanya untuk dashboard + kasir.
 // v24 (owner 2026-12-10): Tutup buku stok bulanan (POS Stok bulan lama direkap, detail ke tab arsip; bulan yang ditutup terkunci).
-const CODE_VERSION = 24;
+// v25 (owner 2026-12-11): dashboard memuat POS Stok secara bertahap (hanya baris yang berubah).
+const CODE_VERSION = 25;
 
 function dashVer() { return PropertiesService.getScriptProperties().getProperty('dashVer') || '0'; }
 // Penanda "Mulai baru" POS: berubah saat riwayat POS dikosongkan, supaya semua tablet ikut membersihkan datanya.
@@ -280,11 +281,15 @@ function doGet(e) {
       return out({ ok: true, v: CODE_VERSION, now: Date.now(), epoch: posEpoch(), closedTo: bukuTutupTo(), data: data });
     }
     // Dashboard: semua tab dashboard + ringkasan POS (tanpa detail struk supaya ringan)
+    // v25 (owner 2026-12-11, "dashboard lama dibuka"): POS Stok adalah tab terbesar. Kalau perangkat punya salinan dan penanda yang sama
+    // (epoch "Mulai baru" + bulan tutup buku), kirim hanya baris yang berubah sejak stokSince (kolom _upd). Penanda beda = kirim penuh.
+    const sKey = posEpoch() + '|' + bukuTutupTo(), sSince = Number(p.stokSince) || 0, sInc = sSince > 0 && p.stokKey === sKey, sNow = Date.now();
     Object.keys(HEADERS).forEach(function (n) { data[n] = readSheet(n); });
-    ['POS Produk', 'POS Karyawan', 'POS Stok', 'POS Shift', 'POS Absen', 'POS Audit'].forEach(function (n) { data[n] = readSheet(n); }); // v22: + POS Audit (Operational › Audit)
+    ['POS Produk', 'POS Karyawan', 'POS Shift', 'POS Absen', 'POS Audit'].forEach(function (n) { data[n] = readSheet(n); }); // v22: + POS Audit (Operational › Audit)
+    data['POS Stok'] = sInc ? readSheet('POS Stok', sSince) : readSheet('POS Stok');
     try { data['POS Harian'] = posDaily(); } catch (e) { data['POS Harian'] = []; }
     try { data['POS Produk Bulan'] = posProd(); } catch (e) { data['POS Produk Bulan'] = []; } // v19: rupiah per produk per bulan per toko // tidak boleh menggagalkan muat dashboard // v12: penjualan per hari per shift (struk, 40 hari terakhir) untuk Overview
-    return out({ ok: true, v: CODE_VERSION, ver: dashVer(), data: data });
+    return out({ ok: true, v: CODE_VERSION, ver: dashVer(), stok: { key: sKey, now: sNow, inc: sInc }, data: data });
   } catch (err) {
     return out({ ok: false, error: String(err) });
   } finally {
