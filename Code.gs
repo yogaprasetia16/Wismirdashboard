@@ -78,6 +78,8 @@ function onOpen() {
     .addItem('Telegram: kirim reminder sekarang', 'tgSendNow')
     .addItem('Telegram: kirim otomatis tiap pagi (jam 8)', 'tgSchedule')
     .addItem('Telegram: hentikan kirim otomatis', 'tgUnschedule')
+    .addItem('Notif konten mingguan: aktifkan (Minggu/Senin jam 10)', 'kontenNotifJadwal')
+    .addItem('Notif konten mingguan: hentikan', 'kontenNotifHentikan')
     .addItem('Tutup buku: cek dulu (tidak mengubah apa pun)', 'tbCek')
     .addItem('Tutup buku: jalankan untuk bulan lalu', 'tbJalan')
     .addItem('Tutup buku: aktifkan jadwal (tiap tgl 5 jam 02.00)', 'tbJadwal')
@@ -500,6 +502,48 @@ function tgSchedule() {
 function tgUnschedule(quiet) {
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'tgSendDaily') ScriptApp.deleteTrigger(t); });
   if (quiet !== true) tell('Kirim otomatis dihentikan.');
+}
+
+// ---- Notif konten mingguan ke Telegram (owner 2026-12-13) ----
+// Konten medsos minggu depan diisi tiap Minggu pagi ke tab Konten. Fungsi ini hanya memberi tahu lewat Telegram bahwa
+// kontennya sudah ada (TANPA isi idenya). Jalan tiap hari jam 10 WIB tapi hanya bertindak hari Minggu (untuk Senin-Minggu
+// berikutnya) atau Senin (untuk minggu yang baru mulai, kalau Minggu belum terisi). Satu minggu hanya dikirim sekali
+// (Script Property KONTEN_NOTIF = tanggal Senin minggu itu).
+function kontenNotifCek() {
+  const tz = 'Asia/Jakarta';
+  const now = new Date();
+  const dow = Number(Utilities.formatDate(now, tz, 'u')); // 1=Senin ... 7=Minggu
+  if (dow !== 7 && dow !== 1) return;
+  const start = new Date(now.getTime() + (dow === 7 ? 1 : 0) * 86400000); // Senin minggu yang dicek
+  const from = Utilities.formatDate(start, tz, 'yyyy-MM-dd');
+  const to = Utilities.formatDate(new Date(start.getTime() + 6 * 86400000), tz, 'yyyy-MM-dd');
+  const props = PropertiesService.getScriptProperties();
+  if (props.getProperty('KONTEN_NOTIF') === from) return;
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Konten');
+  if (!sh || sh.getLastRow() < 2) return;
+  const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+  const ci = head.indexOf('tanggal');
+  if (ci < 0) return;
+  const vals = sh.getRange(2, ci + 1, sh.getLastRow() - 1, 1).getValues();
+  let n = 0;
+  vals.forEach(function (r) {
+    const v = Object.prototype.toString.call(r[0]) === '[object Date]' ? Utilities.formatDate(r[0], tz, 'yyyy-MM-dd') : String(r[0] || '').trim();
+    if (v >= from && v <= to) n++;
+  });
+  if (!n) return;
+  tgSend('📅 Konten ' + (dow === 7 ? 'minggu depan' : 'minggu ini') + ' sudah diupdate (' + n + ' ide). Buka Dashboard > Marketing > Content.');
+  props.setProperty('KONTEN_NOTIF', from);
+}
+
+function kontenNotifJadwal() {
+  kontenNotifHentikan(true);
+  ScriptApp.newTrigger('kontenNotifCek').timeBased().everyDays(1).atHour(10).inTimezone('Asia/Jakarta').create();
+  tell('Aktif: tiap hari jam 10 WIB dicek. Hari Minggu (atau Senin kalau terlambat) Telegram memberi tahu bahwa konten minggu itu sudah diupdate, tanpa isi idenya. Satu minggu hanya satu notif.');
+}
+
+function kontenNotifHentikan(quiet) {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'kontenNotifCek') ScriptApp.deleteTrigger(t); });
+  if (quiet !== true) tell('Notif konten mingguan dihentikan.');
 }
 
 
