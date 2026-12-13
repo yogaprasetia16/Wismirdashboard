@@ -78,7 +78,7 @@ function onOpen() {
     .addItem('Telegram: kirim reminder sekarang', 'tgSendNow')
     .addItem('Telegram: kirim otomatis tiap pagi (jam 8)', 'tgSchedule')
     .addItem('Telegram: hentikan kirim otomatis', 'tgUnschedule')
-    .addItem('Notif konten mingguan: aktifkan (Minggu/Senin jam 10)', 'kontenNotifJadwal')
+    .addItem('Notif konten mingguan: aktifkan (Minggu/Senin jam 7)', 'kontenNotifJadwal')
     .addItem('Notif konten mingguan: hentikan', 'kontenNotifHentikan')
     .addItem('Tutup buku: cek dulu (tidak mengubah apa pun)', 'tbCek')
     .addItem('Tutup buku: jalankan untuk bulan lalu', 'tbJalan')
@@ -506,7 +506,7 @@ function tgUnschedule(quiet) {
 
 // ---- Notif konten mingguan ke Telegram (owner 2026-12-13) ----
 // Konten medsos minggu depan diisi tiap Minggu pagi ke tab Konten. Fungsi ini hanya memberi tahu lewat Telegram bahwa
-// kontennya sudah ada (TANPA isi idenya). Jalan tiap hari jam 10 WIB tapi hanya bertindak hari Minggu (untuk Senin-Minggu
+// kontennya sudah ada (TANPA isi idenya). Jalan tiap hari jam 7 WIB tapi hanya bertindak hari Minggu (untuk Senin-Minggu
 // berikutnya) atau Senin (untuk minggu yang baru mulai, kalau Minggu belum terisi). Satu minggu hanya dikirim sekali
 // (Script Property KONTEN_NOTIF = tanggal Senin minggu itu).
 function kontenNotifCek() {
@@ -537,8 +537,8 @@ function kontenNotifCek() {
 
 function kontenNotifJadwal() {
   kontenNotifHentikan(true);
-  ScriptApp.newTrigger('kontenNotifCek').timeBased().everyDays(1).atHour(10).inTimezone('Asia/Jakarta').create();
-  tell('Aktif: tiap hari jam 10 WIB dicek. Hari Minggu (atau Senin kalau terlambat) Telegram memberi tahu bahwa konten minggu itu sudah diupdate, tanpa isi idenya. Satu minggu hanya satu notif.');
+  ScriptApp.newTrigger('kontenNotifCek').timeBased().everyDays(1).atHour(7).inTimezone('Asia/Jakarta').create();
+  tell('Aktif: tiap hari jam 7 WIB dicek. Hari Minggu (atau Senin kalau terlambat) Telegram memberi tahu bahwa konten minggu itu sudah diupdate, tanpa isi idenya. Satu minggu hanya satu notif.');
 }
 
 function kontenNotifHentikan(quiet) {
