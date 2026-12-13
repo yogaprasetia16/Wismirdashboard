@@ -662,7 +662,7 @@ Supaya Google Sheet tidak makin berat, transaksi stok bulan yang sudah lewat dir
 - Tab lain (keuangan, shift, absen, audit, dan lain-lain) tetap dimuat penuh seperti biasa.
 - Kalau Code.gs belum diupdate ke versi 25, dashboard tetap jalan seperti dulu (muat penuh) dan menampilkan "Update Code.gs".
 
-## Konten medsos (Marketing › Content)
+## 44. Konten medsos dan Store di Staff (perlu Code.gs DASHBOARD versi 26)
 
 Tempat menyimpan ide konten Instagram/TikTok: tiap konten punya jenis (Reels, TikTok, Carousel, Photo, Story), tanggal, foto acuan dari katalog wismir.id, prompt Gemini, teks yang mau tampil di foto/video, dan caption.
 
