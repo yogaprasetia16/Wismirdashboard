@@ -674,6 +674,6 @@ Tempat menyimpan ide konten Instagram/TikTok: tiap konten punya jenis (Reels, Ti
 ## 45. Notif Telegram "konten minggu ini sudah diupdate" (Code.gs DASHBOARD, tanpa ganti versi)
 Tiap Minggu pagi Claude mengisi 7 ide konten untuk Senin sampai Minggu berikutnya ke tab **Konten**. Notif ini hanya memberi tahu lewat Telegram bahwa kontennya sudah ada (tanpa isi idenya).
 1. Update Code.gs DASHBOARD seperti biasa (Copy raw file, tempel di Apps Script, Ctrl+S, Deploy → Manage deployments → Edit → New version → Deploy).
-2. Muat ulang Google Sheet. Di menu **WISMIR** klik **Notif konten mingguan: aktifkan (Minggu/Senin jam 10)**, lalu **Izinkan** kalau Google minta izin.
+2. Muat ulang Google Sheet. Di menu **WISMIR** klik **Notif konten mingguan: aktifkan (Minggu/Senin jam 7)**, lalu **Izinkan** kalau Google minta izin.
 3. Bot Telegram harus sudah tersambung (bagian 41).
-Cara kerja: tiap hari jam 10 WIB dicek, tapi hanya Minggu (konten minggu depan) atau Senin (kalau Minggu belum terisi) yang mengirim, dan satu minggu hanya satu notif. Hentikan lewat **Notif konten mingguan: hentikan**.
+Cara kerja: tiap hari jam 7 WIB dicek, tapi hanya Minggu (konten minggu depan) atau Senin (kalau Minggu belum terisi) yang mengirim, dan satu minggu hanya satu notif. Hentikan lewat **Notif konten mingguan: hentikan**.
