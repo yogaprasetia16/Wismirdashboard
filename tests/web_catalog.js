@@ -37,7 +37,7 @@ async function api(route){
  await D.goto(B+'/dashboard.html');
  // 1. Marketing: two icon tabs, campaigns first; Website without a catalog URL
  await D.evaluate(()=>{tab='mkt';render()});
- ok(await D.$$eval('#app .seg.ico button',b=>b.map(x=>x.title).join())==='Campaigns,Website','Marketing has two icon tabs, Campaigns and Website (testimonials are inside Website)');
+ ok(await D.$$eval('#app .seg.ico button',b=>b.map(x=>x.title).join())==='Content,Website,Campaigns','Marketing has three icon tabs from the left: Content, Website, Campaigns (testimonials are inside Website)');
  ok((await D.textContent('#app')).includes('Spent')&&await D.isVisible('#cta'),'Campaigns is the default and keeps its New campaign button');
  await D.click('#app .seg.ico button[title=Website]');
  ok((await D.textContent('#app')).includes('Website catalog URL in Settings')&&!(await D.isVisible('#cta')),'without a catalog URL it asks for one in Settings (header button hidden)');
@@ -141,11 +141,11 @@ async function api(route){
  ok(dl.deleteFiles.join()==='c.jpg,d.jpg'||dl.deleteFiles.join()==='d.jpg','only photos nobody else uses are deleted: '+dl.deleteFiles.join());
  await until(()=>D.$$eval('#weblist .row',r=>r.length===2),8000,'after delete');
  // 6b. Testimonials (owner 2026-11-19): list, add (photo + name + comment), comment only, edit, delete
- ok(await D.$$eval('#app .seg.ico button',b=>b.map(x=>x.title+(x.classList.contains('on')?'*':'')).join())==='Campaigns,Website*,Catalog*,Testimonials,Visitors','inside Website a toggle Catalog | Testimonials | Visitors (like Products | History in Stock); Catalog is on');
+ ok(await D.$$eval('#app .seg.ico button',b=>b.map(x=>x.title+(x.classList.contains('on')?'*':'')).join())==='Content,Website*,Campaigns,Catalog*,Testimonials,Visitors','inside Website a toggle Catalog | Testimonials | Visitors (like Products | History in Stock); Catalog is on');
  await D.click('#app .seg.ico button[title=Testimonials]');
  await until(()=>D.$$eval('#app [data-tr]',r=>r.length===2),8000,'testi list');
- ok(await D.$$eval('#app .seg.ico button',b=>b.map(x=>x.title+(x.classList.contains('on')?'*':'')).join())==='Campaigns,Website*,Catalog,Testimonials*,Visitors','the toggle switches to Testimonials');
- await D.click('#app .seg.ico button[title=Campaigns]');ok((await D.$$('#app .seg.ico button')).length===2,'the toggle only exists inside Website');
+ ok(await D.$$eval('#app .seg.ico button',b=>b.map(x=>x.title+(x.classList.contains('on')?'*':'')).join())==='Content,Website*,Campaigns,Catalog,Testimonials*,Visitors','the toggle switches to Testimonials');
+ await D.click('#app .seg.ico button[title=Campaigns]');ok((await D.$$('#app .seg.ico button')).length===3,'the toggle only exists inside Website');
  await D.click('#app .seg.ico button[title=Website]');await until(()=>D.$$eval('#app [data-tr]',r=>r.length===2),8000,'testi again');ok(true,'Website remembers the last toggle (Testimonials)');
  const tl=await D.$$eval('#app [data-tr]',r=>r.map(x=>x.textContent.replace(/\s+/g,' ')));
  ok(tl[0].includes('Ibu Siti')&&tl[0].includes('Bahannya adem sekali')&&tl[0].includes('1 photo')&&tl[1].includes('(no name)')&&tl[1].includes('Pelayanannya ramah'),'testimonials list: name, comment, photo count; "(no name)" when empty: '+tl.join(' | '));

@@ -18,7 +18,8 @@ const HEADERS = {
   Stok: ['id', 'nama', 'varian', 'stokToko', 'stokOnline', 'min', 'harga', 'kategori', 'aktif', 'sku', 'cogs', 'brand'],
   Tugas: ['id', 'judul', 'tempo', 'selesai', 'div', 'repeat', 'jam', 'every', 'unit', 'link'],
   Purchasing: ['id', 'date', 'name', 'category', 'qty', 'total'],
-  Staff: ['id', 'joined', 'name', 'aktif'],
+  // toko (v26, owner 2026-12-08) = nama toko tempat karyawan bertugas, dipisah koma; kosong = semua toko (POS: daftar karyawan saat buka shift)
+  Staff: ['id', 'joined', 'name', 'aktif', 'toko'],
   // sumber = toko asal stok untuk toko online; produk = daftar id produk (JSON), kosong = semua produk
   Store: ['id', 'name', 'type', 'address', 'sumber', 'produk'],
   Production: ['id', 'date', 'name', 'qty', 'material', 'matQty', 'unitCost', 'status', 'total'],
@@ -34,6 +35,9 @@ const HEADERS = {
   // COGS = riwayat COGS produk (v20, owner 2026-11-24): COGS baru berlaku mulai tanggal 'dari' (yyyy-mm-dd, kosong = sejak awal),
   // supaya laba bulan yang sudah lewat tidak berubah ketika COGS produk diganti
   COGS: ['id', 'pid', 'dari', 'cogs'],
+  // Konten (v26, owner 2026-12-13): ide konten medsos (dashboard > Marketing > Content). jenis Reels/TikTok/Carousel/Photo/Story, status Idea/Ready/Posted,
+  // foto = nama file foto katalog dipisah '|', prompt = prompt Gemini, teks = teks yang tampil di foto/video (ikut disalin bersama prompt)
+  Konten: ['id', 'judul', 'jenis', 'tanggal', 'status', 'bahan', 'foto', 'prompt', 'teks', 'caption'],
 };
 
 // ---- Tab milik POS (baris ditambah / diperbarui per id, tidak pernah dihapus massal) ----
@@ -121,7 +125,7 @@ function setup() {
 // v17: kode katalog website (v14-v15) dipindah kembali ke Apps Script katalog yang terpisah; Code.gs ini hanya untuk dashboard + kasir.
 // v24 (owner 2026-12-10): Tutup buku stok bulanan (POS Stok bulan lama direkap, detail ke tab arsip; bulan yang ditutup terkunci).
 // v25 (owner 2026-12-11): dashboard memuat POS Stok secara bertahap (hanya baris yang berubah).
-const CODE_VERSION = 25;
+const CODE_VERSION = 26;
 
 function dashVer() { return PropertiesService.getScriptProperties().getProperty('dashVer') || '0'; }
 // Penanda "Mulai baru" POS: berubah saat riwayat POS dikosongkan, supaya semua tablet ikut membersihkan datanya.

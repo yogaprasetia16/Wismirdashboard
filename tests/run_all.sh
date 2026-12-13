@@ -58,5 +58,6 @@ start; run "POS receipts: change payment / cancel, no owner mode" node pos_recei
 start; run "POS printer over Bluetooth LE (no Web Serial)" node pos_ble.js
 start; run "POS printer auto-connect" node pos_autoconnect.js
 start; run "Marketing › Website: manage the wismir.id catalog" node web_catalog.js
+start; run "Marketing › Content (ideas, photos, prompt + text, week filter) + Staff store + POS shift list per store" node content_tab.js
 stop
 echo; [ $fails -eq 0 ] && echo "EVERYTHING PASSED" || echo "$fails SUITE(S) FAILED"; exit $fails

@@ -70,7 +70,7 @@ Settings → isi URL dan PIN yang sama → **Save settings**. Data POS tampil di
   - **Stock → History**: riwayat pergerakan stok dari tablet (masuk, keluar, transfer, terjual, rusak, opname). Bisa difilter per periode, toko/gudang, jenis, kategori, brand, dan dicari per nama produk atau SKU. Penjualan muncul langsung setelah transaksi, sebagai total per produk per shift (rincian per struk ada di tablet › Struk).
   - Produk yang sudah punya riwayat di POS tidak bisa dihapus. Tombol bawahnya menjadi **Hide from cashier**: produk hilang dari kasir, tapi riwayatnya tetap ada. Produk itu bisa dimunculkan lagi lewat **Show in cashier again**.
   - Peringatan stok menipis muncul kalau total stok tinggal **3 atau kurang**.
-- **Operational → Staff**: satu daftar karyawan untuk dashboard **dan** POS. Karyawan **Active** muncul di tablet saat buka shift.
+- **Operational → Staff**: satu daftar karyawan untuk dashboard **dan** POS. Karyawan **Active** muncul di tablet saat buka shift. Kolom **Store** (boleh centang lebih dari satu toko) menentukan di tablet toko mana nama itu muncul; kalau tidak ada toko yang dicentang, nama muncul di semua toko.
 - **Operational → Attendance**: jumlah shift per karyawan bulan ini dan daftar shift terakhir.
 - **Operational → Store**: daftar toko. Physical store dan Warehouse muncul di tablet; Online store dan Marketplace tidak.
 - **Overview → Low stock**: produk yang total stoknya (toko + gudang + online) sama dengan atau di bawah batas minimum.
@@ -661,3 +661,12 @@ Supaya Google Sheet tidak makin berat, transaksi stok bulan yang sudah lewat dir
 - Supaya angka pasti cocok: sekali sehari dashboard mengambil semua data stok lagi, dan otomatis juga setelah **Tutup buku** atau **Mulai baru**.
 - Tab lain (keuangan, shift, absen, audit, dan lain-lain) tetap dimuat penuh seperti biasa.
 - Kalau Code.gs belum diupdate ke versi 25, dashboard tetap jalan seperti dulu (muat penuh) dan menampilkan "Update Code.gs".
+
+## Konten medsos (Marketing › Content)
+
+Tempat menyimpan ide konten Instagram/TikTok: tiap konten punya jenis (Reels, TikTok, Carousel, Photo, Story), tanggal, foto acuan dari katalog wismir.id, prompt Gemini, teks yang mau tampil di foto/video, dan caption.
+
+1. Buka **Marketing → ikon pertama (Content)**. Dropdown di samping tombol **+** memilih minggunya (This week, Next week, All weeks).
+2. Tombol **Photos** menyimpan semua foto konten (di iPad/HP terbuka lembar bagikan, di laptop jadi satu file .zip). Ketuk satu foto untuk melihatnya besar dan menyalin gambarnya.
+3. Tombol **Prompt** menyalin prompt untuk Gemini **sudah termasuk perintah menulis teks di gambar/video**. Tempel di Gemini bersama foto produk asli. Tombol **Caption** menyalin caption.
+4. Butuh tab baru `Konten` di Google Sheet dan kolom baru `toko` di tab `Staff`: pasang **Code.gs terbaru** (versi 26) seperti biasa, tab dan kolomnya dibuat otomatis.
