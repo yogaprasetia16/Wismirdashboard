@@ -24,3 +24,9 @@ if(!(S.pos.audit||[]).length){(()=>{
  S.pos.audit=[A('WISMIR Toko A','a2.jpg',{M:'low'},'Owner',2),A('WISMIR Toko A','a4.jpg',{L:'out',XL:'low'},'Owner',2),A('WISMIR Toko A','b1.jpg',{XL:'low'},'Owner',5),A('WISMIR Toko A','c3.jpg',{all:'out'},'Owner',26),
   A('WISMIR Toko B','a2.jpg',{S:'out'},'Owner',3),A('WISMIR Toko B','a1.jpg',{XL:'low'},'Owner',3),A('WISMIR Toko B','d2.jpg',{L:'out'},'Owner',30),A('WISMIR Toko B','c3.jpg',{all:'low'},'Owner',4)];
 })()}
+
+const KD=n=>{const x=new Date();x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+if(!(S.kon||[]).length)S.kon=[
+{id:'n1',tanggal:KD(0),judul:'Detail kain & bordir',jenis:'Reels',status:'Ready',bahan:'Gamis bordir',foto:'b1.jpg|b2.jpg|b3.jpg',prompt:'8-second vertical 9:16 macro video. Slow camera glide across the embroidered hem of exactly the gamis in the reference photo. Keep the embroidery and color exactly identical. No people, no text.',teks:'Dibordir halus\nGamis Bordir\nwismir.id',caption:'Lihat dekat detailnya. Bordir paisley di ujung gamis, katun linen yang lembut dan adem 🌿 Cek wismir.id\n\n#wismir #gamisbordir'},
+{id:'n2',tanggal:KD(7),judul:'Flat-lay katalog baru',jenis:'Photo',status:'Idea',bahan:'Blus poplin kerah',foto:'c1.jpg|c2.jpg',prompt:'Photorealistic top-view flat-lay on a light wooden table, vertical 4:5. Show exactly the shirt from the reference photo, neatly folded. No people, no text.',teks:'Katalog baru\nBlus Poplin Kerah',caption:'Blus poplin kerah baru di katalog WISMIR 🤍 Lihat lengkap di wismir.id'},
+{id:'n3',tanggal:KD(-7),judul:'Mix & match kulot',jenis:'Carousel',status:'Posted',bahan:'Kulot polos',foto:'a1.jpg|a2.jpg|a3.jpg|a4.jpg|a5.jpg',prompt:'',teks:'Slide 1: Mix & match kulot',caption:'Satu kulot, empat gaya 🙌 Pilih gayamu di wismir.id'}];

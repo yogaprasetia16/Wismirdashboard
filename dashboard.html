@@ -168,6 +168,14 @@ nav.ready .ind{transition:transform .38s cubic-bezier(.3,1.25,.5,1),width .38s,h
 .sheet{overflow-x:hidden}
 @media (min-width:700px){.board.b2{grid-template-columns:repeat(2,minmax(0,1fr))}.board.b3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .ckl{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}.ckh{display:flex;gap:6px;align-items:center;padding:8px;border-bottom:1px solid var(--line)}.ckh input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;background:var(--card);color:var(--ink)}.ckh .btn{width:auto;margin:0;padding:8px 12px;font-size:12.5px}.ckn{white-space:nowrap}.ckb{max-height:260px;overflow:auto;padding:4px 8px}.ck{display:flex;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line);cursor:pointer}.ck:last-child{border-bottom:0}.f .ck{display:flex;font-size:14px;color:var(--ink);margin:0}.f .ck input{-webkit-appearance:auto;appearance:auto;width:20px;height:20px;min-width:20px;padding:0;margin:0;border-radius:4px;accent-color:var(--acc);flex:none}.f .ckh input{width:auto;padding:8px 10px;border-radius:10px}.ck small{display:block;color:var(--mute);font-size:11.5px}
+.stc{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:4px 12px;max-height:240px;overflow:auto}.stc .ck{padding:11px 2px}
+.f textarea{width:100%;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px;font:inherit;color:var(--ink);resize:vertical;min-height:90px;line-height:1.45}.f textarea:focus{outline:2px solid var(--acc);outline-offset:1px}
+.kg{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;align-items:start}.kc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;cursor:pointer}.kc .kh{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}.kc .kh .t{font-weight:700;line-height:1.3}.kc .kp{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}
+.kcp{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--seg);color:var(--ink);border-radius:99px;padding:8px 13px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:36px}.kcp svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.kcp.ok{background:var(--acc);color:#fff;border-color:var(--acc)}.kcp[disabled]{opacity:.4;cursor:default}.kcp.kic{width:44px;height:44px;padding:0;justify-content:center;gap:5px}.kcp.kic svg{width:20px;height:20px}.kcp.kic.ok,.kcp.kic.ld{width:auto;min-width:44px;padding:0 12px}.kcp.ld svg{animation:kspin 1s linear infinite}@keyframes kspin{to{transform:rotate(360deg)}}
+.kt{display:flex;gap:6px;margin:10px 0 2px;align-items:center}.kt img,.kph img{width:100%;height:100%;object-fit:cover;display:block}.kt .th2{cursor:zoom-in;width:48px;height:64px;border-radius:10px;overflow:hidden;background:var(--thbg);flex:none;border:1px solid var(--line)}.kt .more{font-size:12.5px;font-weight:600;color:var(--mute);padding:0 4px}
+.kph{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 2px}.kph a{cursor:zoom-in;width:84px;height:112px;border-radius:12px;overflow:hidden;background:var(--thbg);border:1px solid var(--line);display:block}
+.kpk{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}.kpk .ckh{padding:8px;border-bottom:1px solid var(--line);display:flex;gap:6px;align-items:center}.kpk .ckh input{flex:1;min-width:0}.kpb{max-height:300px;overflow:auto;padding:8px 10px}.kpb .kpn{font-size:12.5px;font-weight:700;margin:8px 0 6px;color:var(--mute)}.kpb .kpgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}.kpb .kpi{position:relative;aspect-ratio:3/4;border-radius:10px;overflow:hidden;border:2px solid transparent;background:var(--thbg);cursor:pointer;padding:0}.kpb .kpi img{width:100%;height:100%;object-fit:cover;display:block}.kpb .kpi.on{border-color:var(--acc)}.kpb .kpi.on:after{content:'✓';position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--acc);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center}
+.kbk{margin-top:14px}.kbk .kl{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;font-weight:600}.kbk .kx{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;white-space:pre-wrap;word-break:break-word;font-size:14.5px;line-height:1.5;user-select:text;-webkit-user-select:text}.kbk .kcp{min-height:40px}
 .ptab tbody tr{cursor:pointer}.ptab tbody tr:hover{background:var(--seg)}.ptab .t{font-weight:600}.ptab tr.fut{opacity:.5}
 .viz .plot{position:relative;height:190px;border-bottom:1px solid var(--line);margin-top:8px}.viz .gl{position:absolute;left:0;right:0;border-top:1px dashed var(--line)}
 .viz .cols{position:relative;display:flex;align-items:flex-end;height:100%;gap:2px}.viz .col{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;border:0;background:none;padding:0;cursor:pointer;font:inherit;color:var(--ink)}
@@ -285,9 +293,9 @@ const today=()=>ymd(new Date());
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmtD=d=>new Date(d+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
-const SHEET={tx:'Keuangan',products:'Stok',tasks:'Tugas',prod:'Production',mkt:'Marketing',purch:'Purchasing',staff:'Staff',stores:'Store',supp:'Supplier',hist:'Penjualan',rec:'Recurring',ann:'Annual',cogsh:'COGS'};
+const SHEET={tx:'Keuangan',products:'Stok',tasks:'Tugas',prod:'Production',mkt:'Marketing',purch:'Purchasing',staff:'Staff',stores:'Store',supp:'Supplier',hist:'Penjualan',rec:'Recurring',ann:'Annual',cogsh:'COGS',kon:'Konten'};
 const POSK={produk:'POS Produk',karyawan:'POS Karyawan',stok:'POS Stok',shift:'POS Shift',absen:'POS Absen',harian:'POS Harian',prodm:'POS Produk Bulan',audit:'POS Audit'};
-let S={tx:[],products:[],tasks:[],prod:[],mkt:[],purch:[],staff:[],stores:[],supp:[],hist:[],rec:[],ann:[],cogsh:[],pos:{},cfg:{url:'',pin:''}};
+let S={tx:[],products:[],tasks:[],prod:[],mkt:[],purch:[],staff:[],stores:[],supp:[],hist:[],rec:[],ann:[],cogsh:[],kon:[],pos:{},cfg:{url:'',pin:''}};
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 S.pos=S.pos||{};
 // Dates from Google Sheets can arrive as "2026-11-03T17:00:00.000Z"; turn them back into a local yyyy-mm-dd
@@ -296,7 +304,7 @@ const DKEYS=['tanggal','date','start','end','joined','tempo','paidOn','next'];
 const normRow=o=>{DKEYS.forEach(k=>{if(k in o)o[k]=nd(o[k])});return o};
 for(const k in SHEET)S[k]=(S[k]||[]).map(normRow);
 S.tx.forEach(t=>{t.jenis=t.jenis==='Masuk'?'Income':t.jenis==='Keluar'?'Expense':t.jenis});
-let RST='all',fv='report',SY='',SSt='all',EY='',ECat='all',OM='',PY='',MY='',SPY='',PRY='',FM='',pop=null,tf='all',tab='home',ops='stock',pt='purch',mk='camp',wv='cat',txf='Income',status='',stv='list';
+let RST='all',fv='report',SY='',SSt='all',EY='',ECat='all',OM='',PY='',MY='',SPY='',PRY='',FM='',pop=null,tf='all',tab='home',ops='stock',pt='purch',mk='camp',kw='',wv='cat',txf='Income',status='',stv='list';
 // stock history filters
 const HF={per:'30d',from:'',to:'',loc:'all',cat:'all',brand:'all',type:'all',q:'',n:200};
 const IC={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
@@ -322,7 +330,7 @@ const hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-d
 // S.base = copy of the Sheet as this device last saw it; local edits = differences from it
 const snap=()=>JSON.parse(JSON.stringify(dashData()));
 // Code.gs version this dashboard expects (must match CODE_VERSION in Code.gs)
-const NEED_CODE=25;
+const NEED_CODE=26;
 // An older Code.gs leaves out columns it does not know yet: keep this device's values for those keys
 // instead of wiping them, so a new field survives until Code.gs is updated (then they reach the Sheet).
 let kmN=0; // values kept this way: they still have to reach the Sheet
@@ -555,7 +563,7 @@ function render(){
   // animate the Overview chart only when the page is opened
   $('#top').innerHTML=topNav();
   document.querySelectorAll('nav button,#top button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));moveInd();
-  $('#cta').style.display=tab==='set'||(tab==='tx'&&(fv!=='tx'||txf!=='Expense'))||tab==='ops'||tab==='prod'||tab==='task'||(tab==='mkt'&&mk==='web')?'none':''; $('#mlist').style.display=tab==='home'&&S.cfg.url?'':'none'; // owner 2026-11-24: list of manual sales (edit / delete) beside New transaction // Reminders: each division has its own + (owner 2026-11-15) // Operational: + in the tab row (2026-11-15) // Production: each column has its own + (owner 2026-11-15: no header button there)
+  $('#cta').style.display=tab==='set'||(tab==='tx'&&(fv!=='tx'||txf!=='Expense'))||tab==='ops'||tab==='prod'||tab==='task'||(tab==='mkt'&&(mk==='web'||mk==='kon'))?'none':''; $('#mlist').style.display=tab==='home'&&S.cfg.url?'':'none'; // owner 2026-11-24: list of manual sales (edit / delete) beside New transaction // Reminders: each division has its own + (owner 2026-11-15) // Operational: + in the tab row (2026-11-15) // Production: each column has its own + (owner 2026-11-15: no header button there)
   $('#cta span').textContent={task:'New reminder',tx:'New expense',prod:pt==='purch'?'New purchase':'New order',mkt:'New campaign',ops:{stock:'New product',staff:'New staff',store:'New store',exp:'New expense'}[ops]}[tab]||'New transaction';
   const h=new Date().getHours();
   $('#hi').innerHTML=(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+',<br>Yoga';
@@ -1308,15 +1316,107 @@ async function webLoad(){
   catch(e){WEB.err=e.message}
   WEB.busy=false;if(tab==='mkt'&&mk==='web'&&wv==='cat')render()}
 function webSeg(){
-  const IC={camp:'<path d="M4 10v4h3l7 4V6L7 10z"/><path d="M17.5 9a4 4 0 0 1 0 6"/>',testi:'<path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-6.5L8 20v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z"/><path d="M8 9.5h8M8 12.5h5"/>',web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/>'};
+  const IC={kon:'<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M10 9v6l5-3z"/>',camp:'<path d="M4 10v4h3l7 4V6L7 10z"/><path d="M17.5 9a4 4 0 0 1 0 6"/>',testi:'<path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-6.5L8 20v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z"/><path d="M8 9.5h8M8 12.5h5"/>',web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/>'};
   const more=mk==='web'&&wv==='cat'?`<div class="bha" style="margin-left:auto"><a class="impb lg" id="webOpen" href="${WEBSITE}" target="_blank" rel="noopener" title="Open wismir.id" aria-label="Open wismir.id"><svg viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg></a><button class="impb lg" onclick="webLoad()" title="Reload" aria-label="Reload"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-14 5.3L4 15"/><path d="M4 20v-5h5"/></svg></button><button class="addd lg" id="webAdd" onclick="webEdit(null)" title="New product" aria-label="New product"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>`:'';
   const moreT=mk==='web'&&wv==='testi'?`<div class="bha" style="margin-left:auto"><a class="impb lg" id="webOpen" href="${WEBSITE}#testimoni" target="_blank" rel="noopener" title="Open wismir.id" aria-label="Open wismir.id"><svg viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg></a><button class="impb lg" onclick="testiLoad()" title="Reload" aria-label="Reload"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-14 5.3L4 15"/><path d="M4 20v-5h5"/></svg></button><button class="addd lg" id="testiAdd" onclick="testiEdit(null)" title="New testimonial" aria-label="New testimonial"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>`:'';
   const moreS=mk==='web'&&wv==='stat'?`<div class="bha" style="margin-left:auto"><a class="impb lg" id="webOpen" href="${WEBSITE}" target="_blank" rel="noopener" title="Open wismir.id" aria-label="Open wismir.id"><svg viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg></a><button class="impb lg" id="statReload" onclick="statsLoad()" title="Reload" aria-label="Reload"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-14 5.3L4 15"/><path d="M4 20v-5h5"/></svg></button></div>`:'';
   const SUB={stat:'<path d="M5 19v-7M12 19V5M19 19v-10"/>',cat:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',testi:IC.testi};
   const loadFor=k=>k==='stat'?"if(!ST.loaded||Date.now()-(ST.at||0)>60000)statsLoad()":k==='testi'?"if(!TW.loaded||Date.now()-(TW.at||0)>60000)testiLoad()":"if(!WEB.loaded||Date.now()-(WEB.at||0)>60000)webLoad()";
   const sub=mk==='web'?`<div class="seg ico">${[['cat','Catalog'],['testi','Testimonials'],['stat','Visitors']].map(x=>`<button class="${wv===x[0]?'on':''}" title="${x[1]}" aria-label="${x[1]}" onclick="wv='${x[0]}';render();${loadFor(x[0])}"><svg viewBox="0 0 24 24">${SUB[x[0]]}</svg></button>`).join('')}</div>`:'';
-  return `<div class="segrow"><div class="seg ico">${[['camp','Campaigns'],['web','Website']].map(x=>`<button class="${mk===x[0]?'on':''}" title="${x[1]}" aria-label="${x[1]}" onclick="mk='${x[0]}';render();${x[0]==='web'?"if(wv==='stat'){if(!ST.loaded||Date.now()-(ST.at||0)>60000)statsLoad()}else if(wv==='testi'){if(!TW.loaded||Date.now()-(TW.at||0)>60000)testiLoad()}else if(!WEB.loaded||Date.now()-(WEB.at||0)>60000)webLoad()":''}"><svg viewBox="0 0 24 24">${IC[x[0]]}</svg></button>`).join('')}</div>${sub}${more}${moreT}${moreS}</div>`}
-function vMkt(){return `<h1>Marketing<span class="h1s">${mk==='web'?'Website · '+({cat:'Catalog',testi:'Testimonials',stat:'Visitors'}[wv]||'Catalog'):'Campaigns'}</span></h1>`+webSeg()+(mk==='web'?(wv==='stat'?vStats():wv==='testi'?vTesti():vWeb()):vCamp())}
+  return `<div class="segrow"><div class="seg ico">${[['kon','Content'],['web','Website'],['camp','Campaigns']].map(x=>`<button class="${mk===x[0]?'on':''}" title="${x[1]}" aria-label="${x[1]}" onclick="mk='${x[0]}';render();${x[0]==='web'?"if(wv==='stat'){if(!ST.loaded||Date.now()-(ST.at||0)>60000)statsLoad()}else if(wv==='testi'){if(!TW.loaded||Date.now()-(TW.at||0)>60000)testiLoad()}else if(!WEB.loaded||Date.now()-(WEB.at||0)>60000)webLoad()":''}"><svg viewBox="0 0 24 24">${IC[x[0]]}</svg></button>`).join('')}</div>${sub}${more}${moreT}${moreS}${mk==='kon'?`<div class="bha" style="margin-left:auto">${konPick()}<button class="addd lg" onclick="konEdit(null)" title="New content" aria-label="New content"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>`:''}</div>`}
+function vMkt(){return `<h1>Marketing<span class="h1s">${mk==='web'?'Website · '+({cat:'Catalog',testi:'Testimonials',stat:'Visitors'}[wv]||'Catalog'):mk==='kon'?'Content':'Campaigns'}</span></h1>`+webSeg()+(mk==='kon'?vKon():mk==='web'?(wv==='stat'?vStats():wv==='testi'?vTesti():vWeb()):vCamp())}
+// Konten (owner 2026-12-12): social media content ideas, each with the reference photo, the Gemini prompt, the text for Canva/CapCut and the caption, every part with a Copy button. Tab `Konten`.
+const KJ=['Reels','TikTok','Carousel','Photo','Story'],KS=['Idea','Ready','Posted'];
+const KP=[['prompt','Prompt','Gemini prompt','<svg viewBox="0 0 24 24"><path d="M11 4l1.8 4.7L17.5 10.5l-4.7 1.8L11 17l-1.8-4.7L4.5 10.5l4.7-1.8z"/><path d="M18 15l.7 1.6 1.6.7-1.6.7L18 19.6l-.7-1.6-1.6-.7 1.6-.7z"/></svg>'],['teks','Text','Text on the photo / video (Canva, CapCut)','<svg viewBox="0 0 24 24"><path d="M5 6.5h14M12 6.5V19M9 19h6"/></svg>'],['caption','Caption','Caption','<svg viewBox="0 0 24 24"><path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-6.5L8 20v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z"/><path d="M8 10h8M8 13h5"/></svg>']];
+const KCHK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const KIC='<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg>';
+function konCopyText(t,btn){let ok=true;const done=()=>{if(!btn)return;const h=btn.innerHTML;btn.classList.add('ok');btn.innerHTML=btn.classList.contains('kic')?KCHK:btn.innerHTML.replace(/<\/svg>.*$/,'</svg>Copied');setTimeout(()=>{btn.classList.remove('ok');btn.innerHTML=h},1600)};
+  const fb=()=>{try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.focus();a.select();a.setSelectionRange(0,99999);ok=document.execCommand('copy');a.remove()}catch(x){ok=false}ok?done():toast2('Could not copy. Hold the text and copy it by hand.')};
+  try{navigator.clipboard.writeText(t).then(done,fb)}catch(e){fb()}}
+const toast2=m=>{const e=$('#err');if(e)e.textContent=m};
+// Save all photos (like the website's "download all photos"): phones/tablets open the share sheet with every photo (Save images, WhatsApp...), laptops get one .zip. One photo = a plain image file.
+const crcT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=crcT[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zipOf(fs){const E=new TextEncoder(),P=[],C=[];let off=0;
+ const u16=v=>[v&255,v>>8&255],u32=v=>[v&255,v>>8&255,v>>16&255,v>>24&255];
+ fs.forEach(f=>{const n=E.encode(f.name),c=crc32(f.data),sz=f.data.length;
+  const lh=new Uint8Array([0x50,0x4b,3,4,20,0,0,8,0,0,0,0,0,0,...u32(c),...u32(sz),...u32(sz),...u16(n.length),0,0]);
+  P.push(lh,n,f.data);
+  C.push(new Uint8Array([0x50,0x4b,1,2,20,0,20,0,0,8,0,0,0,0,0,0,...u32(c),...u32(sz),...u32(sz),...u16(n.length),0,0,0,0,0,0,0,0,0,0,0,0,...u32(off)]),n);
+  off+=lh.length+n.length+sz});
+ let cs=0;C.forEach(a=>cs+=a.length);
+ const end=new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(fs.length),...u16(fs.length),...u32(cs),...u32(off),0,0]);
+ return new Blob([...P,...C,end],{type:"application/zip"})}
+const KDIC='<svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></svg>';
+const KPREP={id:'',p:null,fl:null},KSLUG=c=>String(c.judul||'content').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'content';
+function konPrep(id){if(KPREP.id===id&&KPREP.p)return KPREP.p;const c=S.kon.find(x=>x.id===id);if(!c)return Promise.reject(0);KPREP.id=id;KPREP.fl=null;
+  const pr=Promise.all(kfl(c).map(u=>fetch(kfImg(u,false)).then(r=>{if(!r.ok)throw 0;return r.blob()}))).then(bl=>bl.map((b,i)=>{const ex=(String(b.type).split('/')[1]||'jpeg').replace('jpeg','jpg').replace(/[+].*/,'');return new File([b],KSLUG(c)+'-'+(i+1)+'.'+ex,{type:b.type||'image/jpeg'})}));
+  KPREP.p=pr;pr.then(f=>{if(KPREP.p===pr)KPREP.fl=f},()=>{if(KPREP.p===pr)KPREP.id=''});return pr}
+async function konSave(ev,btn,id){if(ev)ev.stopPropagation();const c=S.kon.find(x=>x.id===id);if(!c||!kfl(c).length||btn.dataset.busy)return;
+  const touch=matchMedia('(pointer:coarse)').matches,can=f=>touch&&navigator.canShare&&navigator.canShare({files:f});
+  if(!btn.dataset.h)btn.dataset.h=btn.innerHTML;const H=btn.dataset.h,ic=btn.classList.contains('kic'),set=t=>{const pr=/^Preparing/.test(t);btn.title=t;btn.classList.toggle('ld',pr);btn.innerHTML=KDIC+(ic?(pr?'':/^Ready/.test(t)?'Tap again':/^Could/.test(t)?'Failed':''):t)},back=ms=>setTimeout(()=>{btn.classList.remove('ok','ld');btn.innerHTML=H;delete btn.dataset.busy},ms);
+  if(KPREP.id===id&&KPREP.fl&&can(KPREP.fl)){try{await navigator.share({files:KPREP.fl});return}catch(e){if(e&&e.name==='AbortError')return}}
+  btn.dataset.busy='1';const n=kfl(c).length;set(n>1?'Preparing '+n+' photos…':'Preparing…');
+  try{const fl=await konPrep(id);
+    if(can(fl)){try{await navigator.share({files:fl});btn.classList.remove('ld');btn.innerHTML=H;delete btn.dataset.busy;return}catch(e){if(e&&e.name==='AbortError'){btn.classList.remove('ld');btn.innerHTML=H;delete btn.dataset.busy;return}
+      if(e&&e.name==='NotAllowedError'){btn.classList.add('ok');set('Ready, tap again');delete btn.dataset.busy;return}}}
+    let blob,nm;if(fl.length===1){blob=fl[0];nm=fl[0].name}
+    else{const fs=[];for(let i=0;i<fl.length;i++)fs.push({name:fl[i].name,data:new Uint8Array(await fl[i].arrayBuffer())});blob=zipOf(fs);nm=KSLUG(c)+'.zip'}
+    const a=document.createElement('a'),o=URL.createObjectURL(blob);a.href=o;a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(o),4000);
+    btn.classList.add('ok');set(fl.length>1?'Zip saved':'Saved');back(1800)}
+  catch(e){set('Could not save, try again');back(2400)}}
+// photo viewer: big photo, previous / next, Copy photo (the picture itself; falls back to the link)
+const KLB={id:'',i:0};
+function konLb(id,i){const c=S.kon.find(x=>x.id===id);const l=kfl(c);if(!l.length)return;KLB.id=id;KLB.i=Math.max(0,Math.min(i,l.length-1));
+  let e=$('#klb');if(!e){e=document.createElement('div');e.id='klb';document.body.appendChild(e)}
+  konPrep(id).catch(()=>0);const u=l[KLB.i];e.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(20,14,8,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px';
+  e.innerHTML=`<img src="${esc(kfImg(u,false))}" alt="" style="max-width:94vw;max-height:76vh;border-radius:14px;object-fit:contain;background:#fff"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center">${l.length>1?`<button class="kcp" onclick="konLb('${id}',${(KLB.i+l.length-1)%l.length})" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="lbl" style="color:#fff">${KLB.i+1} / ${l.length}</span><button class="kcp" onclick="konLb('${id}',${(KLB.i+1)%l.length})" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>`:''}<button class="kcp" id="klbc" onclick="konLbCopy(this)">${KIC}Copy photo</button><button class="kcp" onclick="konSave(event,this,'${id}')">${KDIC}Save all</button><button class="kcp" onclick="konLbClose()" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>Close</button></div>`;
+  e.onclick=ev=>{if(ev.target===e)konLbClose()};document.onkeydown=ev=>{if(ev.key==='Escape')konLbClose()}}
+function konLbClose(){const e=$('#klb');if(e)e.remove();document.onkeydown=null}
+function konLbCopy(btn){const c=S.kon.find(x=>x.id===KLB.id),u=kfl(c)[KLB.i],src=kfImg(u,false);const h=btn.innerHTML;
+  const say=t=>{btn.classList.add('ok');btn.innerHTML=KIC+t;setTimeout(()=>{btn.classList.remove('ok');btn.innerHTML=h},1800)};
+  const png=new Promise((res,rej)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{const cv=document.createElement('canvas');cv.width=im.naturalWidth;cv.height=im.naturalHeight;cv.getContext('2d').drawImage(im,0,0);cv.toBlob(b=>b?res(b):rej(new Error('x')),'image/png')}catch(e){rej(e)}};im.onerror=()=>rej(new Error('x'));im.src=src});
+  let p;try{p=navigator.clipboard.write([new ClipboardItem({'image/png':png})])}catch(e){p=Promise.reject(e)}
+  p.then(()=>say('Photo copied')).catch(()=>{png.catch(()=>0);konCopyText(/^https?:/i.test(src)?src:u,null);say('Link copied')})}
+const kfl=c=>String(c&&c.foto||'').split('|').map(x=>x.trim()).filter(Boolean);
+const kfImg=(v,t)=>{const u=String(v).replace(/^#.*/,'');return u?audImg(u,t):''};
+function kfotoHtml(f){audLoad();const sel=kfl({foto:f.val});const items=(AUD||[]).map(p=>({n:p.nama,f:p.foto.filter(x=>x[0]!=='#')})).filter(p=>p.f.length);
+  const known=new Set(items.flatMap(p=>p.f));const extra=sel.filter(x=>!known.has(x));if(extra.length)items.push({n:'Other',f:extra});
+  return `<div class="kpk" data-k="${f.k}" data-kf><div class="ckh"><input placeholder="Search product" oninput="kfFilter(this)"><span class="lbl ckn kfn">${sel.length} selected</span></div><div class="kpb">${items.length?items.map(p=>`<div class="kpg" data-q="${esc(p.n.toLowerCase())}"><div class="kpn">${esc(p.n)}</div><div class="kpgr">${p.f.map(u=>`<button type="button" class="kpi${sel.includes(u)?' on':''}" data-u="${esc(u)}" onclick="this.classList.toggle('on');kfCount(this)"><img loading="lazy" src="${esc(kfImg(u,true))}" alt=""></button>`).join('')}</div></div>`).join(''):'<div class="lbl" style="padding:10px">'+(typeof audErr==='string'&&audErr?esc(audErr):'Loading the wismir.id catalog…')+'</div>'}</div></div>`}
+function kfCount(el){const w=el.closest('.kpk');w.querySelector('.kfn').textContent=w.querySelectorAll('.kpi.on').length+' selected'}
+function kfFilter(el){const q=el.value.trim().toLowerCase();el.closest('.kpk').querySelectorAll('.kpg').forEach(g=>g.style.display=!q||g.dataset.q.includes(q)?'':'none')}
+function kfotoVal(e){return [...e.querySelectorAll('.kpi.on')].map(x=>x.dataset.u).join('|')}
+// The Gemini prompt copied = prompt + the text to show, so Gemini draws the text itself (owner 2026-12-13)
+function konPromptFull(c){const t=String(c.teks||'').trim();let p=String(c.prompt||'').trim();if(!t)return p;p=p.replace(/\bno text\b[.,]?\s*/gi,'').replace(/[,\s]+$/,'');if(p&&!/[.!?]$/.test(p))p+='.';
+  const vid=/^(Reels|TikTok|Video)$/i.test(c.jenis||'');
+  return (p?p+'\n\n':'')+'Add this exact text overlay on the '+(vid?'video':'image')+', in a clean, readable font, placed in the lower part of the frame, spelled exactly as written, with no extra words:\n'+t.split(/\n+/).map(x=>'"'+x.trim()+'"').join('\n')}
+const kv=(c,k)=>k==='prompt'?konPromptFull(c):String(c[k]||'');
+function konCopy(ev,btn,id,k){ev.stopPropagation();const c=S.kon.find(x=>x.id===id);if(c&&kv(c,k))konCopyText(kv(c,k),btn)}
+const kwOf=d=>{if(!/^\d{4}-\d{2}-\d{2}/.test(String(d||'')))return '';const x=new Date(String(d).slice(0,10)+'T00:00'),k=(x.getDay()+6)%7;x.setDate(x.getDate()-k);return ymd(x)};
+const kwAdd=(w,n)=>{const x=new Date(w+'T00:00');x.setDate(x.getDate()+n);return ymd(x)};
+const kwLbl=w=>fmtD(w)+' – '+fmtD(kwAdd(w,6));
+function konPick(){const cur=weekStart(),nx=kwAdd(cur,7),set=new Set([cur,nx]);let und=false;S.kon.forEach(c=>{const w=kwOf(c.tanggal);if(w)set.add(w);else und=true});const sel=kw||cur;
+  return `<div class="f" style="margin:0"><select id="konWk" onchange="kw=this.value;render()" aria-label="Week"><option value="all" ${sel==='all'?'selected':''}>All weeks</option>${[...set].sort().reverse().map(w=>`<option value="${w}" ${w===sel?'selected':''}>${w===cur?'This week · ':w===nx?'Next week · ':''}${kwLbl(w)}</option>`).join('')}${und?`<option value="none" ${sel==='none'?'selected':''}>No date</option>`:''}</select></div>`}
+function vKon(){audLoad();
+  const cur=weekStart(),l=S.kon.filter(x=>kw==='all'||(kw==='none'?!kwOf(x.tanggal):kwOf(x.tanggal)===(kw||cur))).sort((a,b)=>String(a.tanggal||'9').localeCompare(String(b.tanggal||'9')));
+  return `<div class="lbl" style="margin:-6px 4px 12px">${kw==='all'?'All weeks':kw==='none'?'No date':(kw||cur)===cur?'This week · '+kwLbl(cur):kwLbl(kw)} · ${l.length} ${l.length===1?'content':'contents'}. No prices, no model faces. In Gemini upload the real product photo first.</div>
+  ${l.length?`<div class="kg">${l.map(c=>`<div class="kc" onclick="konOpen('${c.id}')"><div class="kh"><div class="t">${esc(c.judul)}</div><span class="pill">${esc(c.jenis||'Photo')}</span></div><div class="lbl">${c.tanggal?fmtD(c.tanggal)+' · ':''}${esc(c.status||'Idea')}${c.bahan?' · '+esc(c.bahan):''}</div>${kfl(c).length?`<div class="kt">${kfl(c).slice(0,4).map((u,i)=>`<span class="th2" onclick="event.stopPropagation();konLb('${c.id}',${i})"><img loading="lazy" src="${esc(kfImg(u,true))}" alt=""></span>`).join('')}${kfl(c).length>4?`<span class="more">+${kfl(c).length-4}</span>`:''}</div>`:''}<div class="kp">${kfl(c).length?`<button class="kcp" onclick="konSave(event,this,'${c.id}')" onpointerenter="konPrep('${c.id}').catch(()=>0)" aria-label="Save all photos" title="Save all photos">${KDIC}Photos</button>`:''}${KP.filter(p=>p[0]!=='teks').map(p=>`<button class="kcp" ${kv(c,p[0])?'':'disabled'} onclick="konCopy(event,this,'${c.id}','${p[0]}')" aria-label="Copy ${p[2]}" title="Copy ${p[2]}">${p[3]}${p[1]}</button>`).join('')}</div></div>`).join('')}</div>`:`<div class="card">${empty(S.kon.length?'Nothing planned for this week.':'No content yet. Press the button above to add one.')}</div>`}`}
+function konOpen(id){const c=S.kon.find(x=>x.id===id);if(!c)return;closePop();$('#sheet').oninput=null;
+  $('#sheet').innerHTML=`<h3>${esc(c.judul)}</h3><div class="lbl" style="margin:-6px 0 4px">${c.tanggal?fmtD(c.tanggal)+' · ':''}${esc(c.jenis||'Photo')} · ${esc(c.status||'Idea')}${c.bahan?' · Photo: '+esc(c.bahan):''}</div>${kfl(c).length?`<div class="kl" style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-weight:600"><span>Photos (${kfl(c).length})</span><button class="kcp" onclick="konSave(event,this,'${id}')">${KDIC}Save all</button></div><div class="kph" style="margin-top:0">${kfl(c).map((u,i)=>`<a role="button" tabindex="0" onclick="konLb('${id}',${i})"><img src="${esc(kfImg(u,true))}" alt=""></a>`).join('')}</div>`:''}`+KP.map(p=>`<div class="kbk"><div class="kl"><span>${p[0]==='prompt'?'Gemini prompt (includes the text)':p[0]==='teks'?'Text only (for Canva / CapCut)':p[2]}</span><button class="kcp" ${kv(c,p[0])?'':'disabled'} onclick="konCopyText(kv(S.kon.find(x=>x.id==='${id}'),'${p[0]}'),this)">${KIC}Copy</button></div><div class="kx">${kv(c,p[0])?esc(kv(c,p[0])):'<span class="lbl">Empty</span>'}</div></div>`).join('')+`<div id="err" class="lbl neg" style="margin:8px 6px 0"></div><button class="btn" style="margin-top:14px" onclick="konEdit('${id}')">Edit</button><button class="btn sec" id="no" style="margin-top:8px">Close</button>`;
+  $('#bg').classList.add('open');$('#no').onclick=close;if(kfl(c).length)konPrep(id).catch(()=>0)}
+function konFields(c={}){return[
+  {k:'judul',label:'Title',type:'text',val:c.judul||''},
+  {k:'jenis',label:'Content type',type:'select',opts:KJ.includes(c.jenis||'Reels')?KJ:[...KJ,c.jenis],val:c.jenis||'Reels'},
+  {k:'tanggal',label:'Date',type:'date',val:c.tanggal||today()},
+  {k:'status',label:'Status',type:'select',opts:KS,val:c.status||'Idea'},
+  {k:'bahan',label:'Reference note',type:'text',val:c.bahan||'',ph:'e.g. Gamis bordir'},
+  {k:'foto',label:'Photos (from the wismir.id catalog)',type:'kfoto',val:c.foto||''},
+  {k:'prompt',label:'Gemini prompt',type:'area',rows:6,val:c.prompt||''},
+  {k:'teks',label:'Text on the photo / video (added to the Gemini prompt)',type:'area',rows:3,val:c.teks||''},
+  {k:'caption',label:'Caption',type:'area',rows:5,val:c.caption||''}]}
+function konEdit(id){const c=id&&S.kon.find(x=>x.id===id);
+  if(c)form('Edit content',konFields(c),v=>{Object.assign(c,v);save()},()=>{S.kon=S.kon.filter(x=>x.id!==id);save()});
+  else form('New content',konFields(),v=>{S.kon.unshift({id:uid(),...v});save()})}
 function vWeb(){
   if(!S.cfg.catUrl)return `<div class="card">${empty('Add the Website catalog URL in Settings to manage the wismir.id catalog here.')}</div>`;
   const note=WEB.err?`<div class="lbl neg" style="margin:0 6px 10px">${esc(WEB.err)}</div>`:WEB.busy&&WEB.stale?`<div class="lbl" style="margin:0 6px 10px">Updating the catalog…</div>`:WEB.msg?`<div class="lbl" style="margin:0 6px 10px">${esc(WEB.msg)}</div>`:'';
@@ -1635,7 +1735,7 @@ function audParse(j){return (j&&Array.isArray(j.items)?j.items:[]).filter(o=>o&&
 try{const c=localStorage.getItem(AUD_K);if(c)AUD=audParse(JSON.parse(c))}catch(e){}
 function audLoad(){if(window.__auCatData){if(!AUD)AUD=audParse(window.__auCatData);return}if(audBusy||(AUD&&Date.now()-audAt<5*60000))return;audBusy=true;
  fetch(audUrl(),{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{AUD=audParse(j);audAt=Date.now();audErr='';try{localStorage.setItem(AUD_K,JSON.stringify(j))}catch(e){}})
- .catch(()=>{audErr='The wismir.id catalog could not be loaded. Check the internet connection.'}).finally(()=>{audBusy=false;if(tab==='ops'&&ops==='audit')render()})}
+ .catch(()=>{audErr='The wismir.id catalog could not be loaded. Check the internet connection.'}).finally(()=>{audBusy=false;if((tab==='ops'&&ops==='audit')||(tab==='mkt'&&mk==='kon'))render()})}
 const audStores=()=>S.stores.filter(s=>s.type==='Physical store').map(s=>s.name);
 // short column names: words every store name starts with are left out ("WISMIR Toko A" / "WISMIR Toko B" -> "Toko A" / "Toko B")
 function audShort(L){const W=L.map(x=>String(x).split(/\s+/));let k=0;while(L.length>1&&W.every(w=>w.length>k+1&&w[k]===W[0][k]))k++;if(k&&W.some(w=>w.slice(k).join(' ').length<=2))k--;return L.map((x,i)=>W[i].slice(k).join(' ')||x)}
@@ -1701,7 +1801,12 @@ function posShift(id){
 function staffFields(p={}){return[
   {k:'joined',label:'Join date',type:'date',val:p.joined||today()},
   {k:'name',label:'Name',type:'text',val:p.name||''},
+  {k:'toko',label:'Store',type:'stchk',val:p.toko||''},
   {k:'aktif',label:'Status',type:'select',opts:['Active','Inactive'],val:p.aktif||'Active'}]}
+const stfStores=()=>S.stores.map(x=>String(x.name||'').trim()).filter(Boolean);
+const stfList=v=>String(v||'').split(',').map(x=>x.trim()).filter(Boolean);
+function stchkHtml(f){const on=stfList(f.val),all=stfStores();on.forEach(n=>{if(!all.includes(n))all.push(n)});
+  return `<div class="stc" data-k="${f.k}" data-stc>${all.length?all.map(n=>`<label class="ck"><input type="checkbox" value="${esc(n)}" ${on.includes(n)?'checked':''}><span>${esc(n)}</span></label>`).join(''):'<div class="lbl" style="padding:10px">No stores yet. Add them in Operational › Store.</div>'}</div>`}
 function addStaff(){form('New staff',staffFields(),v=>{S.staff.push({id:uid(),...v});save()})}
 function editStaff(id){const p=S.staff.find(x=>x.id===id);form('Edit staff',staffFields(p),v=>{Object.assign(p,v);save()},()=>{if(P('karyawan').some(x=>String(x.id)===id)){err('This staff member came from the store tablet (POS). Set Status to Inactive instead.');return false}S.staff=S.staff.filter(x=>x.id!==id);save()})}
 function tenure(d){
@@ -1714,7 +1819,7 @@ function tenure(d){
 }
 function vStaff(){
   const l=[...S.staff].sort((a,b)=>(isOff(a)-isOff(b))||String(a.name||'').localeCompare(String(b.name||'')));
-  return `<div class="lbl" style="margin:0 4px 14px">${S.staff.length} staff</div>`+(l.length?`<div class="sg">${l.map(p=>`<div class="sc2${isOff(p)?' fut':''}" onclick="editStaff('${p.id}')"><div class="sav">${esc(String(p.name||'?')[0].toUpperCase())}</div><div class="t">${esc(p.name)}</div><div class="lbl">${p.joined?'Joined '+new Date(p.joined+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):''}</div>${isOff(p)?'<span class="pill warn">Inactive</span>':p.joined?`<span class="pill">${tenure(p.joined)}</span>`:''}</div>`).join('')}</div><div class="lbl" style="padding:12px 6px 0">Active staff appear on the store tablet (POS) when a shift is opened.</div>`:`<div class="card">${empty('No staff yet. Press the button above to add one.')}</div>`);
+  return `<div class="lbl" style="margin:0 4px 14px">${S.staff.length} staff</div>`+(l.length?`<div class="sg">${l.map(p=>`<div class="sc2${isOff(p)?' fut':''}" onclick="editStaff('${p.id}')"><div class="sav">${esc(String(p.name||'?')[0].toUpperCase())}</div><div class="t">${esc(p.name)}</div>${stfList(p.toko).length?`<div class="lbl">${esc(stfList(p.toko).join(', '))}</div>`:''}<div class="lbl">${p.joined?'Joined '+new Date(p.joined+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):''}</div>${isOff(p)?'<span class="pill warn">Inactive</span>':p.joined?`<span class="pill">${tenure(p.joined)}</span>`:''}</div>`).join('')}</div><div class="lbl" style="padding:12px 6px 0">Active staff appear on the store tablet (POS) when a shift is opened.</div>`:`<div class="card">${empty('No staff yet. Press the button above to add one.')}</div>`);
 }
 // Store types (owner 2026-11-08): Warehouse = stock only, no sales; Physical store = a shop with a tablet;
 // Online store = own sales on a tablet, stock taken from the store in "Stock from". "Marketplace" (old) counts as Online store.
@@ -1966,13 +2071,13 @@ addEventListener('click',e=>{if(pop&&!e.composedPath().some(n=>n.id==='pp'||n.id
 addEventListener('resize',()=>{if(pop)closePop()});
 function form(title,fields,onSave,onDel,delLabel){
   closePop();
-  $('#sheet').innerHTML=`<h3>${title}</h3>`+fields.map(f=>`<div class="f"${f.showIf?` data-showif="${f.showIf}" style="display:none"`:''}><label>${f.label}</label>${f.type==='checks'?chkHtml(f):f.type==='combo'?cmbHtml(f):f.type==='calc'?`<input id="calc" readonly value="${esc(f.val)}">`:f.type==='select'?`<select data-k="${f.k}">${f.opts.map(o=>`<option ${o===f.val?'selected':''}>${esc(o)}</option>`).join('')}</select>`:`<input data-k="${f.k}" type="${f.type}" value="${esc(f.val)}" placeholder="${esc(f.ph||'')}" ${f.type==='number'||f.im?'inputmode="'+(f.im||'decimal')+'"':''}${f.list?` list="dl-${f.k}" autocomplete="off"`:''}>${f.list?`<datalist id="dl-${f.k}">${f.list.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`:''}`}</div>`).join('')+
+  $('#sheet').innerHTML=`<h3>${title}</h3>`+fields.map(f=>`<div class="f"${f.showIf?` data-showif="${f.showIf}" style="display:none"`:''}><label>${f.label}</label>${f.type==='checks'?chkHtml(f):f.type==='stchk'?stchkHtml(f):f.type==='kfoto'?kfotoHtml(f):f.type==='area'?`<textarea data-k="${f.k}" rows="${f.rows||4}" placeholder="${esc(f.ph||'')}">${esc(f.val)}</textarea>`:f.type==='combo'?cmbHtml(f):f.type==='calc'?`<input id="calc" readonly value="${esc(f.val)}">`:f.type==='select'?`<select data-k="${f.k}">${f.opts.map(o=>`<option ${o===f.val?'selected':''}>${esc(o)}</option>`).join('')}</select>`:`<input data-k="${f.k}" type="${f.type}" value="${esc(f.val)}" placeholder="${esc(f.ph||'')}" ${f.type==='number'||f.im?'inputmode="'+(f.im||'decimal')+'"':''}${f.list?` list="dl-${f.k}" autocomplete="off"`:''}>${f.list?`<datalist id="dl-${f.k}">${f.list.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`:''}`}</div>`).join('')+
   `<div id="err" class="lbl neg" style="margin:2px 6px 8px"></div><button class="btn" id="ok">Save</button>${onDel?`<button class="btn del" id="rm">${delLabel||'Delete'}</button>`:''}<button class="btn sec" id="no" style="margin-top:8px">Cancel</button>`;
   const sync=()=>$('#sheet').querySelectorAll('[data-showif]').forEach(w=>{const [k,v]=w.dataset.showif.split('=');const e=$('#sheet [data-k="'+k+'"]');w.style.display=e&&e.value===v?'':'none'});
   sync();$('#sheet').querySelectorAll('.ckl .ckb input').forEach((x,i)=>{if(!i)ckCount(x)});
   $('#sheet').oninput=()=>{sync();const g=k=>+(($('#sheet [data-k="'+k+'"]')||{}).value)||0;if($('#calc'))$('#calc').value=rp(g('qty')*g('unitCost'))};
   $('#bg').classList.add('open');
-  $('#ok').onclick=()=>{const v={};$('#sheet').querySelectorAll('[data-k]').forEach(e=>v[e.dataset.k]=e.dataset.checks!=null?chkVal(e):e.value);
+  $('#ok').onclick=()=>{const v={};$('#sheet').querySelectorAll('[data-k]').forEach(e=>v[e.dataset.k]=e.dataset.checks!=null?chkVal(e):e.dataset.stc!=null?[...e.querySelectorAll('input:checked')].map(x=>x.value).join(', '):e.dataset.kf!=null?kfotoVal(e):e.value);
     if((v.jumlah!==undefined&&!+v.jumlah)||(v.total!==undefined&&!+v.total)||(v.qty!==undefined&&!+v.qty&&!fields.find(f=>f.k==='qty').opt))return err('Please enter an amount or quantity.');
     if([v.nama,v.judul,v.name].some(x=>x!==undefined&&!x.trim()))return err('Please enter a name.');
     if(onSave(v)===false)return;close()};

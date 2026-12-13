@@ -516,6 +516,7 @@ async function pull(){
 }
 // Produk & karyawan dari dashboard. Item lama buatan tablet yang belum pernah dikenal dashboard tetap disimpan
 // (dashboard akan mengambilnya otomatis); item yang dulu ada lalu dihapus di dashboard ikut hilang dari tablet.
+const atStore=(k,st)=>{const l=s0(k.toko).split(',').map(x=>x.trim()).filter(Boolean);return !l.length||l.indexOf(st)>=0};
 const OFF=v=>/^(inactive|nonaktif|0)$/i.test(s0(v).trim());
 function applyMaster(d){
  let ch=false;
@@ -529,7 +530,7 @@ function applyMaster(d){
   return out;
  };
  S.products=sync(d.Stok,S.products,'POS Produk',r=>({id:s0(r.id),name:s0(r.nama)+(s0(r.varian)?' · '+s0(r.varian):''),category:s0(r.kategori),brand:s0(r.brand),active:!OFF(r.aktif)}));
- S.staff=sync(d.Staff,S.staff,'POS Karyawan',r=>({id:s0(r.id),name:s0(r.name),active:!OFF(r.aktif)}));
+ S.staff=sync(d.Staff,S.staff,'POS Karyawan',r=>({id:s0(r.id),name:s0(r.name),active:!OFF(r.aktif),toko:s0(r.toko)}));
  if(Array.isArray(d.Store)){
   const nm=t=>Array.from(new Set(d.Store.filter(r=>s0(r.type)===t).map(r=>s0(r.name).trim()).filter(Boolean)));
   const L={stores:nm('Physical store'),wh:nm('Warehouse'),online:[],prods:{}};
@@ -781,8 +782,8 @@ function syncNote(){return syncOn()&&S.outbox.length?'<div class="note" style="m
 function viewHome(){
  const recent=S.shifts.filter(x=>x.store===S.cfg.store).slice().reverse().slice(0,6).map(shiftRow).join('')||'<div class="empty">Belum ada shift yang ditutup di '+esc(S.cfg.store)+'.</div>';
  if(!S.shift){
-  const list=S.staff.filter(s=>s.active!==false).sort((a,b)=>a.name.localeCompare(b.name));
-  const rows=list.length?'<div class="stg">'+list.map(s=>{const on=sel.has(s.id);return '<button class="stc'+(on?' on':'')+'" data-a="tgStaff" data-id="'+s.id+'"><span class="chk'+(on?' on':'')+'">'+(on?'✓':'')+'</span><span class="th">'+esc(s.name.slice(0,1).toUpperCase())+'</span><span class="t">'+esc(s.name)+'</span></button>'}).join('')+'</div>':'<div class="empty">Belum ada karyawan.<br>Tambahkan di dashboard: Operational → Staff.</div>';
+  const list=S.staff.filter(s=>s.active!==false&&atStore(s,S.cfg.store)).sort((a,b)=>a.name.localeCompare(b.name));
+  const rows=list.length?'<div class="stg">'+list.map(s=>{const on=sel.has(s.id);return '<button class="stc'+(on?' on':'')+'" data-a="tgStaff" data-id="'+s.id+'"><span class="chk'+(on?' on':'')+'">'+(on?'✓':'')+'</span><span class="th">'+esc(s.name.slice(0,1).toUpperCase())+'</span><span class="t">'+esc(s.name)+'</span></button>'}).join('')+'</div>':'<div class="empty">Belum ada karyawan untuk toko ini.<br>Centang toko ini di dashboard: Operational → Staff.</div>';
   return '<div class="cols"><section class="panel"><div class="ph"><h2>Buka shift · '+esc(S.cfg.store)+'</h2><span class="live"><i style="background:var(--amber)"></i>Belum dibuka</span></div>'+
    '<div class="sub" style="margin-top:0">Karyawan yang hadir <span style="text-transform:none;letter-spacing:0;font-weight:500">(opsional, kosongkan jika owner yang jaga)</span></div>'+rows+
    '<div class="f" style="margin-top:8px"><label>Kas awal (uang di laci)</label><input id="cashStart" class="big" inputmode="none" data-np placeholder="0" data-in="money" value="'+esc(draft.cash)+'"></div>'+npHtml(true)+
@@ -1019,7 +1020,7 @@ A.openShift=()=>{
 };
 A.closeSheet=()=>closeShiftSheet();
 let attSel=null;
-A.attEdit=()=>{attSel=new Set(S.shift.staff);const list=S.staff.filter(x=>x.active!==false||attSel.has(x.id)).sort((a,b)=>a.name.localeCompare(b.name));
+A.attEdit=()=>{attSel=new Set(S.shift.staff);const list=S.staff.filter(x=>(x.active!==false&&atStore(x,S.shift.store))||attSel.has(x.id)).sort((a,b)=>a.name.localeCompare(b.name));
  openSheet('<h3>Ubah karyawan hadir</h3><div class="note">Shift '+esc(S.shift.store)+' sejak '+hm(S.shift.openedAt)+'. Kosongkan jika owner yang jaga.</div>'+(list.length?'<div class="stg">'+list.map(x=>{const on=attSel.has(x.id);return '<button class="stc'+(on?' on':'')+'" data-a="tgAtt" data-id="'+x.id+'"><span class="chk'+(on?' on':'')+'">'+(on?'✓':'')+'</span><span class="th">'+esc(x.name.slice(0,1).toUpperCase())+'</span><span class="t">'+esc(x.name)+'</span></button>'}).join('')+'</div>':'<div class="empty">Belum ada karyawan.</div>')+'<button class="btn go" data-a="attSave">Simpan</button>',false)};
 A.tgAtt=el=>{const id=el.dataset.id;if(attSel.has(id))attSel.delete(id);else attSel.add(id);const on=attSel.has(id);el.classList.toggle('on',on);const c=$('.chk',el);c.classList.toggle('on',on);c.textContent=on?'✓':''};
 A.attSave=()=>{const sh=S.shift,ids=Array.from(attSel).filter(id=>S.staff.some(x=>x.id===id));
