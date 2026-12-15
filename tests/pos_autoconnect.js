@@ -48,6 +48,18 @@ const chip=p=>p.evaluate(()=>{const b=document.querySelector('#prChip');return !
  ok(await until(async()=>await chip(p)==='on'),'… and reconnects by itself');
  await p.evaluate(()=>window.__chunks=[]);await p.tap('#ownBtn');await p.fill('#gpin','1234');await p.click('[data-a=gateOk]');await p.click('[data-a=prTest]');
  ok(await until(async()=>(await p.evaluate(()=>window.__chunks.length))>10),'printing works after the automatic reconnect');
+ // ---- printer went to sleep while the POS stayed open: waking the screen reconnects, and printing reconnects by itself ----
+ await p.evaluate(()=>{localStorage.setItem('fakePrinterOn','1');window.__prRetryMs=60000});await p.reload();await sleep(200);
+ ok(await until(async()=>await chip(p)==='on'),'sleep test: connected');
+ await p.evaluate(()=>{window.__dev.gatt.connected=false});await sleep(100);
+ await p.evaluate(()=>{window.dispatchEvent(new Event('focus'))});
+ ok(await until(async()=>await p.evaluate(()=>window.__dev.gatt.connected),4000),'screen on again (focus): printer link reopened by itself');
+ ok(await until(async()=>await chip(p)==='on'),'… and the button is green');
+ await p.evaluate(()=>{window.__dev.gatt.connected=false;window.__chunks.length=0});
+ await p.tap('#ownBtn');await p.fill('#gpin','1234');await p.click('[data-a=gateOk]');await p.click('[data-a=prTest]');
+ await sleep(1500);
+ ok(await p.evaluate(()=>window.__chunks.length>10&&window.__dev.gatt.connected),'print with a dead link: reconnects to the last printer and prints, no picker');
+ ok((await p.evaluate(()=>window.__req.length))===0,'… no picker opened');
  await ctx.close();
  // ---- Chrome that can NOT reconnect silently (no getDevices) ----
  ctx=await br.newContext({...devices['Galaxy Tab S4 landscape']});p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));

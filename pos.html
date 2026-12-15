@@ -684,14 +684,16 @@ async function prSend1(bytes){
  const c=PRC();
  if(c.mode==='rawbt'){let t='';bytes.forEach(x=>t+=String.fromCharCode(x));openUrl('intent:base64,'+btoa(t)+'#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;');return}
  const way=btWay();if(!way)throw new Error(NO_BT);
- for(let a=0;a<2;a++){ // second try after reopening the Bluetooth link (printer was off / out of range)
+ for(let a=0;a<3;a++){ // retries after reopening the Bluetooth link by itself (printer was asleep / off / out of range), the cashier never picks the printer again
+  if(a)await new Promise(r=>setTimeout(r,window.__prGapMs==null?800:window.__prGapMs));
   try{
    if(way==='serial'){const pt=await btPort(false),wr=pt.writable.getWriter();try{await wr.write(bytes)}finally{wr.releaseLock()}}
    else await bleWrite(bytes);
    return;
   }catch(e){
+   if(a===0)setPr('wait');
    if(way==='serial'){try{if(PORT)await PORT.close()}catch(x){}PORT=null}else{try{if(BLE)BLE.dev.gatt.disconnect()}catch(x){}if(BLE)BLE={dev:BLE.dev,ch:null}}
-   if(a){setPr('off');prRetry(5000);throw new Error((e&&e.message||e)+(PRS!=='on'?' Ketuk tombol Printer di atas untuk menyambungkan.':''))}
+   if(a===2){setPr('off');prRetry(5000);throw new Error((e&&e.message||e)+(PRS!=='on'?' Ketuk tombol Printer di atas untuk menyambungkan.':''))}
   }
  }
 }
@@ -1534,7 +1536,11 @@ $('#rst').addEventListener('change',e=>{
  r.readAsText(f);
 });
 window.addEventListener('resize',closeMenu);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderChrome();kick(0);if(PRS!=='on')prRetry(0)}});
+// POS opened again / screen on again / tablet woke up: check the printer link for real and reconnect to the last printer by itself
+function prWake(){if(document.hidden||!prAuto())return;if(PRS==='on'&&btWay()==='ble'&&!(BLE&&BLE.ch&&BLE.dev.gatt&&BLE.dev.gatt.connected))setPr('off');prRetry(0)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderChrome();kick(0);prWake()}});
+window.addEventListener('focus',prWake);window.addEventListener('pageshow',prWake);
+if(typeof navigator!=='undefined'&&navigator.serial&&navigator.serial.addEventListener)navigator.serial.addEventListener('disconnect',()=>{PORT=null;setPr('off');prRetry(3000)});
 window.addEventListener('online',()=>{tries=0;kick(0)});
 setInterval(()=>{if(!document.hidden&&!flushing&&!pulling)kick(0)},60000);
 
