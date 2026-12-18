@@ -15,6 +15,7 @@ const INIT=([st,getDevices])=>{
  dev.gatt={connected:false,connect:async()=>{await new Promise(r=>setTimeout(r,50));if(localStorage.getItem('fakeStale')==='1'&&!dev.__fresh)throw Object.assign(new Error('Bluetooth Device is no longer in range.'),{name:'NetworkError'});if(!on())throw new Error('NetworkError: device unreachable');dev.gatt.connected=true;return dev.gatt},
   disconnect(){if(dev.gatt.connected){dev.gatt.connected=false;dev.dispatchEvent(new Event('gattserverdisconnected'))}},
   getPrimaryService:async u=>{if(u==='000018f0-0000-1000-8000-00805f9b34fb')return{getCharacteristics:async()=>[ch]};throw new Error('NotFound')}};
+ dev.watchAdvertisements=async o=>{const sg=o&&o.signal;const iv=setInterval(()=>{if(sg&&sg.aborted){clearInterval(iv);return}if(on()){dev.__fresh=true;dev.dispatchEvent(new Event('advertisementreceived'))}},150)};
  window.__dev=dev;
  const bt={requestDevice:async o=>{window.__req.push(o);dev.__fresh=true;return dev}};
  if(getDevices)bt.getDevices=async()=>[dev];
@@ -61,12 +62,21 @@ const chip=p=>p.evaluate(()=>{const b=document.querySelector('#prChip');return !
  ok(await p.evaluate(()=>window.__chunks.length>10&&window.__dev.gatt.connected),'print with a dead link: reconnects to the last printer and prints, no picker');
  ok((await p.evaluate(()=>window.__req.length))===0,'… no picker opened');
  // ---- Chrome no longer finds the saved printer ("device no longer in range"): one tap on the Printer button opens the picker (saved printer only) and reconnects ----
+ await p.evaluate(()=>{window.__wa=window.__dev.watchAdvertisements;window.__dev.watchAdvertisements=undefined}); // Chrome without advertisement listening
  await p.evaluate(()=>{localStorage.setItem('fakeStale','1');window.__req.length=0;window.__dev.__fresh=false;window.__dev.gatt.disconnect()});
  ok(await until(async()=>await chip(p)==='off',4000),'stale printer: link lost, button amber');
  await p.waitForTimeout(1200);
  await p.click('#prChip');
  ok(await until(async()=>await chip(p)==='on'),'tap on Printer button: reconnected without going to Owner');
  ok((await p.evaluate(()=>window.__req.length))>=1&&JSON.stringify(await p.evaluate(()=>window.__req[0])).includes('BT-P3200'),'… through the picker filtered to the saved printer');
+ await p.evaluate(()=>{localStorage.setItem('fakeStale','0');window.__dev.watchAdvertisements=window.__wa});
+ // ---- printer switched on again while the POS stays open and Chrome lost it: the POS hears the printer and connects by itself, nobody taps ----
+ await p.evaluate(()=>{window.__req.length=0;localStorage.setItem('fakeStale','1');localStorage.setItem('fakePrinterOn','0');window.__dev.__fresh=false;window.__dev.gatt.disconnect()});
+ ok(await until(async()=>await chip(p)==='off',4000),'printer off + stale: amber');
+ await p.waitForTimeout(1500);
+ await p.evaluate(()=>localStorage.setItem('fakePrinterOn','1'));
+ ok(await until(async()=>await chip(p)==='on',8000),'printer switched on: connected by itself, no tap');
+ ok((await p.evaluate(()=>window.__req.length))===0,'… without the picker');
  await p.evaluate(()=>localStorage.setItem('fakeStale','0'));
  await ctx.close();
  // ---- Chrome that can NOT reconnect silently (no getDevices) ----
