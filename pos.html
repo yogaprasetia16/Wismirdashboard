@@ -643,6 +643,7 @@ async function bleChar(ask,only,pick){ // pick: always open the picker (choose a
  if(!dev&&!pick&&navigator.bluetooth.getDevices){try{dev=(await navigator.bluetooth.getDevices()).find(d=>d.id===S.cfg.prBle)||null}catch(e){}}
  if(!dev&&ask)dev=await navigator.bluetooth.requestDevice(only&&S.cfg.prBleName?{filters:[{name:S.cfg.prBleName}],optionalServices:BLE_SVC}:{acceptAllDevices:true,optionalServices:BLE_SVC});
  if(!dev)throw new Error('Printer belum disambungkan. Owner → Data → Printer → Sambungkan printer.');
+ await prSeen(dev,window.__advMs==null?2500:window.__advMs); // Chrome only connects to a printer it has just seen: wait (briefly) for its signal
  let g=null;for(let k=0;k<3;k++){try{g=await dev.gatt.connect();break}catch(e){if(k===2)throw e;await new Promise(r=>setTimeout(r,700))}}let ch=null;
  for(const u of BLE_SVC){try{const sv=await g.getPrimaryService(u);ch=(await sv.getCharacteristics()).find(c=>c.properties.writeWithoutResponse||c.properties.write);if(ch)break}catch(e){}}
  if(!ch){try{dev.gatt.disconnect()}catch(e){}throw new Error('Printer ini tidak menerima data lewat Bluetooth LE. Pilih mode Aplikasi RawBT.')}
@@ -665,15 +666,28 @@ async function bleWrite(bytes){
    'on' ready, 'wait' connecting, 'off' not connected. While 'off' the POS keeps trying quietly every 20 s,
    so a printer switched on in the morning connects by itself (when Chrome allows reconnecting without the picker). */
 let PRS='off',prT=null,prBusy=false,prStale=false; // prStale: the saved printer object is no longer found by Chrome ("device no longer in range"): only the picker (needs a tap) can refresh it
-function setPr(st){PRS=st;const b=$('#prChip');if(!b)return;const ic=$('#prIco');if(ic&&!ic.innerHTML)ic.innerHTML=svg('printer');$('#prName').textContent=S.cfg.prBleName||'Printer';b.classList.toggle('on',st==='on');b.classList.toggle('wait',st==='wait');b.title=b.ariaLabel=st==='on'?'Printer siap':st==='wait'?'Menyambungkan printer…':'Printer belum tersambung: ketuk untuk menyambungkan'}
+function setPr(st){PRS=st;if(st==='on')prDisarm();const b=$('#prChip');if(!b)return;const ic=$('#prIco');if(ic&&!ic.innerHTML)ic.innerHTML=svg('printer');$('#prName').textContent=S.cfg.prBleName||'Printer';b.classList.toggle('on',st==='on');b.classList.toggle('wait',st==='wait');b.title=b.ariaLabel=st==='on'?'Printer siap':st==='wait'?'Menyambungkan printer…':'Printer belum tersambung: ketuk untuk menyambungkan'}
 const prAuto=()=>PRC().mode==='bt'&&!!btWay();
+// Printer switched on again (owner 2026-12-18): while the link is down the POS listens (Web Bluetooth watchAdvertisements, where Chrome has it)
+// for the saved printer's signal and reconnects the moment it shows up, nobody has to tap. Stops as soon as the printer is connected.
+function prSeen(dev,ms){return new Promise(res=>{if(!dev||!dev.watchAdvertisements||!dev.addEventListener)return res();
+ let done=false;const ac=new AbortController(),fin=()=>{if(done)return;done=true;clearTimeout(t);try{dev.removeEventListener('advertisementreceived',fin)}catch(e){}try{ac.abort()}catch(e){}res()};
+ const t=setTimeout(fin,ms);dev.addEventListener('advertisementreceived',fin);try{Promise.resolve(dev.watchAdvertisements({signal:ac.signal})).catch(fin)}catch(e){fin()}})}
+let prAC=null;
+function prDisarm(){if(prAC){try{prAC.abort()}catch(e){}prAC=null}}
+async function prArm(){if(prAC||!prAuto()||btWay()!=='ble'||PRS==='on'||document.hidden)return;
+ let dev=BLE&&BLE.dev;if(!dev&&navigator.bluetooth.getDevices&&S.cfg.prBle){try{dev=(await navigator.bluetooth.getDevices()).find(d=>d.id===S.cfg.prBle)||null}catch(e){}}
+ if(!dev||!dev.watchAdvertisements||!dev.addEventListener||prAC)return;
+ const ac=prAC=new AbortController();
+ const on=()=>{if(prAC!==ac)return;prDisarm();prRetry(0)};dev.addEventListener('advertisementreceived',on,{once:true});
+ try{await dev.watchAdvertisements({signal:ac.signal})}catch(e){if(prAC===ac)prAC=null}}
 // silent connect: only to a printer chosen before, never opens Chrome's picker
 async function prSilent(){
  if(!prAuto()||prBusy)return PRS==='on';
  if(PRS==='on'&&(btWay()==='serial'?PORT&&PORT.writable:BLE&&BLE.ch&&BLE.dev.gatt&&BLE.dev.gatt.connected))return true;
  prBusy=true;if(PRS!=='on')setPr('wait');
- try{if(btWay()==='serial')await btPort(false);else await bleChar(false);setPr('on');return true}
- catch(e){prStale=/range|NetworkError|not found|NotFound/i.test(String(e&&(e.name+' '+e.message)));setPr('off');return false}
+ try{if(btWay()==='serial')await btPort(false);else await bleChar(false);setPr('on');prDisarm();return true}
+ catch(e){prStale=/range|NetworkError|not found|NotFound/i.test(String(e&&(e.name+' '+e.message)));setPr('off');prArm().catch(()=>{});return false}
  finally{prBusy=false}
 }
 function prRetry(ms){clearTimeout(prT);if(!prAuto()||!canSilent())return;prT=setTimeout(async()=>{if(!(await prSilent()))prRetry(window.__prRetryMs||20000)},ms==null?(window.__prRetryMs||20000):ms)}
