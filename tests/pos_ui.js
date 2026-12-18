@@ -26,7 +26,7 @@ let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
  // menu = plain text always visible beside the logo (owner 2026-12-01): Shift = the word wismir, Owner is the last item
  ok(await p.isVisible('#menu'),'menu is a bar that is always visible (no drop-down)');
  const items=await p.$$eval('#menu .mi',b=>b.map(x=>x.textContent.trim()));
- ok(items.join()==='Kasir,Struk,Stok,Audit,Request','menu items: '+items.join(', '));
+ ok(items.join()==='Kasir,Struk,Stok,Cek,Request','menu items: '+items.join(', '));
  const h=await p.$eval('#menu .mi',b=>b.getBoundingClientRect().height);ok(h>=36,'menu items are touch targets ('+h+' px)');
  const cdp=await ctx.newCDPSession(p);await cdp.send('Emulation.setCPUThrottlingRate',{rate:6});
  const ms=await p.evaluate(async()=>{const b=document.querySelector('#menu [data-t=stock]'),t0=performance.now();b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0}));await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));return document.querySelector('#curTab').textContent==='Stok'?Math.round(performance.now()-t0):-1});

@@ -241,6 +241,12 @@ h2{font-size:17px;font-weight:700;margin:0;letter-spacing:-.01em}
 .au-bst{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.au-bst.none{color:var(--mute);font-weight:500;white-space:normal;font-size:12px;line-height:1.2}
 .au-empty{color:var(--mute);font-size:14px;padding:24px 4px;text-align:center}
 /* pop up: 90% of the screen, swipe the photo for the next variation */
+.au-mag{position:absolute;left:10px;top:10px;z-index:2;width:96px;height:96px;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 12px rgba(0,0,0,.38);background-color:#efe7da;background-repeat:no-repeat;background-size:720% auto;background-position:64% 50%;pointer-events:none}
+.au-rc .au-mag{width:76px;height:76px}
+.au-big .au-mag{width:112px;height:112px;left:14px;top:14px;background-size:720% auto}
+.au-big .au-cnt{left:auto;right:12px}
+.au-pic .au-nfo{left:auto;right:8px}
+@media (max-width:640px){.au-big .au-mag{width:84px;height:84px;left:10px;top:10px}}
 .au-pop{position:fixed;inset:0;z-index:60;background:rgba(20,23,26,.45);display:grid;place-items:center}.au-pop[hidden]{display:none}
 .au-dlg{background:var(--card);border-radius:24px;width:90vw;height:90vh;height:90dvh;overflow:hidden;display:grid;grid-template-columns:minmax(0,45%) minmax(0,1fr);box-shadow:0 24px 60px rgba(0,0,0,.25)}
 .au-big{position:relative;min-height:0;overflow:hidden;background:linear-gradient(160deg,#f4f1ec,#e7e3dc);touch-action:pan-y;user-select:none;-webkit-user-select:none}
@@ -732,7 +738,7 @@ function csv(rows){return '﻿'+rows.map(r=>r.map(c=>{c=c==null?'':String(c);ret
 
 /* ---------- chrome / nav ---------- */
 // Audit appears in the menu only while owner mode is on (owner 2026-11-27)
-const TABS=[['home','Shift','home'],['pos','Kasir','cart'],['rc','Struk','rcpt'],['stock','Stok','box'],['audit','Audit','audit'],['rq','Request','req'],['owner','Owner','lock']];
+const TABS=[['home','Shift','home'],['pos','Kasir','cart'],['rc','Struk','rcpt'],['stock','Stok','box'],['audit','Cek','audit'],['rq','Request','req'],['owner','Owner','lock']];
 let navOwner=false,menuOpen=false;
 function menuHtml(){const q=cartQty();return TABS.filter(t=>t[0]!=='home'&&t[0]!=='owner').map(t=>{const ic=t[0]==='owner'?(ownerOK?'unlock':'lock'):t[2];return '<button class="mi'+(t[0]===tab?' on':'')+(t[0]==='owner'&&ownerOK?' act':'')+'" data-a="tab" data-t="'+t[0]+'" role="menuitem" title="'+t[1]+'" aria-label="'+t[1]+'">'+svg(ic)+'<span>'+t[1]+(t[0]==='owner'&&ownerOK?' · aktif':'')+'</span>'+(t[0]==='pos'&&q?'<b class="mb">'+q+'</b>':'')+(t[0]==='rq'&&rqCount()?'<b class="mb">'+rqCount()+'</b>':'')+'</button>'}).join('')}
 function buildNav(){$('#lm').innerHTML=svg('store');$('#menu').innerHTML=menuHtml()}
@@ -1400,11 +1406,13 @@ function viewAudit(){auEager=12;
  if(!CAT)body='<div class="au-empty">'+(catBusy||!catErr?'Memuat katalog wismir.id…':'Katalog belum ada di tablet ini.')+'</div>';
  else if(auF==='rs')body=auRestock(st);
  else{const P=CAT.map((p,i)=>({p:p,i:i})).filter(x=>x.p.kat===auCat);body=P.length?'<div class="au-grid">'+P.map(x=>auCard(st,x.p,x.i)).join('')+'</div>':'<div class="au-empty">Tidak ada produk di kategori ini.</div>'}
- return '<section class="panel"><div class="ph"><h2>Audit · '+esc(st)+'</h2><button class="lnk" data-a="auReload">'+(catBusy?'Memuat…':'Muat ulang')+'</button></div>'+
+ return '<section class="panel"><div class="ph"><h2>Cek · '+esc(st)+'</h2><button class="lnk" data-a="auReload">'+(catBusy?'Memuat…':'Muat ulang')+'</button></div>'+
   '<div class="au-tools">'+fSeg+cSeg+'</div>'+notes+body+'</section>';
 }
+// round frame at the bottom left of every Audit photo: the middle of the picture, enlarged, so the motif is visible without opening anything (owner 2026-12-17)
+function magHtml(f,full){if(!f||f.charAt(0)==='#')return '';const u=auPhoto(f);const hi=(window.devicePixelRatio||1)>=1.5&&!(navigator.connection&&navigator.connection.saveData);return '<span class="au-mag" aria-hidden="true" style="background-image:url(\''+esc(hi?u.u:u.t)+'\')"></span>'}
 function auCard(st,p,i){const n=p.foto.filter(f=>auW(st,p,f)!=='ok').length;
- return '<div class="au-card'+(n?' out':'')+'"><button class="au-pic" data-a="auOpen" data-k="'+i+'-0" aria-label="'+esc(p.nama)+': '+(n?n+' variasi perlu restock':'semua cukup')+'">'+auImg(p.foto[0])+
+ return '<div class="au-card'+(n?' out':'')+'"><button class="au-pic" data-a="auOpen" data-k="'+i+'-0" aria-label="'+esc(p.nama)+': '+(n?n+' variasi perlu restock':'semua cukup')+'">'+auImg(p.foto[0])+magHtml(p.foto[0])+
   (n?'<span class="au-bdg">Restock '+n+'</span>':'<span class="au-bdg chk" aria-hidden="true">'+CHK+'</span>')+'<span class="au-nfo">'+p.foto.length+' variasi</span></button>'+
   '<div class="au-nm"><b>'+esc(p.nama)+'</b><span>'+esc(p.kat)+' · '+esc(auSizeTxt(p))+'</span></div></div>'}
 function auRestock(st){
@@ -1412,7 +1420,7 @@ function auRestock(st){
  return '<div class="au-sub">Variasi berstatus Kurang atau Habis di '+esc(st)+'. Ketuk foto untuk ubah status.</div>'+(G.length?G.map(g=>'<section class="au-grp"><div class="au-gh"><b>'+esc(g.p.nama)+'</b><span>'+esc(g.p.kat)+'</span><span>'+g.ix.length+' dari '+g.p.foto.length+' variasi</span></div><div class="au-rgrid">'+g.ix.map(j=>auRc(st,g.p,g.i,j)).join('')+'</div></section>').join(''):'<div class="au-empty">Semua variasi di '+esc(st)+' cukup.</div>');
 }
 function auRc(st,p,i,j){const f=p.foto[j];
- return '<div class="au-rc"><button class="au-pic" data-a="auOpen" data-k="'+i+'-'+j+'" aria-label="Ubah status '+esc(p.nama)+' variasi '+(j+1)+'">'+auImg(f)+'<span class="au-bdg">Restock</span></button><div class="au-rb"><b>Foto '+(j+1)+'</b><div class="au-rh"><span>Size</span><span>Dari</span></div>'+
+ return '<div class="au-rc"><button class="au-pic" data-a="auOpen" data-k="'+i+'-'+j+'" aria-label="Ubah status '+esc(p.nama)+' variasi '+(j+1)+'">'+auImg(f)+magHtml(f)+'<span class="au-bdg">Restock</span></button><div class="au-rb"><b>Foto '+(j+1)+'</b><div class="au-rh"><span>Size</span><span>Dari</span></div>'+
   auSz(p).map(z=>{const s=auOf(st,f,z),b=s==='ok'?null:auBest(st,f,z);return '<div class="au-rr"><span class="au-szc"><span class="'+s+'">'+(z==='all'?'All':esc(z))+'</span></span>'+(s==='ok'?'<span class="au-bst none">–</span>':b?'<span class="au-bst"><i class="au-dot '+b.s+'"></i>'+esc(b.x)+'</span>':'<span class="au-bst none">Habis di semua toko</span>')+'</div>'}).join('')+'</div></div>'}
 // pop up
 function auPopHtml(){auEager=60;
@@ -1421,7 +1429,7 @@ function auPopHtml(){auEager=60;
  const nav=n>1?'<button class="au-nav l" data-a="auGo" data-d="-1" aria-label="Variasi sebelumnya">‹</button><button class="au-nav r" data-a="auGo" data-d="1" aria-label="Variasi berikutnya">›</button>':'';
  const ths=n>1?'<div class="au-ths">'+p.foto.map((g,k)=>'<button class="au-th '+auW(st,p,g)+(k===j?' on':'')+'" data-a="auGo" data-j="'+k+'" aria-label="Variasi '+(k+1)+'" aria-current="'+(k===j)+'">'+auImg(g)+'</button>').join('')+'</div>':'';
  const oth=auStores().filter(x=>x!==st).map(x=>{const r=auRec(x,f),w=auW(x,p,f);return '<div><b>'+esc(x)+'</b><span class="au-szc">'+(one?'<span class="one '+w+'">'+AU_LBL[w]+'</span>':sz.map(z=>{const s=auOf(x,f,z);return '<span class="'+s+'" title="Size '+esc(z)+': '+AU_LBL[s]+'">'+esc(z)+'</span>'}).join(''))+'</span><em>'+(r?esc(r.by||'')+' · '+dm(r.t)+' '+hm(r.t):'Belum diaudit')+'</em></div>'}).join('');
- return '<div class="au-big" id="aubig">'+auImg(f,true)+nav+'<span class="au-cnt">'+(j+1)+' / '+n+'</span>'+ths+'</div><div class="au-bd"><div class="au-tt"><b id="auT">'+esc(p.nama)+'<small>'+esc(p.kat)+' · variasi '+(j+1)+' dari '+n+' · '+esc(one?(p.uk||'All size'):'Size '+sz.join(', '))+'</small></b><button class="au-x" data-a="auClose" aria-label="Tutup">'+svg('x')+'</button></div>'+
+ return '<div class="au-big" id="aubig">'+auImg(f,true)+magHtml(f,true)+nav+'<span class="au-cnt">'+(j+1)+' / '+n+'</span>'+ths+'</div><div class="au-bd"><div class="au-tt"><b id="auT">'+esc(p.nama)+'<small>'+esc(p.kat)+' · variasi '+(j+1)+' dari '+n+' · '+esc(one?(p.uk||'All size'):'Size '+sz.join(', '))+'</small></b><button class="au-x" data-a="auClose" aria-label="Tutup">'+svg('x')+'</button></div>'+
   '<div class="au-lab">Status di '+esc(st)+(one?'':' · per size')+'</div>'+(one?'<div class="au-st">'+btns('all')+'</div>':'<div class="au-szl">'+sz.map(z=>'<div class="au-szr"><b>'+esc(z)+'</b><div class="au-st">'+btns(z)+'</div></div>').join('')+'</div>')+
   (oth?'<div class="au-lab">Toko lain</div><div class="au-ol">'+oth+'</div>':'')+'<button class="au-done" data-a="auClose">Selesai</button></div>';
 }
