@@ -664,7 +664,7 @@ async function bleWrite(bytes){
 /* printer status shown on the 'Printer' button in the header:
    'on' ready, 'wait' connecting, 'off' not connected. While 'off' the POS keeps trying quietly every 20 s,
    so a printer switched on in the morning connects by itself (when Chrome allows reconnecting without the picker). */
-let PRS='off',prT=null,prBusy=false;
+let PRS='off',prT=null,prBusy=false,prStale=false; // prStale: the saved printer object is no longer found by Chrome ("device no longer in range"): only the picker (needs a tap) can refresh it
 function setPr(st){PRS=st;const b=$('#prChip');if(!b)return;const ic=$('#prIco');if(ic&&!ic.innerHTML)ic.innerHTML=svg('printer');$('#prName').textContent=S.cfg.prBleName||'Printer';b.classList.toggle('on',st==='on');b.classList.toggle('wait',st==='wait');b.title=b.ariaLabel=st==='on'?'Printer siap':st==='wait'?'Menyambungkan printer…':'Printer belum tersambung: ketuk untuk menyambungkan'}
 const prAuto=()=>PRC().mode==='bt'&&!!btWay();
 // silent connect: only to a printer chosen before, never opens Chrome's picker
@@ -673,7 +673,7 @@ async function prSilent(){
  if(PRS==='on'&&(btWay()==='serial'?PORT&&PORT.writable:BLE&&BLE.ch&&BLE.dev.gatt&&BLE.dev.gatt.connected))return true;
  prBusy=true;if(PRS!=='on')setPr('wait');
  try{if(btWay()==='serial')await btPort(false);else await bleChar(false);setPr('on');return true}
- catch(e){setPr('off');return false}
+ catch(e){prStale=/range|NetworkError|not found|NotFound/i.test(String(e&&(e.name+' '+e.message)));setPr('off');return false}
  finally{prBusy=false}
 }
 function prRetry(ms){clearTimeout(prT);if(!prAuto()||!canSilent())return;prT=setTimeout(async()=>{if(!(await prSilent()))prRetry(window.__prRetryMs||20000)},ms==null?(window.__prRetryMs||20000):ms)}
@@ -1269,10 +1269,11 @@ A.prAuto=el=>prSet('auto',el.dataset.v==='1');
 A.prChip=async()=>{
  if(PRS==='on'){snd('ok');toast('Printer siap');return}
  try{
+  if(btWay()==='ble'&&prStale){BLE=null;setPr('wait');await bleChar(true,true,true);prStale=false;snd('ok');toast('Printer tersambung');return} // Chrome lost the printer: go straight to the picker (one tap, saved printer only) while the tap still counts
   if(canSilent()){toast('Menyambungkan printer…');if(await prSilent()){snd('ok');toast('Printer tersambung');return}
    if(btWay()==='serial')throw new Error('Printer belum menyala atau di luar jangkauan.')}
   // no silent reconnect in this Chrome (or it failed): one tap in the picker, which lists only the saved printer
-  if(btWay()==='ble'){BLE=null;setPr('wait');await bleChar(true,true);snd('ok');toast('Printer tersambung');return}
+  if(btWay()==='ble'){BLE=null;setPr('wait');await bleChar(true,true,true);prStale=false;snd('ok');toast('Printer tersambung');return}
   throw new Error(NO_BT);
  }catch(e){setPr('off');prRetry();if(e&&e.name==='NotFoundError')return;snd('err');toast('Printer: '+(e.message||e))}
 };
