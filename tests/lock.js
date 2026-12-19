@@ -12,6 +12,8 @@ let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
  await p2.fill('#lockpin','2580');await p2.press('#lockpin','Enter');await p2.waitForTimeout(300);
  ok(!(await p2.isVisible('#lock'))&&(await p2.textContent('#app')).length>0,'correct PIN unlocks');
  await p2.reload();ok(!(await p2.isVisible('#lock')),'reload in same tab stays unlocked');
+ const p2b=await ctx.newPage();await p2b.goto('http://localhost:8765/dashboard.html');await p2b.waitForTimeout(500);
+ ok(!(await p2b.isVisible('#lock')),'after the PIN was typed once, a NEW tab / reopened app on this device does not ask again');
  const p3=await (await br.newContext()).newPage();await p3.goto('http://localhost:8765/dashboard.html');await p3.evaluate(()=>{S.cfg.pin='2580';persist()});await p3.reload();
  for(let i=0;i<5;i++){await p3.fill('#lockpin','0');await p3.click('#lockok')}await p3.fill('#lockpin','2580');await p3.click('#lockok');
  ok(await p3.isVisible('#lock'),'after 5 wrong tries even the right PIN waits 30 s');
