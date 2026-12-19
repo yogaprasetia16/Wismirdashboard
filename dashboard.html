@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>WISMIR Dashboard</title>
 <meta name="theme-color" content="#181512">
+<script id="splt">try{var c=JSON.parse(localStorage.getItem('wismir_v1')||'{}').cfg||{};if(c.theme==='dark'||(!c.theme&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.dataset.spl='d'}catch(e){}</script>
 <link rel="manifest" href="dashboard.webmanifest">
 <link rel="icon" type="image/png" href="icons/dash-192.png">
 <link rel="apple-touch-icon" href="icons/dash-192.png">
@@ -13,6 +14,23 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+/* splash (owner 2026-12-19): cream screen + logo drawn in, shown at once from the first paint, removed when the dashboard is ready. CSS only. */
+#spl{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(900px 500px at 0% 0%,#eeddc2,transparent 60%),#f3eadb;transition:opacity .28s ease,visibility .28s}
+html[data-spl=d] #spl{background:radial-gradient(900px 500px at 0% 0%,#2a1c12,transparent 60%),#12100d}
+#spl.off{opacity:0;visibility:hidden;pointer-events:none}
+#spl .m{width:76px;height:76px;border-radius:24px;background:#4a2a18;box-shadow:0 10px 26px rgba(74,42,24,.28);display:grid;place-items:center;animation:splin .5s cubic-bezier(.2,.8,.2,1) both,splb 1.6s ease-in-out .6s infinite}
+html[data-spl=d] #spl .m{background:#5a3520}
+#spl svg{width:46px;height:46px;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#spl .ln{stroke:#ee6a2c;stroke-width:2.2}
+#spl .ar{fill:url(#splg);stroke:none}
+@keyframes splf{to{clip-path:inset(-3px -3px -3px -3px)}}
+#spl .wp{clip-path:inset(-3px 100% -3px -3px);animation:splf .8s cubic-bezier(.45,.05,.3,1) .25s forwards}
+#spl b{font:800 22px/1 "Plus Jakarta Sans",-apple-system,sans-serif;letter-spacing:-.03em;color:#1a1714;animation:splin .5s ease .15s both}
+html[data-spl=d] #spl b{color:#f3eadb}
+@keyframes splin{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
+@keyframes spld{to{stroke-dashoffset:0}}
+@keyframes splb{50%{transform:scale(1.05)}}
+@media (prefers-reduced-motion:reduce){#spl .m,#spl b{animation:none}#spl .wp{animation:none;clip-path:none}}
 /* palette (owner 2026-11-14): 60% beige cream (page, cards, panels), 30% black (navigation, hero, main buttons, text), 10% sunset orange (accents); green/red stay for up/down */
 :root{--k1:#2b2622;--k2:#ee6a2c;--k3:#c9a27e;--k4:#7c8b6f;--k5:#5b7a99;--k6:#bfb3a2;--viz1:#2b2622;--viz2:#ee6a2c;--viz1s:#bfb3a2;--ink:#1a1714;--dark:#181512;--mute:#776b5d;--line:#e5d9c5;--green:#3e7a52;--good:#3e7a52;--acc:#ee6a2c;--acct:#b2471b;--onacc:#1a1512;--amber:#ee6a2c;--red:#c0392b;--blue:#9a4318;--card:#fbf6ee;--panel:rgba(251,246,238,.74);--pborder:rgba(255,251,244,.9);--seg:#eadfcd;--sec:#eee4d3;--sheet:#f8f1e6;--thbg:#ebdcc4;--warnbg:#f7ddc9;--bg1:#eeddc2;--bg2:#f6ebdd;--bg3:#f3eadb;--hmute:#a89b8a;--hsoft:#d8cdbe;--chkb:#c9bba5;--segon:#fdfaf4;color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -23,7 +41,8 @@ svg{stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-l
 .wrap{max-width:1280px;margin:0 auto;padding:18px 18px calc(110px + env(safe-area-inset-bottom,0))}
 .hd{display:flex;align-items:center;gap:16px}
 .logo{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;letter-spacing:-.03em}
-.lm{width:40px;height:40px;border-radius:13px;background:var(--dark);color:#fff;display:grid;place-items:center}.lm svg{width:20px;height:20px}
+.lm{width:40px;height:40px;border-radius:13px;background:#4a2a18;color:#fff;display:grid;place-items:center}.lm svg{width:24px;height:24px;overflow:visible}
+html[data-theme=dark] .lm{background:#5a3520}
 #top{display:none;gap:4px;margin:0 auto}
 #top button{border:0;background:none;padding:10px 16px;border-radius:99px;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer}
 #top button.on{background:var(--dark);color:#fff}
@@ -274,16 +293,17 @@ html[data-theme=dark]{--aok:#6db587;--alow:#e8b85a;--aout:#e2705a;--alowt:#1a151
 </style>
 </head>
 <body>
+<div id="spl" aria-hidden="true"><div class="m"><svg viewBox="0 0 24 24"><defs><linearGradient id="splg" gradientUnits="userSpaceOnUse" x1="0" y1="6" x2="0" y2="21"><stop offset="0" stop-color="#ee6a2c" stop-opacity=".9"/><stop offset="1" stop-color="#ee6a2c" stop-opacity=".08"/></linearGradient></defs><g class="wp"><path class="ar" d="M4 16l5-6 4 4 7-8V21H4z"/><path class="ln" d="M4 16l5-6 4 4 7-8"/></g></svg></div><b>wismir</b></div>
 <nav id="side"></nav>
 <div class="wrap">
-<header class="hd"><div class="logo"><span class="lm"><svg viewBox="0 0 24 24"><path d="M4 16l5-6 4 4 7-8"/></svg></span>wismir</div><div id="top"></div><div class="hr2"><button class="sync" id="sync" aria-live="polite"><i></i><span id="syncLbl">Sync</span></button><span class="av">Y</span></div></header>
+<header class="hd"><div class="logo"><span class="lm"><svg viewBox="0 0 24 24"><defs><linearGradient id="lmg" gradientUnits="userSpaceOnUse" x1="0" y1="6" x2="0" y2="21"><stop offset="0" stop-color="#ee6a2c" stop-opacity=".9"/><stop offset="1" stop-color="#ee6a2c" stop-opacity=".08"/></linearGradient></defs><path d="M4 16l5-6 4 4 7-8V21H4z" fill="url(#lmg)" stroke="none"/><path d="M4 16l5-6 4 4 7-8" stroke="#ee6a2c" stroke-width="2.2"/></svg></span>wismir</div><div id="top"></div><div class="hr2"><button class="sync" id="sync" aria-live="polite"><i></i><span id="syncLbl">Sync</span></button><span class="av">Y</span></div></header>
 <div class="top2"><h1 id="hi"></h1><div id="kpis"></div><button class="impb lg" id="mlist" title="Manual sales" aria-label="Manual sales" onclick="saleList()"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></button><button class="cta" id="cta"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span></span></button></div>
 <main id="app"></main>
 </div>
 <nav id="bot"></nav>
 <div class="pp" id="pp"></div>
 <div class="sheet-bg" id="bg"><div class="sheet" id="sheet"></div></div>
-<div id="lock" role="dialog" aria-modal="true" aria-labelledby="lockh"><section class="panel"><div class="logo"><span class="lm"><svg viewBox="0 0 24 24"><path d="M4 16l5-6 4 4 7-8"/></svg></span>wismir</div><h2 id="lockh">Enter PIN</h2><div class="lbl">Same PIN as Google Sheets in Settings.</div><div class="f"><input id="lockpin" type="password" autocomplete="off" aria-label="PIN"></div><div id="lockerr" class="lbl neg" style="margin:2px 6px 10px"></div><button class="btn" id="lockok">Unlock</button></section></div>
+<div id="lock" role="dialog" aria-modal="true" aria-labelledby="lockh"><section class="panel"><div class="logo"><span class="lm"><svg viewBox="0 0 24 24"><defs><linearGradient id="lmg" gradientUnits="userSpaceOnUse" x1="0" y1="6" x2="0" y2="21"><stop offset="0" stop-color="#ee6a2c" stop-opacity=".9"/><stop offset="1" stop-color="#ee6a2c" stop-opacity=".08"/></linearGradient></defs><path d="M4 16l5-6 4 4 7-8V21H4z" fill="url(#lmg)" stroke="none"/><path d="M4 16l5-6 4 4 7-8" stroke="#ee6a2c" stroke-width="2.2"/></svg></span>wismir</div><h2 id="lockh">Enter PIN</h2><div class="lbl">Same PIN as Google Sheets in Settings.</div><div class="f"><input id="lockpin" type="password" autocomplete="off" aria-label="PIN"></div><div id="lockerr" class="lbl neg" style="margin:2px 6px 10px"></div><button class="btn" id="lockok">Unlock</button></section></div>
 <script>
 const $=s=>document.querySelector(s);
 const KEY='wismir_v1';
@@ -1502,7 +1522,7 @@ document.addEventListener('click',e=>{
   function mark(){const t=tiles();D.to=overIndex(D.x,D.y);t.forEach((el,i)=>el.classList.toggle('wover',i===D.to&&i!==D.from))}
   function ghostPos(){D.g.style.left=(D.x-D.ox)+'px';D.g.style.top=(D.y-D.oy)+'px'}
   function loop(){if(!D||!D.active)return;const sc=scroller();if(sc){const r=sc===document.scrollingElement?{top:0,bottom:innerHeight}:sc.getBoundingClientRect();const e=70;let dy=0;if(D.y<r.top+e)dy=-Math.ceil((r.top+e-D.y)/5);else if(D.y>r.bottom-e)dy=Math.ceil((D.y-(r.bottom-e))/5);if(dy){sc.scrollBy(0,Math.max(-18,Math.min(18,dy)));mark()}}D.raf=requestAnimationFrame(loop)}
-  function start(){const r=D.el.getBoundingClientRect();D.active=true;D.from=tiles().indexOf(D.el);D.ox=D.sx-r.left;D.oy=D.sy-r.top;
+function start(){const r=D.el.getBoundingClientRect();D.active=true;D.from=tiles().indexOf(D.el);D.ox=D.sx-r.left;D.oy=D.sy-r.top;
     const g=D.el.cloneNode(true);g.classList.remove('wdrag','wover');g.classList.add('wghost');g.style.width=r.width+'px';g.style.height=r.height+'px';document.body.appendChild(g);D.g=g;
     D.el.classList.add('wdrag');document.body.classList.add('wdragging');try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}ghostPos();mark();D.raf=requestAnimationFrame(loop)}
   function end(drop){if(!D)return;clearTimeout(D.timer);cancelAnimationFrame(D.raf);
@@ -2120,7 +2140,7 @@ function markUnlocked(){try{sessionStorage.setItem(LOCKK,'1')}catch(e){}}
 function isUnlocked(){try{return sessionStorage.getItem(LOCKK)==='1'}catch(e){return false}}
 let lockTries=0,lockUntil=0;
 function showLock(){
-  locked=true;applyTheme();$('#app').innerHTML='';$('#lock').classList.add('open');
+  locked=true;applyTheme();hideSplash();$('#app').innerHTML='';$('#lock').classList.add('open');
   const i=$('#lockpin'),go=()=>{
     const e=$('#lockerr');
     if(Date.now()<lockUntil)return e.textContent='Too many tries. Wait '+Math.ceil((lockUntil-Date.now())/1000)+' s.';
@@ -2131,9 +2151,11 @@ function showLock(){
   $('#lockok').onclick=go;i.onkeydown=ev=>{if(ev.key==='Enter')go()};
   setTimeout(()=>i.focus(),50);
 }
+function hideSplash(){const s=$('#spl');if(!s)return;(window.requestAnimationFrame||setTimeout)(()=>{s.classList.add('off');setTimeout(()=>s.remove(),400)})}
 function start(){
   initNav();runRecurring();render();
   setTimeout(()=>document.querySelectorAll('nav').forEach(n=>n.classList.add('ready')),80);
+  hideSplash();
   if(S.cfg.url)pullSheets();
 }
 // owner 2026-12-19: the PIN screen is asked once per device, not on every open. A device that typed the right PIN once (S.cfg.trust) or holds a device key
