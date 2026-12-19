@@ -7,6 +7,17 @@ Isi folder:
 - `pos.html`: kasir, stok, dan absen (tablet toko).
 - `Code.gs`: penghubung ke Google Sheets. Satu script dipakai bersama oleh dashboard dan POS.
 
+## Keamanan PIN: kunci perangkat (Code.gs v28)
+
+- PIN Google Sheets cukup dimasukkan **sekali** di tiap perangkat (Settings dashboard, Owner › Data tablet POS). Setelah itu perangkat otomatis mendapat **kunci rahasia panjang** dan memakai kunci itu untuk sync. PIN tidak dikirim lagi, dan di tablet POS PIN-nya dihapus.
+- PIN salah **5 kali dalam 15 menit** = pendaftaran perangkat baru **terkunci 15 menit** dan Bos dapat notif Telegram. Perangkat yang sudah terdaftar **tidak terganggu**.
+- Menu **WISMIR** di Google Sheet:
+  - **Perangkat terdaftar: lihat dan cabut**: daftar perangkat. Ketik nomornya untuk mencabut (misalnya tablet hilang), atau `semua`. Perangkat yang dicabut berhenti sync sampai PIN dimasukkan lagi.
+  - **Buka kunci PIN sekarang**: membuka kunci 15 menit lebih cepat.
+  - **Matikan PIN lama**: dipakai setelah dashboard dan semua tablet terdaftar. Sesudah itu hanya perangkat terdaftar yang bisa sync (aplikasi lama yang belum diperbarui ikut berhenti).
+- Mengganti PIN (**Atur PIN**) **tidak** mengeluarkan perangkat yang sudah terdaftar. PIN baru hanya dipakai untuk mendaftarkan perangkat baru.
+- Catatan: dashboard tetap menyimpan PIN di perangkat itu (untuk layar kunci dashboard dan kata sandi katalog website). Kalau HP/laptop dengan dashboard hilang, cabut perangkatnya **dan** ganti PIN.
+
 ## 1. Buat Google Sheet + pasang Apps Script (sekali saja, ±10 menit)
 
 1. Buka https://sheets.new (login dengan akun Google bisnis Anda). Spreadsheet kosong baru langsung terbuat. Beri nama, misalnya **WISMIR Data**.

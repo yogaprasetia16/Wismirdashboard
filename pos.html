@@ -463,12 +463,19 @@ const DES={
  'POS Absen':r=>({id:s0(r.id),shiftId:s0(r.shiftId),t:+r.t||0,date:s0(r.tanggal),store:s0(r.toko),staffId:s0(r.staffId),name:s0(r.nama)}),
  'POS Audit':r=>({id:s0(r.id),store:s0(r.toko),prod:s0(r.produk),foto:s0(r.foto),z:J(r.status,{}),by:s0(r.oleh),t:+r.t||0})
 };
-const syncOn=()=>!!(S.cfg.url&&S.cfg.spin);
+const syncOn=()=>!!(S.cfg.url&&(S.cfg.spin||S.cfg.tok));
 let fillDone=false,syncErr='',flushing=false,pulling=false,ft=null,tries=0,needRender=false,resetting=false,gen=0; // gen changes on 'Mulai baru': answers to older requests are thrown away
 // owner 2026-11-18 ("penjualan sore tidak masuk ke dashboard"): a request that never answers (Wi-Fi dropped mid-way) left
 // flushing/pulling stuck, so nothing was sent until the app was reopened. Every request now ends after 90 s and is retried.
 let NET_MS=90000;
-function jfetch(u,o){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),window.__netMs||NET_MS);return fetch(u,Object.assign({},o||{},{signal:ac.signal})).then(r=>r.json()).catch(e=>{throw new Error(ac.signal.aborted?'Google Sheets tidak menjawab, dicoba lagi':(e&&e.message)||'Tidak ada koneksi')}).finally(()=>clearTimeout(t))}
+function rawJ(u,o){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),window.__netMs||NET_MS);return fetch(u,Object.assign({},o||{},{signal:ac.signal})).then(r=>r.json()).catch(e=>{throw new Error(ac.signal.aborted?'Google Sheets tidak menjawab, dicoba lagi':(e&&e.message)||'Tidak ada koneksi')}).finally(()=>clearTimeout(t))}
+// Kunci perangkat (Code.gs v28, owner 2026-12-19): PIN Google Sheets dimasukkan sekali; tablet ini lalu dapat kunci acak panjang dari skrip Sheet,
+// PIN dihapus dari tablet dan yang dikirim hanya kunci itu (tidak pernah di alamat web). Code.gs lama tidak memberi kunci: PIN tetap dipakai seperti dulu.
+// Tablet yang dicabut dari menu WISMIR di Sheet berhenti sync sampai PIN dimasukkan lagi di Owner › Data.
+let regBusy=null,regNo=false;
+function regDev(){if(S.cfg.tok||S.cfg.revoked||regNo||!S.cfg.url||!S.cfg.spin)return Promise.resolve();if(regBusy)return regBusy;
+ regBusy=rawJ(S.cfg.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin:S.cfg.spin,action:'register',name:'POS '+(S.cfg.store||'')})}).then(j=>{if(j&&j.tok){S.cfg.tok=j.tok;S.cfg.spin='';save()}else regNo=true}).catch(()=>{}).finally(()=>{regBusy=null});return regBusy}
+function jfetch(u,o){return regDev().then(()=>{if(S.cfg.tok){u=u.replace(/([?&])pin=[^&]*/,'$1tok='+encodeURIComponent(S.cfg.tok));if(o&&typeof o.body==='string')o=Object.assign({},o,{body:o.body.replace(/^\{"pin":"(?:[^"\\]|\\.)*"/,'{"tok":'+JSON.stringify(S.cfg.tok))})}return rawJ(u,o)}).then(j=>{if(j&&j.unreg&&S.cfg.tok){S.cfg.tok='';S.cfg.revoked=1;save()}return j})}
 function enqueue(sheet,rec){if(!rec||!rec.id)return;S.outbox=S.outbox.filter(x=>!(x.s===sheet&&x.id===rec.id));S.outbox.push({s:sheet,id:rec.id,r:SER[sheet](rec)})}
 function kick(ms){if(!syncOn())return;clearTimeout(ft);ft=setTimeout(flush,ms==null?400:ms)}
 // Audit rows wait on the tablet until the Sheet's Code.gs knows the tab 'POS Audit' (v21): an older script would drop them.
@@ -991,7 +998,7 @@ function ownerData(){
  return '<div class="sub" style="margin-top:0">Toko tablet ini</div><div class="note">Tablet ini dipakai di <b>'+esc(S.cfg.store||'-')+'</b>. Ganti toko hanya bisa di mode owner dan saat tidak ada shift berjalan.</div><button class="btn sec" data-a="storeSwitch">Ganti toko</button>'+fsHtml()+
   '<div class="sub">Google Sheets</div><div class="note">Stok dikirim langsung. Kasir, shift dan absen dikirim saat tutup shift. Pakai URL dan PIN yang sama dengan dashboard.</div>'+
   '<div class="f"><label>URL Web App (Apps Script)</label><input id="gsu" value="'+esc(S.cfg.url||'')+'" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off" spellcheck="false"></div>'+
-  '<div class="f"><label>PIN Google Sheets</label><input id="gsp" type="password" value="'+esc(S.cfg.spin||'')+'" autocomplete="off"></div>'+
+  '<div class="f"><label>PIN Google Sheets</label><input id="gsp" type="password" value="'+esc(S.cfg.spin||'')+'" autocomplete="off" placeholder="'+(S.cfg.tok?'Tablet ini sudah terdaftar. Kosongkan kalau tidak diganti.':S.cfg.revoked?'Tablet ini dicabut. Masukkan PIN lagi.':'')+'"></div>'+
   '<div class="note" id="syncst">'+syncText()+'</div><button class="btn" data-a="gsSave">Simpan &amp; sinkron sekarang</button><button class="btn sec" data-a="gsAll">Kirim semua data tablet ke Sheets</button>'+
   '<div class="sub">Ganti PIN owner</div><div class="f"><input id="np" type="password" inputmode="none" data-np data-max="12" placeholder="PIN baru (minimal 4 angka)"></div>'+npHtml(false)+'<div class="err" id="err"></div><button class="btn" data-a="pinSave">Simpan PIN</button>'+
   printerHtml()+
@@ -1252,7 +1259,7 @@ function dropDemo(){
  return true;
 }
 A.gsSave=()=>{const u=$('#gsu').value.trim(),p=$('#gsp').value;if(u&&!/^https?:\/\//.test(u)){toast('URL tidak valid');return}
- const first=!S.cfg.url;if(u!==S.cfg.url||p!==S.cfg.spin)S.since=0;S.cfg.url=u;S.cfg.spin=p;tries=0;syncErr='';
+ const first=!S.cfg.url;if(!p&&S.cfg.tok&&u===S.cfg.url){}else{if(u!==S.cfg.url||p!==S.cfg.spin)S.since=0;if(p||u!==S.cfg.url)S.cfg.tok='';S.cfg.spin=p}S.cfg.revoked=0;regNo=false;S.cfg.url=u;tries=0;syncErr='';
  const dropped=u&&first&&dropDemo();save();render();toast(!u?'Sinkron dimatikan':dropped?'Data contoh dihapus · mengambil data dari Google Sheets…':'Menyinkronkan…');kick(0)};
 A.gsAll=el=>twoTap(el,'Ketuk lagi untuk kirim semua data',()=>{if(!syncOn())return toast('Isi URL dan PIN Google Sheets dulu');const cur=S.shift&&S.shift.id;S.products.forEach(p=>enqueue('POS Produk',p));S.staff.forEach(k=>enqueue('POS Karyawan',k));S.moves.forEach(m=>enqueue('POS Stok',m));S.shifts.forEach(h=>enqueue('POS Shift',h));S.txs.filter(t=>t.shiftId!==cur).forEach(t=>enqueue('POS Kasir',t));S.attendance.filter(a=>a.shiftId!==cur).forEach(a=>enqueue('POS Absen',a));S.audit.forEach(a=>enqueue('POS Audit',a));save();syncUi();toast(S.outbox.length+' data diantrekan');kick(0)});
 // Which browser is this page really running in? (Bluetooth from the web needs Google Chrome itself)
@@ -1313,8 +1320,7 @@ A.reset=el=>twoTap(el,'Ketuk lagi: HAPUS SEMUA riwayat',async()=>{
  for(let w=0;w<100&&(flushing||pulling);w++)await new Promise(r=>setTimeout(r,100)); // let a running sync finish first
  if(syncOn()){
   try{
-   const r=await fetch(S.cfg.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin:S.cfg.spin,action:'resetPos'})});
-   const j=await r.json();
+   const j=await jfetch(S.cfg.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin:S.cfg.spin,action:'resetPos'})});
    if(!j.ok||!j.reset)throw new Error(j.ok?'Perbarui Code.gs di Apps Script dulu (versi dengan Mulai baru).':(j.error||'Ditolak server'));
    S.epoch=String(j.epoch);
   }catch(e){resetting=false;snd('err');toast('Gagal: '+(e.message||e)+' Tidak ada yang dihapus.');return}

@@ -330,7 +330,7 @@ const hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-d
 // S.base = copy of the Sheet as this device last saw it; local edits = differences from it
 const snap=()=>JSON.parse(JSON.stringify(dashData()));
 // Code.gs version this dashboard expects (must match CODE_VERSION in Code.gs)
-const NEED_CODE=27;
+const NEED_CODE=28;
 // An older Code.gs leaves out columns it does not know yet: keep this device's values for those keys
 // instead of wiping them, so a new field survives until Code.gs is updated (then they reach the Sheet).
 let kmN=0; // values kept this way: they still have to reach the Sheet
@@ -368,7 +368,15 @@ function syncUi(on){
 }
 // owner 2026-11-18: a request that never answers must not freeze syncing; every Sheets request ends after 90 s
 let NET_MS=90000;
-function jfetch(u,o){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),window.__netMs||NET_MS);return fetch(u,Object.assign({},o||{},{signal:ac.signal})).then(r=>r.json()).finally(()=>clearTimeout(t))}
+function rawJ(u,o){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),window.__netMs||NET_MS);return fetch(u,Object.assign({},o||{},{signal:ac.signal})).then(r=>r.json()).finally(()=>clearTimeout(t))}
+// Device key (Code.gs v28, owner 2026-12-19): the PIN is entered once; this device then gets a long random key from the Sheet script and sends
+// that instead of the PIN (never in the web address). An older Code.gs gives no key: the PIN keeps being sent as before. A revoked device
+// (answer "unreg") stops sending until the PIN is saved again in Settings.
+let regBusy=null,regNo=false;
+function regDev(){if(S.cfg.tok||S.cfg.revoked||regNo||!S.cfg.url||!S.cfg.pin)return Promise.resolve();if(regBusy)return regBusy;
+ regBusy=rawJ(S.cfg.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin:S.cfg.pin,action:'register',name:'Dashboard'})}).then(j=>{if(j&&j.tok){S.cfg.tok=j.tok;persist()}else regNo=true}).catch(()=>{}).finally(()=>{regBusy=null});return regBusy}
+const withTok=b=>S.cfg.tok&&typeof b==='string'?b.replace(/^\{"pin":"(?:[^"\\]|\\.)*"/,'{"tok":'+JSON.stringify(S.cfg.tok)):b;
+function jfetch(u,o){return regDev().then(()=>{if(S.cfg.tok){u=u.replace(/([?&])pin=[^&]*/,'$1tok='+encodeURIComponent(S.cfg.tok));if(o&&o.body)o=Object.assign({},o,{body:withTok(o.body)})}return rawJ(u,o)}).then(j=>{if(j&&j.unreg&&S.cfg.tok){S.cfg.tok='';S.cfg.revoked=1;persist()}return j})}
 const tracked=f=>async function(...a){syncUi(true);try{return await f.apply(this,a)}finally{syncUi(false)}};
 const pushSheets=tracked(_pushSheets),pullSheets=tracked(_pullSheets);
 async function _pushSheets(tries=0){
@@ -446,7 +454,7 @@ async function _pullSheets(){
   }catch(e){setStatus('Could not connect to Google Sheets.')}
 }
 // Closing the tab right after an edit: try one last send (next open sends again if needed)
-function flushOnLeave(){if(S.cfg.url&&S.cfg.pulled&&S.cfg.dirty&&typeof navigator!=='undefined'&&navigator.sendBeacon){try{navigator.sendBeacon(S.cfg.url,new Blob([JSON.stringify({pin:S.cfg.pin,data:dashData(),base:S.cfg.ver})],{type:'text/plain'}))}catch(e){}}}
+function flushOnLeave(){if(S.cfg.url&&S.cfg.pulled&&S.cfg.dirty&&typeof navigator!=='undefined'&&navigator.sendBeacon){try{navigator.sendBeacon(S.cfg.url,new Blob([withTok(JSON.stringify({pin:S.cfg.pin,data:dashData(),base:S.cfg.ver}))],{type:'text/plain'}))}catch(e){}}}
 addEventListener('pagehide',flushOnLeave);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushOnLeave();else refresh()});
 // Coming back to an open tab (or every 2 minutes, owner 2026-11-18: sales on the tablets should show sooner): reload so this device never edits stale data
@@ -1878,7 +1886,7 @@ function opRow(x,date){const id='op-'+date+'-'+x.p.id+'-'+x.l.toLowerCase().repl
   const own=P('stok').find(m=>String(m.id)===id&&m.status!=='void'),cur=sys+(own?(own.ke===x.l?1:-1)*(+own.qty||0):0);
   return{...x,id,sys,cur,diff:x.count-sys,had:!!own}}
 const opMove=(r,d,src)=>({id:r.id,tanggal:d,jam:'23:59',produk:r.p.nama,dari:r.diff>0?'Koreksi opname':r.l,ke:r.diff>0?r.l:'Koreksi opname',qty:Math.abs(r.diff),oleh:'Dashboard',catatan:'Opname ('+src+'): system '+r.sys+', counted '+r.count,status:r.diff?'ok':'void',jenis:'',ref:'',pid:r.p.id,t:String(new Date(d+'T23:59:00').getTime())});
-const upsertStok=async mv=>{const j=await (await fetch(S.cfg.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin:S.cfg.pin,action:'upsert',rows:{'POS Stok':mv}})})).json();if(!j.ok)throw new Error(j.error||'failed');if(j.locked)throw new Error('That month is closed (books closed), its stock cannot be changed')};
+const upsertStok=async mv=>{const j=await jfetch(S.cfg.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin:S.cfg.pin,action:'upsert',rows:{'POS Stok':mv}})});if(!j.ok)throw new Error(j.error||'failed');if(j.locked)throw new Error('That month is closed (books closed), its stock cannot be changed')};
 // Operational › Stock › Products (owner 2026-11-13): tap a stock number to type the counted stock of that product at that
 // location; saved as an opname of today (same row id as Import stock count, so a second count today replaces the first).
 function cellCount(pid,loc){
@@ -2055,7 +2063,7 @@ function vSet(){
   <div class="card"><button class="btn sec" onclick="backup()">Download backup (JSON)</button></div>
   <div class="lbl" style="padding:0 6px">Changes sync to Sheets automatically once the URL and PIN are set. Store data (sales, stock, attendance) comes from the store tablet (POS) through the same Sheet.</div>`;
 }
-function saveCfg(){const u=$('#cu').value.trim(),p=$('#cp').value;if(u!==S.cfg.url||p!==S.cfg.pin){S.cfg.pulled=0;S.cfg.dirty=0}S.cfg.url=u;S.cfg.pin=p;{const w=($('#cw')||{}).value,wp=($('#cwp')||{}).value;if(w!==undefined&&(w.trim()!==(S.cfg.catUrl||'')||wp!==(S.cfg.catPass||''))){S.cfg.catUrl=w.trim();S.cfg.catPass=wp;WEB.loaded=false;WEB.items=[];try{localStorage.removeItem(WEB_KEY)}catch(e){}}}markUnlocked();save(false);setStatus('Settings saved');if(u)pullSheets()}
+function saveCfg(){const u=$('#cu').value.trim(),p=$('#cp').value;if(u!==S.cfg.url||p!==S.cfg.pin){S.cfg.pulled=0;S.cfg.dirty=0;S.cfg.tok=''}S.cfg.revoked=0;regNo=false;S.cfg.url=u;S.cfg.pin=p;{const w=($('#cw')||{}).value,wp=($('#cwp')||{}).value;if(w!==undefined&&(w.trim()!==(S.cfg.catUrl||'')||wp!==(S.cfg.catPass||''))){S.cfg.catUrl=w.trim();S.cfg.catPass=wp;WEB.loaded=false;WEB.items=[];try{localStorage.removeItem(WEB_KEY)}catch(e){}}}markUnlocked();save(false);setStatus('Settings saved');if(u)pullSheets()}
 function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='wismir-backup-'+today()+'.json';a.click()}
 
 function showKpi(k){
