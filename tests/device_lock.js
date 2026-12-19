@@ -82,6 +82,12 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  await D.evaluate(()=>{tab='set';render()});await D.fill('#cu',U);await D.fill('#cp','9999');await D.evaluate(()=>saveCfg());
  await sleep(2500);
  ok(await D.evaluate(()=>!!S.cfg.tok&&!S.cfg.revoked),'saving the PIN again registers it again');
+ // a registered dashboard opens in a NEW tab without the PIN screen; a revoked one asks for the PIN again
+ const D2=await ctx.newPage();await D2.goto(B+'/dashboard.html');await sleep(800);
+ ok(!(await D2.isVisible('#lock')),'a registered dashboard opens in a new tab without the PIN screen');
+ await call('devRevoke','semua');await D2.evaluate(()=>pullSheets());await sleep(2000);
+ const D3=await ctx.newPage();await D3.goto(B+'/dashboard.html');await sleep(800);
+ ok(await D3.isVisible('#lock'),'after revoking, the PIN screen is back');
  ok(!errs.length,'no page errors '+errs.join('|'));
  await br.close();
  console.log(fail?fail+' FAILED':'ALL PASSED');process.exit(fail?1:0)})().catch(e=>{console.error('ERROR',e.message);process.exit(1)});
