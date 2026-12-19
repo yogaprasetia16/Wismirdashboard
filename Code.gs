@@ -127,7 +127,8 @@ function setup() {
 // v17: kode katalog website (v14-v15) dipindah kembali ke Apps Script katalog yang terpisah; Code.gs ini hanya untuk dashboard + kasir.
 // v24 (owner 2026-12-10): Tutup buku stok bulanan (POS Stok bulan lama direkap, detail ke tab arsip; bulan yang ditutup terkunci).
 // v25 (owner 2026-12-11): dashboard memuat POS Stok secara bertahap (hanya baris yang berubah).
-const CODE_VERSION = 26;
+// v27 (owner 2026-12-19): POS Shift / Absen / Audit dan rupiah per produk juga dimuat bertahap.
+const CODE_VERSION = 27;
 
 function dashVer() { return PropertiesService.getScriptProperties().getProperty('dashVer') || '0'; }
 // Penanda "Mulai baru" POS: berubah saat riwayat POS dikosongkan, supaya semua tablet ikut membersihkan datanya.

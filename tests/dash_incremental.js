@@ -32,19 +32,19 @@ const mv=(id,d,qty,o={})=>Object.assign({id,tanggal:d,jam:'10:00',produk:'Gamis 
  // nothing changed
  await sleep(60);const n1=gets.length;await D.evaluate(()=>pullSheets());await until(()=>gets.length>n1,5000,'third load');await sleep(400);
  ok(await ids()===await sheetIds(),'a load without changes keeps the copy');
- // ---- Code.gs v26: shifts, attendance, audit and rupiah per product are incremental too ----
+ // ---- Code.gs v27: shifts, attendance, audit and rupiah per product are incremental too ----
  const mo=k=>{const d=new Date();d.setDate(15);d.setMonth(d.getMonth()+k);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-15'};
  const rc=(id,date,toko,pid,qty,price,o={})=>Object.assign({id,tanggal:date,jam:'10:00',toko,shiftId:'sh-'+toko,metode:'Tunai',total:qty*price,status:'OK',items:JSON.stringify([{pid,qty,price}]),t:'1'},o);
  await post({action:'upsert',rows:{'POS Kasir':[rc('r1',mo(-3),'Toko A','pa',1,100000),rc('r2',mo(-2),'Toko A','pa',2,100000),rc('r3',mo(-1),'Toko A','pa',1,100000),rc('r4',mo(0),'Toko B','pa',3,100000)],
   'POS Shift':[{id:'sh-1',tanggal:mo(-1),toko:'Toko A',totalPenjualan:100000}],'POS Absen':[{id:'ab-1',tanggal:mo(-1),toko:'Toko A',nama:'Rina',shiftId:'sh-1'}],'POS Audit':[{id:'Toko A|f1.jpg',toko:'Toko A',produk:'P',foto:'f1.jpg',status:'{"S":"low"}'}]}});
- await D.evaluate(()=>{S.cfg.stokFull=0});let n=gets.length;await D.evaluate(()=>pullSheets());await until(()=>gets.length>n,5000,'full for v26');await sleep(500);
+ await D.evaluate(()=>{S.cfg.stokFull=0});let n=gets.length;await D.evaluate(()=>pullSheets());await until(()=>gets.length>n,5000,'full for v27');await sleep(500);
  const fullAll=async()=>{const j=await (await fetch(URL_+'?pin=9999')).json();const k=a=>(a||[]).map(x=>JSON.stringify(x)).sort().join();return {prodm:k(j.data['POS Produk Bulan']),shift:k(j.data['POS Shift']),absen:k(j.data['POS Absen']),audit:k(j.data['POS Audit'])}};
  const mine=()=>D.evaluate(()=>{const k=a=>(a||[]).map(x=>JSON.stringify(x)).sort().join();return {prodm:k(S.pos.prodm),shift:k(S.pos.shift),absen:k(S.pos.absen),audit:k(S.pos.audit)}});
  let A_=await fullAll(),B_=await mine();ok(A_.prodm===B_.prodm&&A_.shift===B_.shift&&A_.absen===B_.absen&&A_.audit===B_.audit,'after a full load every POS tab = Sheet');
  await sleep(60);
  await post({action:'upsert',rows:{'POS Kasir':[rc('r5',mo(0),'Toko A','pb',2,50000),rc('r3',mo(-1),'Toko A','pa',1,100000,{status:'VOID'}),rc('r6',mo(-1),'Toko B','pb',4,50000)],
   'POS Shift':[{id:'sh-2',tanggal:mo(0),toko:'Toko B',totalPenjualan:300000}],'POS Absen':[{id:'ab-2',tanggal:mo(0),toko:'Toko B',nama:'Dewi',shiftId:'sh-2'}],'POS Audit':[{id:'Toko A|f1.jpg',toko:'Toko A',produk:'P',foto:'f1.jpg',status:'{"S":"out"}'},{id:'Toko B|f2.jpg',toko:'Toko B',produk:'P',foto:'f2.jpg',status:'{"S":"low"}'}]}});
- n=gets.length;await D.evaluate(()=>pullSheets());await until(()=>gets.length>n,5000,'incremental v26');await sleep(500);
+ n=gets.length;await D.evaluate(()=>pullSheets());await until(()=>gets.length>n,5000,'incremental v27');await sleep(500);
  ok(/incSince=\d+/.test(gets[n])&&/prodFrom=\d{4}-\d{2}/.test(gets[n]),'the load asks for changes only (incSince, prodFrom)');
  A_=await fullAll();B_=await mine();
  ok(A_.shift===B_.shift&&A_.absen===B_.absen&&A_.audit===B_.audit,'shifts, attendance and audit: merged copy = Sheet (new + edited rows)');

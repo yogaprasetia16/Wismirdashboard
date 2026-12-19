@@ -669,7 +669,7 @@ Tempat menyimpan ide konten Instagram/TikTok: tiap konten punya jenis (Reels, Ti
 1. Buka **Marketing → ikon pertama (Content)**. Dropdown di samping tombol **+** memilih minggunya (This week, Next week, All weeks).
 2. Tombol **Photos** menyimpan semua foto konten (di iPad/HP terbuka lembar bagikan, di laptop jadi satu file .zip). Ketuk satu foto untuk melihatnya besar dan menyalin gambarnya.
 3. Tombol **Prompt** menyalin prompt untuk Gemini **sudah termasuk perintah menulis teks di gambar/video**. Tempel di Gemini bersama foto produk asli. Tombol **Caption** menyalin caption.
-4. Butuh tab baru `Konten` di Google Sheet dan kolom baru `toko` di tab `Staff`: pasang **Code.gs terbaru** (versi 26) seperti biasa, tab dan kolomnya dibuat otomatis.
+4. Butuh tab baru `Konten` di Google Sheet dan kolom baru `toko` di tab `Staff`: pasang **Code.gs terbaru** (versi 27) seperti biasa, tab dan kolomnya dibuat otomatis.
 
 ## 45. Notif Telegram "konten minggu ini sudah diupdate" (Code.gs DASHBOARD, tanpa ganti versi)
 Tiap Minggu pagi Claude mengisi 7 ide konten untuk Senin sampai Minggu berikutnya ke tab **Konten**. Notif ini hanya memberi tahu lewat Telegram bahwa kontennya sudah ada (tanpa isi idenya).
@@ -678,7 +678,7 @@ Tiap Minggu pagi Claude mengisi 7 ide konten untuk Senin sampai Minggu berikutny
 3. Bot Telegram harus sudah tersambung (bagian 41).
 Cara kerja: tiap hari jam 7 WIB dicek, tapi hanya Minggu (konten minggu depan) atau Senin (kalau Minggu belum terisi) yang mengirim, dan satu minggu hanya satu notif. Hentikan lewat **Notif konten mingguan: hentikan**.
 
-## 44. Dashboard lebih cepat, tahap 2 (perlu Code.gs DASHBOARD versi 26)
+## 46. Dashboard lebih cepat, tahap 2 (perlu Code.gs DASHBOARD versi 27)
 
 - Selain stok, data **shift, absen, dan audit** sekarang juga hanya diambil bagian yang baru atau berubah sejak muat terakhir.
 - **Rupiah per produk** (dari struk kasir) hanya dihitung ulang untuk **bulan lalu dan bulan ini**; bulan yang lebih lama dipakai dari simpanan di perangkat. Struk lama tidak lagi dibaca setiap kali dashboard dibuka.
