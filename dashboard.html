@@ -397,8 +397,11 @@ async function _pushSheets(tries=0){
 }
 // POS tabs from a load. POS Stok may be incremental (Code.gs v25 `stok.inc`): merge the changed rows by id into the saved copy.
 function applyPos(j){
+  const mergeBy=(k,rows)=>{const m=new Map((S.pos[k]||[]).map(x=>[String(x.id),x]));rows.forEach(x=>m.set(String(x.id),x));S.pos[k]=[...m.values()]};
   for(const k in POSK){const d=j.data[POSK[k]];if(!d)continue;
-    if(k==='stok'&&j.stok&&j.stok.inc){const m=new Map((S.pos.stok||[]).map(x=>[String(x.id),x]));d.forEach(x=>m.set(String(x.id),x));S.pos.stok=[...m.values()]}
+    if(k==='stok'&&j.stok&&j.stok.inc)mergeBy(k,d);
+    else if(j.incAll&&(k==='shift'||k==='absen'||k==='audit'))mergeBy(k,d);
+    else if(j.incAll&&k==='prodm'&&j.prodFrom)S.pos.prodm=(S.pos.prodm||[]).filter(r=>String(r.bulan)<j.prodFrom).concat(d); // older months kept, last month + this month replaced
     else S.pos[k]=d}
   if(j.stok){S.cfg.stokKey=j.stok.key;S.cfg.stokAt=Math.max(0,(+j.stok.now||0)-5000);if(!j.stok.inc)S.cfg.stokFull=Date.now()}
   else{delete S.cfg.stokAt;delete S.cfg.stokKey} // older Code.gs: always a full load
@@ -413,8 +416,11 @@ async function _pullSheets(){
   setStatus('Loading from Google Sheets…');
   try{
     // POS Stok is the biggest tab: after the first full load only the rows that changed are fetched; a full load again at least once a day
+    // Code.gs v26: the same for shifts, attendance and audit, and the rupiah per product is only recomputed from last month on (older months are kept here)
     const incS=S.pos.stok&&S.cfg.stokAt&&S.cfg.stokKey&&Date.now()-(S.cfg.stokFull||0)<864e5;
-    const j=await jfetch(S.cfg.url+'?pin='+encodeURIComponent(S.cfg.pin)+(incS?'&stokSince='+S.cfg.stokAt+'&stokKey='+encodeURIComponent(S.cfg.stokKey):''));
+    const pm0=new Date();pm0.setDate(1);pm0.setMonth(pm0.getMonth()-1);
+    const incQ=incS?'&stokSince='+S.cfg.stokAt+'&stokKey='+encodeURIComponent(S.cfg.stokKey)+'&incSince='+S.cfg.stokAt+'&incKey='+encodeURIComponent(S.cfg.stokKey)+'&prodFrom='+ymd(pm0).slice(0,7):'';
+    const j=await jfetch(S.cfg.url+'?pin='+encodeURIComponent(S.cfg.pin)+incQ);
     if(!j.ok)return setStatus('Failed: '+(j.error||'wrong PIN'));
     kmN=0;
     const busy=S.cfg.pulled&&S.cfg.dirty; // edited while loading: keep local, send it instead

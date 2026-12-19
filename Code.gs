@@ -182,6 +182,18 @@ function rowsFrom(name, items) {
 // Baca satu tab. since > 0: hanya baris POS yang berubah sejak waktu itu.
 // v12: total struk (tanpa yang dibatalkan) per tanggal + shift, 40 hari terakhir. Dashboard memakainya untuk penjualan
 // shift yang belum ditutup (shift yang sudah ditutup sudah ada di POS Shift). Ringkas: tidak mengirim detail struk.
+// v26 (owner 2026-12-19): urutan baris POS Kasir kira-kira menurut waktu, jadi cukup membaca kolom tanggal dulu, lalu isi hanya dari baris
+// pertama yang tanggalnya cukup baru sampai akhir (sebelumnya semua baris dibaca di setiap muat dashboard).
+let KASIR_DATES = null; // kolom tanggal POS Kasir, dibaca sekali per muat dashboard (dipakai posDaily dan posProd)
+function kasirFrom(sh, ti, last, minDate, tz) {
+  const dates = KASIR_DATES && KASIR_DATES.last === last ? KASIR_DATES.v : (KASIR_DATES = { last: last, v: sh.getRange(2, ti + 1, last - 1, 1).getValues() }).v;
+  for (let i = 0; i < dates.length; i++) {
+    let t = dates[i][0];
+    t = t instanceof Date ? Utilities.formatDate(t, tz, 'yyyy-MM-dd') : String(t || '');
+    if (t >= minDate) return i; // baris tanpa tanggal ('') tidak pernah cukup baru
+  }
+  return -1;
+}
 function posDaily() {
   const d = new Date(); d.setDate(d.getDate() - 40);
   const tz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
@@ -190,7 +202,10 @@ function posDaily() {
   if (last < 2) return [];
   // v16: hanya kolom yang perlu (tanggal s/d total, dan status), bukan rincian/isi struk yang panjang
   const a = cols.indexOf('tanggal'), b = cols.indexOf('total'), si = cols.indexOf('status');
-  const blk = sh.getRange(2, a + 1, last - 1, b - a + 1).getValues(), st = sh.getRange(2, si + 1, last - 1, 1).getValues();
+  const lo = kasirFrom(sh, a, last, from, tz);
+  if (lo < 0) return [];
+  const n = last - 1 - lo;
+  const blk = sh.getRange(2 + lo, a + 1, n, b - a + 1).getValues(), st = sh.getRange(2 + lo, si + 1, n, 1).getValues();
   const col = function (c) { return cols.indexOf(c) - a; };
   blk.forEach(function (r, i) {
     let t = r[col('tanggal')];
@@ -204,17 +219,22 @@ function posDaily() {
 }
 // v19 (owner 2026-11-23: Report bulan berjalan "?" / Uncategorized): rupiah dan pcs per produk per bulan per toko, dihitung
 // dari isi struk (POS Kasir, tanpa yang dibatalkan). Hanya kolom tanggal..toko dan status..items yang dibaca.
-function posProd() {
+// v26: fromM (yyyy-mm, boleh kosong) = hanya bulan itu dan sesudahnya; dashboard menyimpan bulan yang lebih lama dari muat sebelumnya.
+function posProd(fromM) {
   const sh = sheetFor('POS Kasir'), cols = colsFor('POS Kasir'), last = sh.getLastRow();
   if (last < 2) return [];
   const tz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
   const ti = cols.indexOf('tanggal'), ko = cols.indexOf('toko'), si = cols.indexOf('status'), ii = cols.indexOf('items');
-  const a = sh.getRange(2, ti + 1, last - 1, ko - ti + 1).getValues(), b = sh.getRange(2, si + 1, last - 1, ii - si + 1).getValues();
+  let lo = 0;
+  if (fromM) { lo = kasirFrom(sh, ti, last, fromM, tz); if (lo < 0) return []; }
+  const n = last - 1 - lo;
+  const a = sh.getRange(2 + lo, ti + 1, n, ko - ti + 1).getValues(), b = sh.getRange(2 + lo, si + 1, n, ii - si + 1).getValues();
   const agg = {};
   a.forEach(function (r, i) {
     let t = r[0];
     t = t instanceof Date ? Utilities.formatDate(t, tz, 'yyyy-MM-dd') : String(t || '');
     if (!/^\d{4}-\d{2}/.test(t) || String(b[i][0]) === 'VOID') return;
+    if (fromM && t.slice(0, 7) < fromM) return;
     let items;
     try { items = JSON.parse(String(b[i][ii - si] || '[]')); } catch (e) { return; }
     const m = t.slice(0, 7), toko = String(r[ko - ti] || '');
@@ -289,13 +309,20 @@ function doGet(e) {
     // Dashboard: semua tab dashboard + ringkasan POS (tanpa detail struk supaya ringan)
     // v25 (owner 2026-12-11, "dashboard lama dibuka"): POS Stok adalah tab terbesar. Kalau perangkat punya salinan dan penanda yang sama
     // (epoch "Mulai baru" + bulan tutup buku), kirim hanya baris yang berubah sejak stokSince (kolom _upd). Penanda beda = kirim penuh.
-    const sKey = posEpoch() + '|' + bukuTutupTo(), sSince = Number(p.stokSince) || 0, sInc = sSince > 0 && p.stokKey === sKey, sNow = Date.now();
+    // v26 (owner 2026-12-19): dashboard terbaru memakai incSince / incKey: dengan itu POS Shift, POS Absen dan POS Audit juga hanya baris
+    // yang berubah, dan rupiah per produk (POS Produk Bulan) hanya dihitung mulai bulan prodFrom (bulan lama disimpan dashboard).
+    KASIR_DATES = null;
+    const sKey = posEpoch() + '|' + bukuTutupTo(), sNow = Date.now();
+    const nSince = Number(p.incSince) || 0, sSince = nSince || Number(p.stokSince) || 0;
+    const sInc = sSince > 0 && (nSince ? p.incKey : p.stokKey) === sKey, incAll = sInc && nSince > 0;
+    const prodFrom = incAll && /^\d{4}-\d{2}$/.test(p.prodFrom || '') ? p.prodFrom : '';
     Object.keys(HEADERS).forEach(function (n) { data[n] = readSheet(n); });
-    ['POS Produk', 'POS Karyawan', 'POS Shift', 'POS Absen', 'POS Audit'].forEach(function (n) { data[n] = readSheet(n); }); // v22: + POS Audit (Operational › Audit)
+    ['POS Produk', 'POS Karyawan'].forEach(function (n) { data[n] = readSheet(n); });
+    ['POS Shift', 'POS Absen', 'POS Audit'].forEach(function (n) { data[n] = incAll ? readSheet(n, sSince) : readSheet(n); }); // v22: + POS Audit (Operational › Audit)
     data['POS Stok'] = sInc ? readSheet('POS Stok', sSince) : readSheet('POS Stok');
     try { data['POS Harian'] = posDaily(); } catch (e) { data['POS Harian'] = []; }
-    try { data['POS Produk Bulan'] = posProd(); } catch (e) { data['POS Produk Bulan'] = []; } // v19: rupiah per produk per bulan per toko // tidak boleh menggagalkan muat dashboard // v12: penjualan per hari per shift (struk, 40 hari terakhir) untuk Overview
-    return out({ ok: true, v: CODE_VERSION, ver: dashVer(), stok: { key: sKey, now: sNow, inc: sInc }, data: data });
+    try { data['POS Produk Bulan'] = posProd(prodFrom); } catch (e) { data['POS Produk Bulan'] = []; } // v19: rupiah per produk per bulan per toko // tidak boleh menggagalkan muat dashboard // v12: penjualan per hari per shift (struk, 40 hari terakhir) untuk Overview
+    return out({ ok: true, v: CODE_VERSION, ver: dashVer(), stok: { key: sKey, now: sNow, inc: sInc }, incAll: incAll, prodFrom: prodFrom, data: data });
   } catch (err) {
     return out({ ok: false, error: String(err) });
   } finally {

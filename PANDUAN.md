@@ -677,3 +677,9 @@ Tiap Minggu pagi Claude mengisi 7 ide konten untuk Senin sampai Minggu berikutny
 2. Muat ulang Google Sheet. Di menu **WISMIR** klik **Notif konten mingguan: aktifkan (Minggu/Senin jam 7)**, lalu **Izinkan** kalau Google minta izin.
 3. Bot Telegram harus sudah tersambung (bagian 41).
 Cara kerja: tiap hari jam 7 WIB dicek, tapi hanya Minggu (konten minggu depan) atau Senin (kalau Minggu belum terisi) yang mengirim, dan satu minggu hanya satu notif. Hentikan lewat **Notif konten mingguan: hentikan**.
+
+## 44. Dashboard lebih cepat, tahap 2 (perlu Code.gs DASHBOARD versi 26)
+
+- Selain stok, data **shift, absen, dan audit** sekarang juga hanya diambil bagian yang baru atau berubah sejak muat terakhir.
+- **Rupiah per produk** (dari struk kasir) hanya dihitung ulang untuk **bulan lalu dan bulan ini**; bulan yang lebih lama dipakai dari simpanan di perangkat. Struk lama tidak lagi dibaca setiap kali dashboard dibuka.
+- Muat penuh tetap terjadi sekali sehari dan setelah Tutup buku atau Mulai baru, jadi kalau ada struk bulan lama yang dibatalkan atau diubah, angkanya ikut benar paling lambat keesokan harinya.
