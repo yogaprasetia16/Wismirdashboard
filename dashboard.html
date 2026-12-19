@@ -376,7 +376,7 @@ let regBusy=null,regNo=false;
 function regDev(){if(S.cfg.tok||S.cfg.revoked||regNo||!S.cfg.url||!S.cfg.pin)return Promise.resolve();if(regBusy)return regBusy;
  regBusy=rawJ(S.cfg.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin:S.cfg.pin,action:'register',name:'Dashboard'})}).then(j=>{if(j&&j.tok){S.cfg.tok=j.tok;persist()}else regNo=true}).catch(()=>{}).finally(()=>{regBusy=null});return regBusy}
 const withTok=b=>S.cfg.tok&&typeof b==='string'?b.replace(/^\{"pin":"(?:[^"\\]|\\.)*"/,'{"tok":'+JSON.stringify(S.cfg.tok)):b;
-function jfetch(u,o){return regDev().then(()=>{if(S.cfg.tok){u=u.replace(/([?&])pin=[^&]*/,'$1tok='+encodeURIComponent(S.cfg.tok));if(o&&o.body)o=Object.assign({},o,{body:withTok(o.body)})}return rawJ(u,o)}).then(j=>{if(j&&j.unreg&&S.cfg.tok){S.cfg.tok='';S.cfg.revoked=1;persist()}return j})}
+function jfetch(u,o){return regDev().then(()=>{if(S.cfg.tok){u=u.replace(/([?&])pin=[^&]*/,'$1tok='+encodeURIComponent(S.cfg.tok));if(o&&o.body)o=Object.assign({},o,{body:withTok(o.body)})}return rawJ(u,o)}).then(j=>{if(j&&j.unreg&&S.cfg.tok){S.cfg.tok='';S.cfg.trust=0;S.cfg.revoked=1;persist()}return j})}
 const tracked=f=>async function(...a){syncUi(true);try{return await f.apply(this,a)}finally{syncUi(false)}};
 const pushSheets=tracked(_pushSheets),pullSheets=tracked(_pullSheets);
 async function _pushSheets(tries=0){
@@ -2124,7 +2124,7 @@ function showLock(){
   const i=$('#lockpin'),go=()=>{
     const e=$('#lockerr');
     if(Date.now()<lockUntil)return e.textContent='Too many tries. Wait '+Math.ceil((lockUntil-Date.now())/1000)+' s.';
-    if(i.value===S.cfg.pin){markUnlocked();locked=false;$('#lock').classList.remove('open');i.value='';e.textContent='';start();return}
+    if(i.value===S.cfg.pin){S.cfg.trust=1;persist();markUnlocked();locked=false;$('#lock').classList.remove('open');i.value='';e.textContent='';start();return}
     lockTries++;i.value='';
     if(lockTries>=5){lockTries=0;lockUntil=Date.now()+30000;e.textContent='Too many tries. Wait 30 s.'}else e.textContent='Wrong PIN.';
   };
@@ -2136,8 +2136,9 @@ function start(){
   setTimeout(()=>document.querySelectorAll('nav').forEach(n=>n.classList.add('ready')),80);
   if(S.cfg.url)pullSheets();
 }
-// a device that is registered with the Sheet script (device key, Code.gs v28) opens without the PIN screen (owner 2026-12-19); a revoked one asks again
-if(S.cfg.pin&&!S.cfg.tok&&!isUnlocked())showLock();else start();
+// owner 2026-12-19: the PIN screen is asked once per device, not on every open. A device that typed the right PIN once (S.cfg.trust) or holds a device key
+// (Code.gs v28) opens without it; a revoked device (answer "unreg") loses both and asks again.
+if(S.cfg.pin&&!S.cfg.tok&&!S.cfg.trust&&!isUnlocked())showLock();else start();
 if(typeof navigator!=='undefined'&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
