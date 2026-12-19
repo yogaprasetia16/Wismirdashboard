@@ -2136,7 +2136,8 @@ function start(){
   setTimeout(()=>document.querySelectorAll('nav').forEach(n=>n.classList.add('ready')),80);
   if(S.cfg.url)pullSheets();
 }
-if(S.cfg.pin&&!isUnlocked())showLock();else start();
+// a device that is registered with the Sheet script (device key, Code.gs v28) opens without the PIN screen (owner 2026-12-19); a revoked one asks again
+if(S.cfg.pin&&!S.cfg.tok&&!isUnlocked())showLock();else start();
 if(typeof navigator!=='undefined'&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
