@@ -24,7 +24,7 @@ const PROPS={PIN:'9999'};const TG=[];const SS={sheets:{},getSheetByName(n){retur
 const ctx={SpreadsheetApp:{getActiveSpreadsheet:()=>SS,getActive:()=>SS},
  ContentService:{MimeType:{JSON:'json'},createTextOutput:t=>({t,setMimeType(){return this}})},
  LockService:{getScriptLock:()=>({waitLock(){},tryLock(){return true},releaseLock(){}})},
- Utilities:{formatDate:(d,tz,f)=>{const s=new Date(d.getTime()+7*3600e3).toISOString();return f==='HH:mm'?s.slice(11,16):s.slice(0,10)}},
+ Utilities:{DigestAlgorithm:{SHA_256:'sha256'},computeDigest:(a,v)=>require('crypto').createHash('sha256').update(String(v)).digest(),base64Encode:b=>Buffer.from(b).toString('base64'),getUuid:()=>require('crypto').randomUUID(),formatDate:(d,tz,f)=>{const s=new Date(d.getTime()+7*3600e3).toISOString();return f==='HH:mm'?s.slice(11,16):s.slice(0,10)}},
  PropertiesService:{getScriptProperties:()=>({getProperty:k=>PROPS[k]||null,setProperty:(k,v)=>{PROPS[k]=v},deleteProperty:k=>{delete PROPS[k]}})},
  ScriptApp:{getProjectTriggers:()=>[],deleteTrigger(){},newTrigger:()=>({timeBased(){return this},onMonthDay(){return this},atHour(){return this},inTimezone(){return this},everyDays(){return this},create(){}})},
  UrlFetchApp:{fetch:(u,o)=>{TG.push({u,p:o&&o.payload});return {getContentText:()=>'{"ok":true}'}}},Logger:{log(){}},

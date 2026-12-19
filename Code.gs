@@ -69,10 +69,103 @@ const NUM = {
 function getPin() { return PropertiesService.getScriptProperties().getProperty('PIN') || ''; }
 const NO_PIN = 'PIN belum diatur. Buka Google Sheet > menu WISMIR > Atur PIN.';
 
+// ---- Kunci perangkat (v28) ----
+const MAX_BAD = 5, LOCK_MIN = 15, MAX_DEV = 40;
+function P_() { return PropertiesService.getScriptProperties(); }
+function hashTok(t) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(t))); }
+function devs() { try { return JSON.parse(P_().getProperty('DEVS') || '{}') || {}; } catch (e) { return {}; } }
+function devsSave(d) { P_().setProperty('DEVS', JSON.stringify(d)); }
+// Cek PIN dengan pembatas percobaan. Mengembalikan null kalau benar, atau objek error.
+function pinCheck(pin) {
+  const want = getPin();
+  if (!want) return { ok: false, error: NO_PIN };
+  const P = P_(), now = Date.now(), lu = Number(P.getProperty('lockUntil')) || 0;
+  if (lu > now) return { ok: false, locked: true, error: 'Terlalu banyak PIN salah. Terkunci sekitar ' + Math.ceil((lu - now) / 60000) + ' menit lagi. Perangkat yang sudah terdaftar tidak terganggu.' };
+  if (String(pin == null ? '' : pin) === want) { P.deleteProperty('badN'); P.deleteProperty('badT'); return null; }
+  let n = Number(P.getProperty('badN')) || 0, t = Number(P.getProperty('badT')) || 0;
+  if (!t || now - t > LOCK_MIN * 60000) { n = 0; t = now; }
+  n++;
+  if (n >= MAX_BAD) {
+    P.setProperty('lockUntil', String(now + LOCK_MIN * 60000)); P.deleteProperty('badN'); P.deleteProperty('badT');
+    try { tgSend('⚠️ WISMIR: PIN Google Sheet salah ' + MAX_BAD + ' kali. Pendaftaran perangkat dan PIN dikunci ' + LOCK_MIN + ' menit. Kalau bukan Bos yang mencoba, ganti PIN di menu WISMIR > Atur PIN. Perangkat terdaftar tetap jalan.'); } catch (e) {}
+    return { ok: false, locked: true, error: 'Terlalu banyak PIN salah. Terkunci ' + LOCK_MIN + ' menit.' };
+  }
+  P.setProperty('badN', String(n)); P.setProperty('badT', String(t));
+  return { ok: false, error: 'PIN salah' };
+}
+// Cek akses sebuah permintaan: token perangkat (disarankan) atau PIN lama (aplikasi yang belum diperbarui). null = boleh.
+function authCheck(p) {
+  if (p.tok) {
+    if (devs()[hashTok(p.tok)]) return null;
+    return { ok: false, unreg: true, error: 'Perangkat ini belum terdaftar atau sudah dicabut. Masukkan PIN Google Sheets lagi di pengaturan.' };
+  }
+  if (!getPin()) return { ok: false, error: NO_PIN };
+  if (P_().getProperty('pinOff') === '1') return { ok: false, unreg: true, error: 'PIN lama sudah dimatikan. Perbarui aplikasi (muat ulang halaman), lalu masukkan PIN sekali di pengaturan untuk mendaftarkan perangkat.' };
+  return pinCheck(p.pin);
+}
+// Dipanggil di dalam kunci skrip: catat terakhir dipakai (paling sering sekali per jam, supaya tidak menulis terus).
+function touchDev(tok) {
+  if (!tok) return;
+  const d = devs(), h = hashTok(tok), x = d[h], now = Date.now();
+  if (x && now - (x.last || 0) > 3600e3) { x.last = now; devsSave(d); }
+}
+function devRegister(pin, name) {
+  const e = pinCheck(pin);
+  if (e) return e;
+  const tok = (Utilities.getUuid() + Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
+  let d = devs();
+  const ks = Object.keys(d);
+  if (ks.length >= MAX_DEV) { ks.sort(function (a, b) { return (d[a].last || d[a].at) - (d[b].last || d[b].at); }); delete d[ks[0]]; }
+  const now = Date.now();
+  d[hashTok(tok)] = { n: String(name || 'Perangkat').slice(0, 40), at: now, last: now };
+  devsSave(d);
+  return { ok: true, tok: tok, v: CODE_VERSION };
+}
+function devList() {
+  const d = devs();
+  return Object.keys(d).map(function (h) { return { h: h, n: d[h].n, at: d[h].at, last: d[h].last }; }).sort(function (a, b) { return a.at - b.at; });
+}
+// sel: nomor (1..n), 'semua'. Mengembalikan jumlah yang dicabut.
+function devRevoke(sel) {
+  const l = devList(), d = devs();
+  let gone = 0;
+  if (String(sel).toLowerCase() === 'semua') { gone = l.length; devsSave({}); return gone; }
+  String(sel).split(/[ ,;]+/).forEach(function (x) { const i = Number(x) - 1; if (l[i] && d[l[i].h]) { delete d[l[i].h]; gone++; } });
+  devsSave(d);
+  return gone;
+}
+function perangkatMenu() {
+  const ui = SpreadsheetApp.getUi(), l = devList();
+  if (!l.length) { ui.alert('Belum ada perangkat terdaftar. Perangkat mendaftar sendiri saat PIN dimasukkan di pengaturan dashboard atau tablet.'); return; }
+  const f = function (t) { return t ? Utilities.formatDate(new Date(t), 'Asia/Jakarta', 'yyyy-MM-dd HH:mm') : '-'; };
+  const r = ui.prompt('Perangkat terdaftar',
+    l.map(function (x, i) { return (i + 1) + '. ' + x.n + ' (daftar ' + f(x.at) + ', terakhir ' + f(x.last) + ')'; }).join('\n') +
+    '\n\nKetik nomor perangkat yang mau dicabut (boleh beberapa, pisah koma), atau "semua". Kosongkan untuk batal. Perangkat yang dicabut harus memasukkan PIN lagi.',
+    ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  const sel = r.getResponseText().trim();
+  if (!sel) return;
+  ui.alert(devRevoke(sel) + ' perangkat dicabut.');
+}
+function bukaKunci() {
+  P_().deleteProperty('lockUntil'); P_().deleteProperty('badN'); P_().deleteProperty('badT');
+  tell('Kunci PIN dibuka. Percobaan salah dihitung dari awal.');
+}
+function pinLamaToggle() {
+  const off = P_().getProperty('pinOff') === '1';
+  if (off) { P_().deleteProperty('pinOff'); tell('PIN lama DIHIDUPKAN lagi: aplikasi lama boleh sync dengan PIN.'); return; }
+  P_().setProperty('pinOff', '1');
+  tell('PIN lama DIMATIKAN. Hanya perangkat terdaftar yang bisa sync. Pastikan dashboard dan semua tablet sudah terdaftar dulu. Jalankan menu ini lagi untuk menghidupkannya kembali.');
+}
+
+
 // Menu "WISMIR" di Google Sheet
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('WISMIR')
     .addItem('Atur PIN', 'setPin')
+    .addItem('Perangkat terdaftar: lihat dan cabut', 'perangkatMenu')
+    .addItem('Buka kunci PIN sekarang', 'bukaKunci')
+    .addItem('Matikan PIN lama (setelah semua perangkat terdaftar)', 'pinLamaToggle')
     .addItem('Siapkan tab', 'setup')
     .addItem('Telegram: sambungkan bot', 'tgConnect')
     .addItem('Telegram: kirim reminder sekarang', 'tgSendNow')
@@ -97,7 +190,7 @@ function setPin() {
   const p = r.getResponseText().trim();
   if (p.length < 4) { ui.alert('PIN minimal 4 karakter. PIN tidak diubah.'); return; }
   PropertiesService.getScriptProperties().setProperty('PIN', p);
-  ui.alert('PIN tersimpan. Kalau PIN diganti, isi PIN yang sama di dashboard dan semua tablet.');
+  ui.alert('PIN tersimpan. Perangkat yang sudah terdaftar tetap bisa sync tanpa PIN baru. PIN baru dipakai untuk mendaftarkan perangkat baru. Kalau ada perangkat hilang, cabut lewat menu WISMIR > Perangkat terdaftar.');
 }
 
 function tell(msg) {
@@ -128,7 +221,10 @@ function setup() {
 // v24 (owner 2026-12-10): Tutup buku stok bulanan (POS Stok bulan lama direkap, detail ke tab arsip; bulan yang ditutup terkunci).
 // v25 (owner 2026-12-11): dashboard memuat POS Stok secara bertahap (hanya baris yang berubah).
 // v27 (owner 2026-12-19): POS Shift / Absen / Audit dan rupiah per produk juga dimuat bertahap.
-const CODE_VERSION = 27;
+// v28 (owner 2026-12-19): kunci perangkat. Tiap perangkat memasukkan PIN sekali, lalu dapat token acak panjang (disimpan di perangkat,
+// di sini hanya hash-nya) dan memakai token itu untuk sync. PIN salah 5x dalam 15 menit = pendaftaran / PIN terkunci 15 menit (perangkat
+// terdaftar tidak terganggu) + notif Telegram. Menu WISMIR: Perangkat (cabut), Buka kunci, Matikan PIN lama.
+const CODE_VERSION = 28;
 
 function dashVer() { return PropertiesService.getScriptProperties().getProperty('dashVer') || '0'; }
 // Penanda "Mulai baru" POS: berubah saat riwayat POS dikosongkan, supaya semua tablet ikut membersihkan datanya.
@@ -286,14 +382,14 @@ function readSheet(name, since) {
 
 function doGet(e) {
   const p = e.parameter || {};
-  const pin = getPin();
-  if (!pin) return out({ ok: false, error: NO_PIN });
-  if (p.pin !== pin) return out({ ok: false, error: 'PIN salah' });
+  const bad = authCheck(p);
+  if (bad) return out(bad);
   // Baca setelah penyimpanan yang sedang berjalan selesai (penyimpanan memegang kunci yang sama), jadi tidak pernah
   // membaca tab yang baru setengah ditulis (penyebab data "hilang-timbul" di HP, 2026-11-12).
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(25000)) return out({ ok: false, error: 'Sheet sedang menyimpan, coba lagi sebentar' });
   try {
+    touchDev(p.tok);
     const data = {};
     if (p.pos) {
       // POS: ambil perubahan sejak sync terakhir
@@ -336,9 +432,10 @@ function doPost(e) {
   lock.waitLock(30000);
   try {
     const body = JSON.parse(e.postData.contents);
-    const pin = getPin();
-    if (!pin) return out({ ok: false, error: NO_PIN });
-    if (body.pin !== pin) return out({ ok: false, error: 'PIN salah' });
+    if (body.action === 'register') return out(devRegister(body.pin, body.name)); // v28: daftarkan perangkat, kembalikan token
+    const bad = authCheck(body);
+    if (bad) return out(bad);
+    touchDev(body.tok);
 
     if (body.action === 'resetPos') {
       // "Mulai baru" dari POS: kosongkan semua tab POS (riwayat uji coba). Tab dashboard tidak disentuh.

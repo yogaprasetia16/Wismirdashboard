@@ -39,7 +39,7 @@ self.addEventListener('fetch', e => {
   if (u.hostname === 'wismir.id' && u.pathname.startsWith('/foto/')) { e.respondWith(photo(req)); return; }
   const font = u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com';
   if (u.origin !== self.location.origin && !font) return;
-  if (u.searchParams.has('pin')) return; // data requests (Google Sheets sync) are never cached
+  if (u.searchParams.has('pin') || u.searchParams.has('tok')) return; // data requests (Google Sheets sync) are never cached
   e.respondWith((async () => {
     const cached = await caches.match(req, { ignoreSearch: u.origin === self.location.origin });
     // slow shop wifi: if a saved copy exists, do not wait more than 4 s for the network
