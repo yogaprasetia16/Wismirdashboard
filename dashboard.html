@@ -6,14 +6,9 @@
 <title>WISMIR Dashboard</title>
 <meta name="theme-color" content="#181512">
 <script id="splt">try{var c=JSON.parse(localStorage.getItem('wismir_v1')||'{}').cfg||{};if(c.theme==='dark'||(!c.theme&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.dataset.spl='d'}catch(e){}</script>
-<link rel="manifest" href="dashboard.webmanifest">
-<link rel="icon" type="image/png" href="icons/dash-192.png">
-<link rel="apple-touch-icon" href="icons/dash-192.png">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+/* first paint (owner 2026-12-19, "layar putih > animasi > terbuka"): this block comes before the web-font link so the page is never white while the font loads */
+html{background:#f3eadb}html[data-spl=d]{background:#12100d}
 /* splash (owner 2026-12-19): cream screen + logo drawn in, shown at once from the first paint, removed when the dashboard is ready. CSS only. */
 #spl{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(900px 500px at 0% 0%,#eeddc2,transparent 60%),#f3eadb;transition:opacity .28s ease,visibility .28s}
 html[data-spl=d] #spl{background:radial-gradient(900px 500px at 0% 0%,#2a1c12,transparent 60%),#12100d}
@@ -31,6 +26,15 @@ html[data-spl=d] #spl b{color:#f3eadb}
 @keyframes spld{to{stroke-dashoffset:0}}
 @keyframes splb{50%{transform:scale(1.05)}}
 @media (prefers-reduced-motion:reduce){#spl .m,#spl b{animation:none}#spl .wp{animation:none;clip-path:none}}
+</style>
+<link rel="manifest" href="dashboard.webmanifest">
+<link rel="icon" type="image/png" href="icons/dash-192.png">
+<link rel="apple-touch-icon" href="icons/dash-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
+<style>
 /* palette (owner 2026-11-14): 60% beige cream (page, cards, panels), 30% black (navigation, hero, main buttons, text), 10% sunset orange (accents); green/red stay for up/down */
 :root{--k1:#2b2622;--k2:#ee6a2c;--k3:#c9a27e;--k4:#7c8b6f;--k5:#5b7a99;--k6:#bfb3a2;--viz1:#2b2622;--viz2:#ee6a2c;--viz1s:#bfb3a2;--ink:#1a1714;--dark:#181512;--mute:#776b5d;--line:#e5d9c5;--green:#3e7a52;--good:#3e7a52;--acc:#ee6a2c;--acct:#b2471b;--onacc:#1a1512;--amber:#ee6a2c;--red:#c0392b;--blue:#9a4318;--card:#fbf6ee;--panel:rgba(251,246,238,.74);--pborder:rgba(255,251,244,.9);--seg:#eadfcd;--sec:#eee4d3;--sheet:#f8f1e6;--thbg:#ebdcc4;--warnbg:#f7ddc9;--bg1:#eeddc2;--bg2:#f6ebdd;--bg3:#f3eadb;--hmute:#a89b8a;--hsoft:#d8cdbe;--chkb:#c9bba5;--segon:#fdfaf4;color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
