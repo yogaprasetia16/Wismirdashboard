@@ -7,6 +7,7 @@ function Sheet(name){this.name=name;this.v=[];this.f=[];}
 Sheet.prototype.getLastRow=function(){let n=this.v.length;while(n&&this.v[n-1].every(x=>x===''))n--;return n};
 Sheet.prototype.getLastColumn=function(){return Math.max(0,...this.v.map(r=>{let n=r.length;while(n&&r[n-1]==='')n--;return n}))};
 Sheet.prototype.setFrozenRows=function(){};
+Sheet.prototype.clear=function(){this.v=[];this.f=[]};
 Sheet.prototype.cell=function(r,c){while(this.v.length<r){this.v.push([]);this.f.push([])}const row=this.v[r-1];while(row.length<c)row.push('');const fr=this.f[r-1];while(fr.length<c)fr.push('');};
 Sheet.prototype.getDataRange=function(){return this.getRange(1,1,Math.max(1,this.getLastRow()),Math.max(1,this.getLastColumn()))};
 Sheet.prototype.getRange=function(r,c,nr=1,nc=1){const sh=this;const each=fn=>{for(let i=0;i<nr;i++)for(let j=0;j<nc;j++){sh.cell(r+i,c+j);fn(i,j)}};
@@ -16,6 +17,7 @@ Sheet.prototype.getRange=function(r,c,nr=1,nc=1){const sh=this;const each=fn=>{f
     // emulate Sheets auto-conversion when the cell is not plain text
     if(fmt!=='@'&&typeof x==='string'){if(/^\d{4}-\d{2}-\d{2}$/.test(x))x=new Date(x+'T00:00:00+07:00');else if(/^-?\d+(\.\d+)?$/.test(x))x=Number(x)}
     sh.v[r+i-1][c+j-1]=x});return R},
+  getNumberFormats(){const o=[];for(let i=0;i<nr;i++){const row=[];for(let j=0;j<nc;j++){sh.cell(r+i,c+j);row.push(sh.f[r+i-1][c+j-1])}o.push(row)}return o},
   setNumberFormat(f){each((i,j)=>sh.f[r+i-1][c+j-1]=f);return R},
   setNumberFormats(m){each((i,j)=>sh.f[r+i-1][c+j-1]=m[i][j]);return R},
   clearContent(){each((i,j)=>sh.v[r+i-1][c+j-1]='');return R},
