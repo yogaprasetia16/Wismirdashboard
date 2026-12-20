@@ -182,8 +182,9 @@ Pindah halaman dilakukan dari bagian atas layar (diubah 01-12-2026):
 
 Gunakan sekali saja, saat POS akan mulai dipakai sungguhan di toko.
 
-1. Pasang `Code.gs` terbaru dulu (lihat bagian 1, "Kalau `Code.gs` diperbarui").
-2. Di salah satu tablet: logo → **Owner** → **Data** → paling bawah → **Mulai baru (hapus riwayat uji coba)** → ketuk 2x.
+1. Pasang `Code.gs` terbaru dulu (versi 29 atau lebih baru, lihat bagian 1, "Kalau `Code.gs` diperbarui").
+2. Di **dashboard** (bukan di tablet lagi): **Settings** → kartu **POS tablets & devices** → tombol merah **Start fresh…** → ketik **Access PIN** di pop up → **Back up, then erase**.
+3. Sebelum menghapus, semua tab POS disalin dulu ke tab **Cadangan POS …** di Google Sheet (hanya salinan terakhir yang disimpan). Tutup dulu semua shift yang masih jalan.
 
 Yang dihapus:
 - Semua transaksi, shift, absen, dan pergerakan stok, di tablet ini, di tablet lain (otomatis saat tablet itu sinkron, paling lama 1 menit), dan di tab **POS** Google Sheet.
@@ -694,3 +695,10 @@ Cara kerja: tiap hari jam 7 WIB dicek, tapi hanya Minggu (konten minggu depan) a
 - Selain stok, data **shift, absen, dan audit** sekarang juga hanya diambil bagian yang baru atau berubah sejak muat terakhir.
 - **Rupiah per produk** (dari struk kasir) hanya dihitung ulang untuk **bulan lalu dan bulan ini**; bulan yang lebih lama dipakai dari simpanan di perangkat. Struk lama tidak lagi dibaca setiap kali dashboard dibuka.
 - Muat penuh tetap terjadi sekali sehari dan setelah Tutup buku atau Mulai baru, jadi kalau ada struk bulan lama yang dibatalkan atau diubah, angkanya ikut benar paling lambat keesokan harinya.
+
+## 47. Daftar perangkat dan Start fresh di dashboard (perlu Code.gs DASHBOARD versi 29)
+
+- Di dashboard: **Settings** → kartu **POS tablets & devices**. Isinya daftar perangkat yang sudah terdaftar (dikelompokkan: kotak **Dashboard**, kotak **POS** dengan sub-judul per toko), kapan didaftarkan, kapan terakhir sync, dan tombol **Revoke** (ketuk 2x) untuk tablet yang hilang atau sudah tidak dipakai. Perangkat yang sedang Bos pakai ditandai "This device" dan tidak bisa dicabut dari situ. Perangkat yang dicabut harus memasukkan PIN lagi.
+- Nama perangkat bisa diganti dengan ikon pensil (misalnya "iPhone 15"). Nama otomatis hanya jenisnya (iPhone, iPad, tipe Android, Windows PC, Mac) karena browser tidak tahu model persisnya. Perangkat yang sudah terdaftar sebelum versi ini tampil "Unnamed device" sampai diberi nama.
+- **Start fresh…** (dulu "Mulai baru" di POS) sekarang hanya ada di dashboard. Hanya satu pilihan: semua toko. Perlu mengetik Access PIN di pop up; PIN dicek juga di server. Semua tab POS disalin dulu ke **Cadangan POS …** lalu dikosongkan, dan ada pesan Telegram. Tombolnya di POS (Owner › Data) sudah dihapus.
+- Cara pasang: lihat bagian 1, "Kalau `Code.gs` diperbarui". Sebelum Code.gs versi 29 dipasang, kartu ini hanya menampilkan "Update Code.gs".

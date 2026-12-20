@@ -101,10 +101,16 @@ ok(await D.evaluate(()=>{addProduct();const k=[...document.querySelectorAll('#sh
  await Bt.fill('#gsu',URL_);await Bt.fill('#gsp','9999');await Bt.click('[data-a=gsSave]');
  await until(()=>Bt.evaluate(()=>window.__wismir.S.shifts.length>0&&window.__wismir.S.moves.length>0),10000,'tablet B has history');
  ok((await rows('POS Kasir')).length>0,'before: POS tabs in the Sheet have trial rows');
- await nav(A,'owner');await A.fill('#gpin','1234').catch(()=>{});await A.click('[data-a=gateOk]').catch(()=>{});
- await A.click('[data-a=reset]');await A.click('[data-a=reset]');
+ // v29: "Mulai baru" now lives in the dashboard (Settings): wrong PIN refused, right PIN backs up then erases
+ await D.evaluate(()=>{tab='set';render()});await D.click('.pdb');
+ await D.fill('#pdw','0000');await D.click('#pdgo');await D.waitForTimeout(500);
+ ok((await rows('POS Kasir')).length>0,'wrong PIN: nothing erased');
+ await D.fill('#pdw','9999');await D.click('#pdgo');
+ await until(()=>D.evaluate(()=>/Done/.test((document.querySelector('.pdok')||{}).textContent||'')),15000,'dashboard Start fresh done');
+ ok((await rows('Cadangan POS Kasir')).length>0&&(await rows('Cadangan POS Stok')).length>0,'backup tabs "Cadangan POS ..." hold the old rows');
  await until(async()=>(await rows('POS Kasir')).length===0&&(await rows('POS Stok')).length===0&&(await rows('POS Shift')).length===0,10000,'sheet cleared');
  ok(true,'Mulai baru empties the POS tabs in the Sheet');
+ await A.click('#lm').catch(()=>{});
  await until(()=>A.evaluate(()=>window.__wismir.S.epoch!=='0'),15000,'tablet A reset done');ok(await A.evaluate(()=>{const S=window.__wismir.S;return !S.moves.length&&!S.txs.length&&!S.shifts.length&&!S.attendance.length&&S.products.length===2}),'tablet A history wiped, dashboard products kept');
  ok((await rows('Stok')).length===2&&(await rows('Staff')).length===2&&(await rows('Store')).length===3,'dashboard tabs (products, staff, stores) untouched');
  await nav(Bt,'stock');

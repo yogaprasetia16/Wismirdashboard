@@ -134,6 +134,22 @@ function devRevoke(sel) {
   devsSave(d);
   return gone;
 }
+// v29: salinan semua tab POS sebelum "Mulai baru" ('Cadangan POS Stok', ...; hanya salinan terakhir disimpan). Mengembalikan jumlah baris per tab.
+function backupPosTabs() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet(), counts = {};
+  Object.keys(POS).forEach(function (n) {
+    const sh = sheetFor(n), last = Math.max(1, sh.getLastRow()), w = colsFor(n).length;
+    let bk = ss.getSheetByName('Cadangan ' + n);
+    if (!bk) bk = ss.insertSheet('Cadangan ' + n);
+    bk.clear();
+    const src = sh.getRange(1, 1, last, w), dst = bk.getRange(1, 1, last, w);
+    dst.setNumberFormats(src.getNumberFormats());
+    dst.setValues(src.getValues());
+    bk.setFrozenRows(1);
+    counts[n] = last - 1;
+  });
+  return counts;
+}
 function perangkatMenu() {
   const ui = SpreadsheetApp.getUi(), l = devList();
   if (!l.length) { ui.alert('Belum ada perangkat terdaftar. Perangkat mendaftar sendiri saat PIN dimasukkan di pengaturan dashboard atau tablet.'); return; }
@@ -224,7 +240,7 @@ function setup() {
 // v28 (owner 2026-12-19): kunci perangkat. Tiap perangkat memasukkan PIN sekali, lalu dapat token acak panjang (disimpan di perangkat,
 // di sini hanya hash-nya) dan memakai token itu untuk sync. PIN salah 5x dalam 15 menit = pendaftaran / PIN terkunci 15 menit (perangkat
 // terdaftar tidak terganggu) + notif Telegram. Menu WISMIR: Perangkat (cabut), Buka kunci, Matikan PIN lama.
-const CODE_VERSION = 28;
+const CODE_VERSION = 29;
 
 function dashVer() { return PropertiesService.getScriptProperties().getProperty('dashVer') || '0'; }
 // Penanda "Mulai baru" POS: berubah saat riwayat POS dikosongkan, supaya semua tablet ikut membersihkan datanya.
@@ -437,8 +453,35 @@ function doPost(e) {
     if (bad) return out(bad);
     touchDev(body.tok);
 
+    // v29 (owner 2026-12-20): daftar perangkat di dashboard (Settings > POS tablets & devices)
+    if (body.action === 'devList') return out({ ok: true, devs: devList(), v: CODE_VERSION });
+    if (body.action === 'devRevoke') {
+      if (body.tok && hashTok(body.tok) === body.h) return out({ ok: false, error: 'Perangkat yang sedang dipakai tidak bisa dicabut dari sini.' });
+      const d = devs();
+      if (!d[body.h]) return out({ ok: false, error: 'Perangkat tidak ditemukan (mungkin sudah dicabut).' });
+      delete d[body.h]; devsSave(d);
+      return out({ ok: true, gone: 1 });
+    }
+    if (body.action === 'devRename') {
+      const d = devs();
+      if (!d[body.h]) return out({ ok: false, error: 'Perangkat tidak ditemukan.' });
+      d[body.h].n = String(body.n || 'Perangkat').slice(0, 60);
+      devsSave(d);
+      return out({ ok: true });
+    }
+
     if (body.action === 'resetPos') {
-      // "Mulai baru" dari POS: kosongkan semua tab POS (riwayat uji coba). Tab dashboard tidak disentuh.
+      // "Mulai baru" (v29: tombolnya di dashboard, Settings): wajib PIN Sheet (confirmPin, ikut kunci 5x salah), salin dulu semua tab POS
+      // ke 'Cadangan <tab>' (hanya salinan terakhir), lalu kosongkan semua tab POS. Tab dashboard tidak disentuh.
+      if (body.confirmPin !== undefined) {
+        const bp = pinCheck(body.confirmPin);
+        if (bp) return out(bp);
+      } else if (body.tok) {
+        return out({ ok: false, error: 'Mulai baru butuh PIN. Perbarui halaman dashboard lalu coba lagi.' });
+      }
+      let bk;
+      try { bk = backupPosTabs(); } catch (e) { return out({ ok: false, error: 'Cadangan gagal, tidak ada yang dihapus: ' + e }); }
+      try { tgSend('⚠️ WISMIR: "Mulai baru" dijalankan (semua riwayat POS dikosongkan). Cadangan ada di tab "Cadangan POS …" di Sheet.'); } catch (e) {}
       Object.keys(POS).forEach(function (n) {
         const sh = sheetFor(n);
         if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, colsFor(n).length).clearContent();
@@ -446,7 +489,7 @@ function doPost(e) {
       const ep = String(Date.now());
       PropertiesService.getScriptProperties().setProperty('posEpoch', ep);
       PropertiesService.getScriptProperties().deleteProperty('bukuTutup'); // POS Stok kosong lagi: tidak ada bulan terkunci
-      return out({ ok: true, reset: true, epoch: ep });
+      return out({ ok: true, reset: true, epoch: ep, backup: bk });
     }
 
     if (body.action === 'upsert') {

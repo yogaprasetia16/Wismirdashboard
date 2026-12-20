@@ -118,6 +118,13 @@ h2{font-size:17px;font-weight:700;margin:0;letter-spacing:-.01em}
 .seg button.on{background:var(--segon);color:var(--ink);box-shadow:0 1px 3px rgba(60,40,20,.14)}.seg.ico{gap:2px}.segrow{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:12px}.segrow .seg{margin:0!important}.seg.ico button{width:33px;height:33px;padding:0;display:grid;place-items:center}.seg.ico svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .btn{background:var(--dark);color:#fff;border:0;border-radius:99px;padding:13px 16px;font-weight:600;font-size:14px;cursor:pointer;width:100%}
 .btn.sec{background:var(--sec);color:var(--ink)}.btn.del{background:none;color:var(--red)}
+.pdt{font-weight:700;font-size:15px;margin:12px 0 4px}.pdn{margin:4px 0 10px;line-height:1.45}.pds{display:flex;align-items:center;justify-content:space-between;margin:2px 0 4px}
+.pdr{width:32px;height:32px;border-radius:50%;border:0;background:var(--sec);color:var(--ink);font-size:16px;cursor:pointer}
+.pdrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.pdm{position:fixed;inset:0;z-index:999;background:rgba(20,16,12,.5);display:grid;place-items:center;padding:16px}.pdmc{background:var(--card);border-radius:22px;padding:22px;width:min(420px,100%);max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}.pdmc .pdw{border:0;padding:0;margin:0}
+.pdbox{border:1px solid var(--line);border-radius:16px;padding:12px 14px 4px;margin:10px 0}.pdbt{font-weight:800;font-size:15px}.pdind{padding-left:16px}.pdg{font-weight:700;font-size:13.5px;margin:12px 0 0;color:var(--mute)}.pdbt+.pdg{margin-top:6px}.pdpen{border:0;background:none;color:var(--mute);font-size:15px;cursor:pointer;padding:0 6px}.pded{display:flex;gap:6px;align-items:center}.pded input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font:inherit;background:var(--card);color:var(--ink)}.pdx.fr{background:var(--red);color:#fff}
+.pdi{flex:1;min-width:0}.pdi b{font-size:14px}.pdme{margin-left:8px;font-size:11px;font-weight:700;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:1px 8px}
+.pdx{flex:none;border:1px solid var(--red);background:none;color:var(--red);border-radius:99px;padding:8px 14px;font-weight:600;font-size:13px;cursor:pointer}.pdx.arm{background:var(--red);color:#fff}
+.btn.pdb{background:var(--red);color:#fff;margin-bottom:10px}.pdw{border:1px solid var(--red);border-radius:16px;padding:14px;margin:6px 0 12px}.pdgo{background:var(--red)}.pdgo:disabled{opacity:.35;cursor:default}.pdok{background:var(--sec);border-radius:12px;padding:10px 12px;margin:6px 0 10px;font-size:13px}
 .card .btn+.btn{margin-top:10px}
 #st{font-size:13px;color:var(--mute);margin:8px 2px 0}
 .sheet-bg{position:fixed;inset:0;background:rgba(15,25,25,.4);z-index:20;display:none;align-items:flex-end;justify-content:center}
@@ -354,7 +361,7 @@ const hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-d
 // S.base = copy of the Sheet as this device last saw it; local edits = differences from it
 const snap=()=>JSON.parse(JSON.stringify(dashData()));
 // Code.gs version this dashboard expects (must match CODE_VERSION in Code.gs)
-const NEED_CODE=28;
+const NEED_CODE=29;
 // An older Code.gs leaves out columns it does not know yet: keep this device's values for those keys
 // instead of wiping them, so a new field survives until Code.gs is updated (then they reach the Sheet).
 let kmN=0; // values kept this way: they still have to reach the Sheet
@@ -398,7 +405,7 @@ function rawJ(u,o){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),wi
 // (answer "unreg") stops sending until the PIN is saved again in Settings.
 let regBusy=null,regNo=false;
 function regDev(){if(S.cfg.tok||S.cfg.revoked||regNo||!S.cfg.url||!S.cfg.pin)return Promise.resolve();if(regBusy)return regBusy;
- regBusy=rawJ(S.cfg.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin:S.cfg.pin,action:'register',name:'Dashboard'})}).then(j=>{if(j&&j.tok){S.cfg.tok=j.tok;persist()}else regNo=true}).catch(()=>{}).finally(()=>{regBusy=null});return regBusy}
+ regBusy=rawJ(S.cfg.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin:S.cfg.pin,action:'register',name:'Dashboard · '+devLabel()})}).then(j=>{if(j&&j.tok){S.cfg.tok=j.tok;persist()}else regNo=true}).catch(()=>{}).finally(()=>{regBusy=null});return regBusy}
 const withTok=b=>S.cfg.tok&&typeof b==='string'?b.replace(/^\{"pin":"(?:[^"\\]|\\.)*"/,'{"tok":'+JSON.stringify(S.cfg.tok)):b;
 function jfetch(u,o){return regDev().then(()=>{if(S.cfg.tok){u=u.replace(/([?&])pin=[^&]*/,'$1tok='+encodeURIComponent(S.cfg.tok));if(o&&o.body)o=Object.assign({},o,{body:withTok(o.body)})}return rawJ(u,o)}).then(j=>{if(j&&j.unreg&&S.cfg.tok){S.cfg.tok='';S.cfg.trust=0;S.cfg.revoked=1;persist()}return j})}
 const tracked=f=>async function(...a){syncUi(true);try{return await f.apply(this,a)}finally{syncUi(false)}};
@@ -2078,6 +2085,7 @@ let sx=null;
 $('#app').addEventListener('touchstart',e=>{sx=(tab==='task'||tab==='prod')&&e.target.closest('.board')?e.touches[0].clientX:null},{passive:true});
 $('#app').addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>60&&window.innerWidth<700){if(tab==='prod'){const o=['purch','manu','supp'],i=o.indexOf(pt)+(dx<0?1:-1);if(i>=0&&i<o.length){pt=o[i];render()}}else{const i=DIVS.indexOf(curDiv())+(dx<0?1:-1);if(i>=0&&i<DIVS.length){rd=DIVS[i];render()}}}},{passive:true});
 function vSet(){
+  setTimeout(devLoad,0);
   return `<h1>Settings</h1><div class="card"><div class="f"><label>Google Apps Script Web App URL</label><input id="cu" value="${esc(S.cfg.url)}" placeholder="https://script.google.com/macros/s/…/exec"></div>
   <div class="f"><label>Access PIN</label><input id="cp" type="password" value="${esc(S.cfg.pin)}"></div><div class="lbl" style="margin:-4px 6px 10px">This PIN also unlocks the dashboard on this device.</div>
   <div class="f"><label>Website catalog URL (Apps Script, for Marketing › Website)</label><input id="cw" value="${esc(S.cfg.catUrl||'')}" placeholder="https://script.google.com/macros/s/…/exec"></div>
@@ -2085,7 +2093,91 @@ function vSet(){
   <button class="btn" onclick="saveCfg()">Save settings</button></div>
   <div class="card"><button class="btn sec" onclick="pushSheets()">Send data to Sheets</button><button class="btn sec" onclick="pullSheets()">Load data from Sheets</button><div id="st">${esc(status)}</div></div>
   <div class="card"><button class="btn sec" onclick="backup()">Download backup (JSON)</button></div>
+  <div class="card" id="devCard">${devHtml()}</div>
   <div class="lbl" style="padding:0 6px">Changes sync to Sheets automatically once the URL and PIN are set. Store data (sales, stock, attendance) comes from the store tablet (POS) through the same Sheet.</div>`;
+}
+
+// ---- Settings: POS tablets (registered devices) + Start fresh (owner 2026-12-20; both used to be hidden: menu WISMIR > Perangkat terdaftar, and POS > Owner > Mulai baru). Needs Code.gs v29 ----
+const DEV={ed:'',list:null,busy:false,err:'',me:'',arm:'',rs:0,msg:'',at:0,wait:false};
+const devOn=()=>!!(S.cfg.url||window.__devApi);
+async function devApi(action,extra){
+  if(window.__devApi)return window.__devApi(action,extra||{});
+  return jfetch(S.cfg.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({pin:S.cfg.pin,action:action},extra||{}))});
+}
+async function devHash(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return btoa(String.fromCharCode.apply(null,new Uint8Array(b)))}
+function devAgo(t){if(!t)return 'never';const m=Math.round((Date.now()-t)/60000);if(m<1)return 'just now';if(m<60)return m+' min ago';if(m<1440)return Math.round(m/60)+' h ago';const d=new Date(t);return d.getDate()+' '+d.toLocaleDateString('en-GB',{month:'short'})}
+async function devLoad(force){
+  if(!devOn()||S.cfg.codeOld||DEV.busy)return;
+  if(!force&&DEV.list&&Date.now()-DEV.at<30000)return;
+  DEV.busy=true;DEV.err='';devPaint();
+  try{
+    if(window.__devMe)DEV.me=window.__devMe;else if(S.cfg.tok&&!DEV.me)DEV.me=await devHash(S.cfg.tok);
+    const j=await devApi('devList');
+    if(!j||!j.ok||!Array.isArray(j.devs))throw new Error(j&&j.error?j.error:'Update Code.gs first');
+    if(!window.__devMe&&S.cfg.tok&&!DEV.me)DEV.me=await devHash(S.cfg.tok);
+    DEV.list=j.devs;DEV.at=Date.now();
+  }catch(e){DEV.err=String(e.message||e)}
+  DEV.busy=false;devPaint();
+}
+function devParse(n){n=String(n||'');const k=n.indexOf(' · '),a=k<0?n:n.slice(0,k),l=k<0?'':n.slice(k+3);return {pre:a.trim(),l:l.trim()}}
+function devGroups(L){const G={};L.forEach(x=>{const q=devParse(x.n),t=/^dashboard$/i.test(q.pre)?'Dashboard':q.pre.replace(/^POS\s+/i,'')||'Other';(G[t]=G[t]||[]).push(Object.assign({},x,{l:q.l,pre:q.pre}))});
+  const order=['Dashboard'].concat((S.stores||[]).map(x=>x.name)),keys=Object.keys(G).sort((a,b)=>{const i=order.indexOf(a),j=order.indexOf(b);return (i<0?99:i)-(j<0?99:j)});
+  return keys.map(t=>({t:t,v:G[t].sort((a,b)=>a.at-b.at)}))}
+function devEdit(h){DEV.ed=h;devPaint();if(h){const i=$('#pdnm');if(i){i.focus();i.select()}}}
+async function devRename(h){const x=(DEV.list||[]).find(d=>d.h===h);if(!x)return;const q=devParse(x.n),v=($('#pdnm').value||'').trim().slice(0,30),n=v?q.pre+' · '+v:q.pre;DEV.err='';
+  try{const j=await devApi('devRename',{h:h,n:n});if(!j||!j.ok)throw new Error(j&&j.error?j.error:'Update Code.gs first');DEV.ed=''}catch(e){DEV.err=String(e.message||e)}
+  await devLoad(true)}
+function devLabel(){const u=navigator.userAgent||'';if(/iPhone/.test(u))return 'iPhone';if(/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))return 'iPad';const m=u.match(/;\s*([^;)]+?)\s+Build/);if(/Android/.test(u))return m?m[1]:'Android';if(/Windows/.test(u))return 'Windows PC';if(/Macintosh/.test(u))return 'Mac';return 'Device'}
+function devModal(){let m=$('#pdm');if(!DEV.rs){if(m)m.remove();return}
+  if(!m){m=document.createElement('div');m.id='pdm';m.className='pdm';document.body.appendChild(m)}
+  if(m.contains(document.activeElement)&&document.activeElement.id==='pdw')return;
+  m.innerHTML='<div class="pdmc" role="dialog" aria-modal="true">'+devPanel()+'</div>';const i=m.querySelector('#pdw');if(i&&!DEV.wait)i.focus()}
+function devPaint(){devModal();const c=$('#devCard');if(!c)return;c.innerHTML=devHtml()}
+function devCounts(){const p=S.pos||{};return {stok:(p.stok||[]).length,shift:(p.shift||[]).length,audit:(p.audit||[]).length}}
+
+function devHtml(){
+  let h='<div class="pdt">POS tablets &amp; devices</div>';
+  if(!devOn())return h+'<div class="lbl pdn">Connect Google Sheets first (URL and PIN above).</div>';
+  if(S.cfg.codeOld)return h+'<div class="lbl pdn neg">Update Code.gs (v'+NEED_CODE+') first, see the notice at the top of the page.</div>';
+  const L=DEV.list;
+  h+='<div class="pds"><span class="lbl">'+(L?L.length+' registered':'Loading…')+'</span><button class="pdr" onclick="devLoad(true)" aria-label="Reload" title="Reload">'+(DEV.busy?'…':'↻')+'</button></div>';
+  if(DEV.err&&!DEV.rs)h+='<div class="lbl neg pdn">'+esc(DEV.err)+'</div>';
+  if(L&&!L.length)h+='<div class="lbl pdn">No device registered yet. A device registers itself when its PIN is entered in settings.</div>';
+  if(L){const GR=devGroups(L),rows=g=>g.v.map((x,k)=>{const me=DEV.me&&x.h===DEV.me,ed=DEV.ed===x.h;return '<div class="pdrow"><div class="pdi">'+(ed?'<div class="pded"><input id="pdnm" maxlength="30" value="'+esc(x.l)+'" placeholder="e.g. iPhone 15" onkeydown="if(event.key===\'Enter\')devRename(\''+esc(x.h)+'\')"><button class="pdx fr" onclick="devRename(\''+esc(x.h)+'\')">Save</button><button class="pdx" onclick="devEdit(\'\')">Cancel</button></div>':'<b>'+(k+1)+'. '+(x.l?esc(x.l):'<span class="lbl">Unnamed device</span>')+'</b>'+(me?'<span class="pdme">This device</span>':'')+'<button class="pdpen" onclick="devEdit(\''+esc(x.h)+'\')" aria-label="Rename" title="Rename">✎</button>')+'<div class="lbl">Registered '+esc(devAgo(x.at))+' · last sync '+esc(devAgo(x.last))+'</div></div>'+(me||ed?'':'<button class="pdx'+(DEV.arm===x.h?' arm':'')+'" onclick="devRevoke(\''+esc(x.h)+'\')">'+(DEV.arm===x.h?'Tap again to revoke':'Revoke')+'</button>')+'</div>'}).join(''),D=GR.filter(g=>g.t==='Dashboard'),Pg=GR.filter(g=>g.t!=='Dashboard');
+    h+=D.map(g=>'<div class="pdbox"><div class="pdbt">Dashboard</div><div class="pdind">'+rows(g)+'</div></div>').join('');
+    if(Pg.length)h+='<div class="pdbox"><div class="pdbt">POS</div>'+Pg.map(g=>'<div class="pdg">'+esc(g.t)+'</div><div class="pdind">'+rows(g)+'</div>').join('')+'</div>'}
+  h+='<div class="lbl pdn">A revoked device has to enter the PIN again before it can sync. Revoke a lost or old tablet.</div>';
+  h+='<div class="pdt" style="margin-top:18px">Start fresh</div><div class="lbl pdn">Erases the POS history of all stores, on every tablet and in the Sheet: stock moves, receipts, shifts, attendance and audit marks. Products, staff and stores stay. Everything is copied first into the Sheet tabs “Cadangan POS …” (only the last copy is kept).</div>';
+  if(DEV.msg)h+='<div class="pdok">'+esc(DEV.msg)+'</div>';
+  if(!DEV.rs)h+='<button class="btn del pdb" onclick="devFresh(1)">Start fresh…</button>';
+  return h;
+}
+function devPanel(){let h='';{const c=devCounts();h+='<div class="pdw"><b style="font-size:17px">Start fresh: erase ALL stores?</b><div class="lbl">About '+c.stok+' stock moves, '+c.shift+' shifts and '+c.audit+' audit marks (as last loaded), plus all receipts and attendance.</div><div class="lbl neg" style="margin-top:6px">Close every open shift first: sales of a running shift are erased too.</div><div class="f" style="margin:12px 0 8px"><label>Enter the Access PIN to confirm</label><input id="pdw" type="password" autocomplete="off" oninput="devWord()" onkeydown="if(event.key===\'Enter\')devFresh(2)" placeholder="PIN"></div>'+(DEV.err?'<div class="lbl neg" style="margin-bottom:8px">'+esc(DEV.err)+'</div>':'')+'<button class="btn pdgo" id="pdgo" disabled onclick="devFresh(2)">'+(DEV.wait?'Backing up and erasing…':'Back up, then erase')+'</button><button class="btn sec" style="margin-top:8px" onclick="devFresh(0)">Cancel</button></div>'}
+  return h;
+}
+function devWord(){const b=$('#pdgo');if(b)b.disabled=DEV.wait||!($('#pdw').value||'')}
+async function devRevoke(h){
+  if(DEV.arm!==h){DEV.arm=h;devPaint();setTimeout(()=>{if(DEV.arm===h){DEV.arm='';devPaint()}},4000);return}
+  DEV.arm='';DEV.err='';
+  try{const j=await devApi('devRevoke',{h:h});if(!j||!j.ok)throw new Error(j&&j.error?j.error:'Update Code.gs first');DEV.msg='Device revoked.'}catch(e){DEV.err=String(e.message||e)}
+  await devLoad(true);
+}
+async function devFresh(step){
+  if(step===0||step===1){DEV.rs=step;DEV.msg='';devPaint();return}
+  const pv=$('#pdw').value||'';if(DEV.wait||!pv)return;
+  const ae=document.activeElement;if(ae&&ae.id==='pdw')ae.blur();
+  const want=window.__devApi?'1234':S.cfg.pin;
+  if(want&&pv!==want){DEV.err='Wrong PIN. Nothing was erased.';devPaint();return}
+  DEV.wait=true;DEV.err='';devPaint();
+  try{
+    const j=await devApi('resetPos',{confirmPin:pv});
+    if(!j||!j.ok||!j.reset)throw new Error(j&&j.ok?'Update Code.gs first (version with backup).':(j&&j.error)||'Refused by the server');
+    if(!j.backup)throw new Error('Update Code.gs first (version with backup). Nothing was erased by the dashboard, check the Sheet.');
+    const n=Object.keys(j.backup).reduce((a,k)=>a+(+j.backup[k]||0),0);
+    DEV.msg='Done. '+n+' rows copied to the “Cadangan POS …” tabs, then erased. The tablets clean up on their next sync.';DEV.rs=0;
+    S.cfg.stokAt=0;if(!window.__devApi)pullSheets()
+  }catch(e){DEV.err=String(e.message||e)}
+  DEV.wait=false;devPaint();
 }
 function saveCfg(){const u=$('#cu').value.trim(),p=$('#cp').value;if(u!==S.cfg.url||p!==S.cfg.pin){S.cfg.pulled=0;S.cfg.dirty=0;S.cfg.tok=''}S.cfg.revoked=0;regNo=false;S.cfg.url=u;S.cfg.pin=p;{const w=($('#cw')||{}).value,wp=($('#cwp')||{}).value;if(w!==undefined&&(w.trim()!==(S.cfg.catUrl||'')||wp!==(S.cfg.catPass||''))){S.cfg.catUrl=w.trim();S.cfg.catPass=wp;WEB.loaded=false;WEB.items=[];try{localStorage.removeItem(WEB_KEY)}catch(e){}}}markUnlocked();save(false);setStatus('Settings saved');if(u)pullSheets()}
 function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='wismir-backup-'+today()+'.json';a.click()}
