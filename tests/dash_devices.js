@@ -12,7 +12,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  const reg=async n=>(await post({action:'register',pin:'9999',name:n})).tok;
  const tD=await reg('Dashboard · MacBook'),tA=await reg('POS Toko A · Tablet 1'),tB=await reg('POS Toko A');
  let r=await post({tok:tD,action:'devList'});
- ok(r.ok&&r.devs.length===3&&r.v===29&&r.devs.every(d=>d.h&&d.n&&d.at),'devList: 3 devices with hash, name, times, version 29');
+ ok(r.ok&&r.devs.length===3&&r.v===30&&r.devs.every(d=>d.h&&d.n&&d.at),'devList: 3 devices with hash, name, times, version 30');
  ok(!JSON.stringify(r).includes(tD),'devList never returns a key');
  const hB=r.devs.find(d=>d.n==='POS Toko A').h,hD=r.devs.find(d=>/MacBook/.test(d.n)).h;
  r=await post({tok:tD,action:'devRename',h:hB,n:'POS Toko A · iPad Pro'});ok(r.ok,'devRename');
