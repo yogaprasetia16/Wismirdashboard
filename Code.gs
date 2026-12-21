@@ -928,12 +928,15 @@ function rekapBuat(today) {
   // susun pesan
   const L = ['📊 Sales Recap · ' + HARI[dy.getDay()] + ' ' + dy.getDate() + ' ' + BLN[dy.getMonth()], ''];
   let i = 0;
-  sell.forEach(function (x) {
+  // hanya tempat yang hari ini punya omset atau pergerakan stok (owner 2026-12-21)
+  const act = function (x) { return (cnt[x.name] || 0) > 0 || (om[x.name] || 0) > 0 || Object.keys(net[x.name] || {}).some(function (k) { return Math.round(net[x.name][k]) !== 0; }); };
+  sell.filter(act).forEach(function (x) {
     i++; L.push(i + '. ' + x.name + ':');
     L.push('   1. Omset : ' + rekapRp(om[x.name]) + ' · ' + (cnt[x.name] || 0) + ' struk');
     if (!isOn(x)) { L.push('   2. Stok :'); stokLines(x.name, '      ').forEach(function (l) { L.push(l); }); }
   });
-  whs.forEach(function (x) { i++; L.push(i + '. ' + x.name + ':'); L.push('   Stok :'); stokLines(x.name, '      ').forEach(function (l) { L.push(l); }); });
+  whs.filter(act).forEach(function (x) { i++; L.push(i + '. ' + x.name + ':'); L.push('   Stok :'); stokLines(x.name, '      ').forEach(function (l) { L.push(l); }); });
+  if (!i) L.push('Tidak ada penjualan atau pergerakan stok hari ini.');
   L.push('');
   L.push('Total: ' + rekapRp(total) + ' · ' + n + ' struk');
   L.push('vs kemarin: ' + (totalPrev > 0 ? (total >= totalPrev ? '+' : '') + Math.round((total - totalPrev) / totalPrev * 100) + '%' : '-'));

@@ -727,4 +727,4 @@ Tiap hari Telegram menerima rekap hari itu: omset dan jumlah struk per toko, sto
 2. Buka dashboard, **Settings → tab Data**. Di kartu **Daily sales recap (Telegram)** pilih jam kirim (atau **Off**). Jadwal langsung dibuat. Tombol **Send today's recap now** mengirim contoh saat itu juga.
 3. Bot Telegram harus sudah tersambung (bagian 41). Google bisa terlambat sampai 1 jam dari jam yang dipilih.
 Lewat Sheet juga bisa: menu **WISMIR → Rekap penjualan harian** (kirim sekarang, aktifkan, hentikan).
-Catatan: shift yang belum ditutup dan staff libur dihitung dari data yang sudah masuk ke Sheet. Absensi masuk ke Sheet saat shift ditutup, jadi rekap paling akurat kalau semua shift sudah ditutup sebelum jam kirim.
+Catatan: yang tampil hanya toko yang hari itu punya penjualan atau pergerakan stok. Staff yang hadir sekarang terkirim ke Sheet begitu shift dibuka, jadi "Staff libur" benar walau shift belum ditutup. Tablet harus sudah memuat versi terbaru (buka ulang aplikasi POS sekali).

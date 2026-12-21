@@ -27,6 +27,7 @@ const rows=(o,tab)=>{const t=o[tab];if(!t||!t.v.length)return[];const h=t.v[0];r
  await until(()=>A.evaluate(()=>window.__wismir.S.products.length===2&&window.__wismir.S.moves.length===2),10000,'tablet');
  await A.click('[data-a=ownerOff]').catch(()=>{});
  await nav(A,'home');await A.click('[data-a=tgStaff]');await A.fill('#cashStart','0');await A.click('[data-a=openShift]');await A.waitForTimeout(200);
+ await until(async()=>rows(await dump(),'POS Absen').length>=1,10000,'attendance at open');ok(true,'who is present is on the Sheet as soon as the shift opens (before closing)');
  const sell=async(pid,price,qty)=>{await A.click('#grid .pc[data-id="'+pid+'"]');await A.fill('#pp',price);await A.fill('#pq',qty);await A.click('[data-a=addLine]');await A.click('[data-a=pay]');await A.click('[data-a=setMethod][data-m=Transfer]');await A.click('#sheet [data-a=x]');await A.waitForTimeout(100)};
  await sell('pa','100000','2');await sell('pb','50000','1');
  const local=await A.evaluate(()=>{const S=window.__wismir.S;return{tx:S.txs.length,st:S.moves.filter(m=>m.to==='Sale').length}});
