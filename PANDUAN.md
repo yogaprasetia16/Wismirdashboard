@@ -710,7 +710,7 @@ Sheet **Dashboard-wismir** disalin otomatis tiap malam ke folder Google Drive **
 
 **Mengaktifkan (sekali saja)**
 1. Pasang Code.gs v30 (Copy raw file, tempel di Apps Script, Ctrl+S, Deploy, Manage deployments, Edit, New version, Deploy).
-2. Muat ulang Google Sheet, pilih menu **WISMIR → Cadangan: aktifkan tiap malam (jam 02.00)**. Google minta izin Drive: pilih **Izinkan**.
+2. Muat ulang Google Sheet, pilih menu **WISMIR → Cadangan: aktifkan tiap sore (jam 02.00)**. Google minta izin Drive: pilih **Izinkan**.
 3. Cadangan berjalan sekitar jam 02.00 sampai 03.00 WIB. Disimpan 30 salinan harian dan 12 salinan awal bulan. Yang lebih lama masuk Sampah Drive.
 
 **Mencadangkan sekarang**: dashboard, Settings, tab **Back up & Restore**, tombol **Back up now**.
@@ -722,8 +722,8 @@ Sheet **Dashboard-wismir** disalin otomatis tiap malam ke folder Google Drive **
 4. Dashboard dan tablet memuat ulang sendiri dan menampilkan "Data diperbarui dari pusat". Transaksi yang belum terkirim dari tablet sebelum restore tidak dikirim lagi. Shift yang masih terbuka dikirim ulang lengkap.
 
 ## 48. Rekap penjualan harian ke Telegram (Code.gs DASHBOARD, tanpa ganti versi)
-Tiap malam Telegram menerima rekap hari itu: omset dan jumlah struk per toko, stok (gerakan stok hari itu, masuk dan keluar dijumlahkan; penjualan tidak ikut), total, banding kemarin, 3 produk terlaris, shift yang belum ditutup, dan staff yang libur (aktif tapi tidak absen hari itu).
+Tiap sore Telegram menerima rekap hari itu: omset dan jumlah struk per toko, stok (gerakan stok hari itu, masuk dan keluar dijumlahkan; penjualan tidak ikut), total, banding kemarin, 3 produk terlaris, shift yang belum ditutup, dan staff yang libur (aktif tapi tidak absen hari itu).
 1. Buka Code.gs terbaru dari GitHub, **Copy raw file**, tempel di Apps Script, **Ctrl+S**, lalu **Deploy → Manage deployments → Edit → New version → Deploy**.
 2. Muat ulang Google Sheet. Menu **WISMIR → Rekap penjualan harian: kirim sekarang (tes)** untuk melihat contohnya.
-3. **WISMIR → Rekap penjualan harian: aktifkan tiap malam (jam 22.00)**. Berhenti lewat menu **hentikan**. Bot Telegram harus sudah tersambung (bagian 41).
-Catatan: shift yang belum ditutup dan staff libur dihitung dari data yang sudah masuk ke Sheet. Absensi masuk ke Sheet saat shift ditutup, jadi rekap paling akurat kalau semua shift sudah ditutup sebelum jam 22.00.
+3. **WISMIR → Rekap penjualan harian: aktifkan tiap sore (jam 18.00)**. Berhenti lewat menu **hentikan**. Bot Telegram harus sudah tersambung (bagian 41).
+Catatan: shift yang belum ditutup dan staff libur dihitung dari data yang sudah masuk ke Sheet. Absensi masuk ke Sheet saat shift ditutup, jadi rekap paling akurat kalau semua shift sudah ditutup sebelum jam 18.00.
