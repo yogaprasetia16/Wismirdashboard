@@ -2174,6 +2174,7 @@ async function bkLoad(){
   BK.busy=false;devPaint();
 }
 function bkAgo(t){const d=new Date(t);return d.getDate()+' '+d.toLocaleDateString('en-GB',{month:'short'})+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function bkOpt(t){const d=new Date(t),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+', '+z(d.getHours())+':'+z(d.getMinutes())}
 const BKN={'harian':'Daily','bulanan':'Month start','sebelum restore':'Before restore'};
 function bkHtml(){
   const T='<div class="pdt">Back up</div>';
@@ -2187,7 +2188,7 @@ function bkHtml(){
   if(!L)return h+(BK.busy?'<div class="lbl pdn">Loading…</div>':'');
   if(!L.length)return h+'<div class="lbl pdn">No backup yet. In the Sheet: menu WISMIR › Cadangan: aktifkan tiap malam, or tap “Back up now”.</div>';
   if(!L.some(x=>x.id===BK.sel))BK.sel=L[0].id;
-  h+='<div style="'+row+';margin-top:8px"><div class="f" style="flex:1;min-width:0;margin:0"><select id="bkSel" onchange="BK.sel=this.value" aria-label="Choose a backup">'+L.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===BK.sel?' selected':'')+'>'+esc(x.label)+' · '+esc(BKN[x.kind]||x.kind)+' · saved '+esc(bkAgo(x.at))+'</option>').join('')+'</select></div><button class="pdx" id="bkRestoreBtn" onclick="bkAsk(BK.sel)">Restore</button></div><div class="lbl pdn" style="margin-top:6px">'+L.length+' backups in the folder.</div>';
+  h+='<div style="'+row+';margin-top:8px"><div class="f" style="flex:1;min-width:0;margin:0"><select id="bkSel" onchange="BK.sel=this.value" aria-label="Choose a backup">'+L.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===BK.sel?' selected':'')+'>'+esc(bkOpt(x.at))+' - '+esc(BKN[x.kind]||x.kind)+'</option>').join('')+'</select></div><button class="pdx" id="bkRestoreBtn" onclick="bkAsk(BK.sel)">Restore</button></div><div class="lbl pdn" style="margin-top:6px">'+L.length+' backups in the folder.</div>';
   return h;
 }
 function bkAsk(id){BK.pick=id;BK.err='';DEV.rs=2;DEV.err='';devPaint();const i=$('#pdw');if(i)i.focus()}
