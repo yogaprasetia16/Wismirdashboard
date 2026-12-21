@@ -72,10 +72,11 @@ const kasir=(id,shift,t)=>({id,tanggal:'2026-12-20',jam:'10:00',toko:'Toko A',sh
  // Settings UI
  for(const [w,h] of [[1280,900],[390,844]]){
   const tag=w+'px: ',{ctx,D}=await connect(w,h);
-  await D.evaluate(()=>{tab='set';render()});await D.waitForSelector('#bkSel',{timeout:10000});
-  ok(await D.locator('#devCard >> text=Backups').count()>0,tag+'Settings shows Backups & Restore');
-  ok(await D.locator('#devCard a[href*="drive.google.com"]').count()===1,tag+'link to the Drive folder');
-  ok(await D.locator('#bkSel option').count()>=1,tag+'backups are in a dropdown');await D.click('#bkNowBtn');await D.waitForFunction(()=>/Backup saved/.test(document.querySelector('#devCard').textContent),null,{timeout:10000});ok(true,tag+'Back up now works');
+  await D.evaluate(()=>{tab='set';sv='bk';render()});await D.waitForSelector('#bkSel',{timeout:10000});
+  ok(await D.locator('#bkCard >> text=Backups').count()>0&&await D.locator('.seg.ico button').count()===3&&/Back up/.test(await D.locator('.h1s').textContent()),tag+'Settings has 3 tabs (Data, Device, Back up & Restore) and this one shows Backups');
+  await D.evaluate(()=>{sv='dev';render()});ok(await D.locator('#devCard').count()===1&&await D.locator('#bkCard').count()===0,tag+'Device tab shows devices only');await D.evaluate(()=>{sv='data';render()});ok(await D.locator('#cu').count()===1&&await D.locator('#devCard').count()===0,tag+'Data tab shows the URL / PIN form only');await D.evaluate(()=>{sv='bk';render()});await D.waitForSelector('#bkSel');
+  ok(await D.locator('#bkCard a[href*="drive.google.com"]').count()===1,tag+'link to the Drive folder');
+  ok(await D.locator('#bkSel option').count()>=1,tag+'backups are in a dropdown');await D.click('#bkNowBtn');await D.waitForFunction(()=>/Backup saved/.test(document.querySelector('#bkCard').textContent),null,{timeout:10000});ok(true,tag+'Back up now works');
   // restore the safety copy... pick a daily one instead: the first in the list
   const pre0=(await post({action:'bkList'})).items.find(x=>x.kind==='harian'&&/^WISMIR · harian · \d{4}-\d\d-\d\d$/.test(x.name)&&x.at>Date.now()-6e5);
   await D.selectOption('#bkSel',pre0.id);await D.click('#bkRestoreBtn');
@@ -94,7 +95,7 @@ const kasir=(id,shift,t)=>({id,tanggal:'2026-12-20',jam:'10:00',toko:'Toko A',sh
   await ctx.close();
  }
  // Restore from the screen (this device restores)
- {const {ctx,D}=await connect(1280,900);await D.evaluate(()=>{tab='set';render()});await D.waitForSelector('#bkSel');
+ {const {ctx,D}=await connect(1280,900);await D.evaluate(()=>{tab='set';sv='bk';render()});await D.waitForSelector('#bkSel');
   await D.click('#bkRestoreBtn');await D.fill('#pdw','9999');await D.click('#pdgo');
   await D.waitForSelector('.pdok:has-text("Restored")',{timeout:20000});ok(await D.locator('#pdm').count()===0,'right PIN: restored, pop up closed, message shown');
   await until(()=>D.evaluate(()=>S.cfg.rid&&S.cfg.rid!=='!'),10000,'reload after restore');ok(true,'the restoring device reloads its own data from the Sheet');
