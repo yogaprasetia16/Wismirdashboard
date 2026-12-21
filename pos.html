@@ -495,6 +495,8 @@ let regBusy=null,regNo=false;
 function regDev(){if(S.cfg.tok||S.cfg.revoked||regNo||!S.cfg.url||!S.cfg.spin)return Promise.resolve();if(regBusy)return regBusy;
  regBusy=rawJ(S.cfg.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin:S.cfg.spin,action:'register',name:'POS '+(S.cfg.store||'')+' · '+devLabel()})}).then(j=>{if(j&&j.tok){S.cfg.tok=j.tok;S.cfg.spin='';save()}else regNo=true}).catch(()=>{}).finally(()=>{regBusy=null});return regBusy}
 function jfetch(u,o){return regDev().then(()=>{if(S.cfg.tok){u=u.replace(/([?&])pin=[^&]*/,'$1tok='+encodeURIComponent(S.cfg.tok));if(o&&typeof o.body==='string')o=Object.assign({},o,{body:o.body.replace(/^\{"pin":"(?:[^"\\]|\\.)*"/,'{"tok":'+JSON.stringify(S.cfg.tok))})}return rawJ(u,o)}).then(j=>{if(j&&j.unreg&&S.cfg.tok){S.cfg.tok='';S.cfg.revoked=1;save()}return j})}
+// hadir shift yang sedang berjalan ke Sheet (upsert per id, aman diulang)
+function sendAbsen(){const sh=S.shift;if(!sh||!syncOn())return;S.attendance.filter(a=>a.shiftId===sh.id).forEach(a=>enqueue('POS Absen',a));kick(1500)}
 function enqueue(sheet,rec){if(!rec||!rec.id)return;S.outbox=S.outbox.filter(x=>!(x.s===sheet&&x.id===rec.id));S.outbox.push({s:sheet,id:rec.id,r:SER[sheet](rec)})}
 function kick(ms){if(!syncOn())return;clearTimeout(ft);ft=setTimeout(flush,ms==null?400:ms)}
 // Audit rows wait on the tablet until the Sheet's Code.gs knows the tab 'POS Audit' (v21): an older script would drop them.
@@ -1074,6 +1076,7 @@ A.openShift=()=>{
  const id=uid('SH'),now=Date.now();
  S.shift={id:id,store:S.cfg.store,openedAt:now,staff:ids,staffNames:names,cashStart:num(raw),cashMoves:[],live:1};
  ids.forEach(sid=>S.attendance.push({id:uid('A'),shiftId:id,t:now,date:ymd(now),store:S.cfg.store,staffId:sid,name:S.staff.find(s=>s.id===sid).name}));
+ sendAbsen(); // 2026-12-21: hadir terkirim saat shift dibuka (rekap Telegram), bukan baru saat ditutup
  sel.clear();draft.cash='';save();toast('Shift dibuka');go('pos');
 };
 A.closeSheet=()=>closeShiftSheet();
@@ -1082,9 +1085,10 @@ A.attEdit=()=>{attSel=new Set(S.shift.staff);const list=S.staff.filter(x=>(x.act
  openSheet('<h3>Ubah karyawan hadir</h3><div class="note">Shift '+esc(S.shift.store)+' sejak '+hm(S.shift.openedAt)+'. Kosongkan jika owner yang jaga.</div>'+(list.length?'<div class="stg">'+list.map(x=>{const on=attSel.has(x.id);return '<button class="stc'+(on?' on':'')+'" data-a="tgAtt" data-id="'+x.id+'"><span class="chk'+(on?' on':'')+'">'+(on?'✓':'')+'</span><span class="th">'+esc(x.name.slice(0,1).toUpperCase())+'</span><span class="t">'+esc(x.name)+'</span></button>'}).join('')+'</div>':'<div class="empty">Belum ada karyawan.</div>')+'<button class="btn go" data-a="attSave">Simpan</button>',false)};
 A.tgAtt=el=>{const id=el.dataset.id;if(attSel.has(id))attSel.delete(id);else attSel.add(id);const on=attSel.has(id);el.classList.toggle('on',on);const c=$('.chk',el);c.classList.toggle('on',on);c.textContent=on?'✓':''};
 A.attSave=()=>{const sh=S.shift,ids=Array.from(attSel).filter(id=>S.staff.some(x=>x.id===id));
+ S.attendance.filter(a=>a.shiftId===sh.id&&!ids.includes(a.staffId)).forEach(a=>enqueue('POS Absen',{id:a.id,shiftId:sh.id,t:a.t,date:'-',store:a.store,staffId:'',name:''})); // yang dicabut: baris dikosongkan di Sheet (tidak ada hapus)
  S.attendance=S.attendance.filter(a=>a.shiftId!==sh.id||ids.includes(a.staffId));
  ids.forEach(sid=>{if(!S.attendance.some(a=>a.shiftId===sh.id&&a.staffId===sid)){const now=Date.now();S.attendance.push({id:uid('A'),shiftId:sh.id,t:now,date:ymd(now),store:sh.store,staffId:sid,name:S.staff.find(x=>x.id===sid).name})}});
- sh.staff=ids;sh.staffNames=ids.map(id=>S.staff.find(x=>x.id===id).name);save();closeSheet();render();toast('Karyawan hadir diperbarui')};
+ sh.staff=ids;sh.staffNames=ids.map(id=>S.staff.find(x=>x.id===id).name);sendAbsen();save();closeSheet();render();toast('Karyawan hadir diperbarui')};
 A.kas=el=>{const out=el.dataset.t==='out';SC={kas:el.dataset.t};openSheet('<h3>'+(out?'Kurangi kas':'Tambah kas')+'</h3><div class="f"><label>Jumlah (Rp)</label><input id="kv" class="big" inputmode="none" data-np data-in="money" data-focus placeholder="0"></div>'+npHtml(true)+'<div class="f"><label>Catatan (opsional)</label><input id="kn" placeholder="'+(out?'Misal: beli plastik, uang makan':'Misal: tambah uang receh')+'"></div><div class="err" id="err"></div><button class="btn go" data-a="kasSave" data-enter>Simpan</button>',false);const f=$('#kv');if(f)f.focus()};
 A.kasSave=()=>{const a=num($('#kv').value),type=SC.kas,ss=shiftStats();if(a<=0)return err('Isi jumlah kas.');if(type==='out'&&a>ss.expected)return err('Melebihi kas di laci ('+rp(ss.expected)+').');(S.shift.cashMoves=S.shift.cashMoves||[]).push({id:uid('KM'),t:Date.now(),type:type,amount:a,note:$('#kn').value.trim()});save();closeSheet();toast(type==='in'?'Kas ditambah':'Kas dikurangi');render();kickDrawer()};
 A.doClose=()=>{
@@ -1588,6 +1592,7 @@ window.addEventListener('focus',prWake);window.addEventListener('pageshow',prWak
 if(typeof navigator!=='undefined'&&navigator.serial&&navigator.serial.addEventListener)navigator.serial.addEventListener('disconnect',()=>{PORT=null;setPr('off');prRetry(3000)});
 window.addEventListener('online',()=>{tries=0;kick(0)});
 setInterval(()=>{if(!document.hidden&&!flushing&&!pulling)kick(0)},60000);
+setTimeout(sendAbsen,6000); // shift yang sudah berjalan sebelum update: kirim hadirnya sekali
 
 /* ---------- init ---------- */
 buildNav();render();fsUi();
