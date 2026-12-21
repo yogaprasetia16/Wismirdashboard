@@ -205,7 +205,7 @@ function bkJadwal() {
   bkHentikan(true);
   bkFolder();
   ScriptApp.newTrigger('bkOtomatis').timeBased().everyDays(1).atHour(2).inTimezone('Asia/Jakarta').create();
-  tell('Aktif: tiap malam sekitar jam 02.00 WIB Sheet disalin ke folder Drive "' + BK_NAME + '" (30 harian + 12 awal bulan). Saat pertama kali, Google minta izin Drive: pilih Izinkan. Folder: ' + bkFolder().getUrl());
+  tell('Aktif: tiap sore sekitar jam 02.00 WIB Sheet disalin ke folder Drive "' + BK_NAME + '" (30 harian + 12 awal bulan). Saat pertama kali, Google minta izin Drive: pilih Izinkan. Folder: ' + bkFolder().getUrl());
 }
 function bkHentikan(quiet) {
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'bkOtomatis') ScriptApp.deleteTrigger(t); });
@@ -295,10 +295,10 @@ function onOpen() {
     .addItem('Notif konten mingguan: aktifkan (Minggu/Senin jam 7)', 'kontenNotifJadwal')
     .addItem('Notif konten mingguan: hentikan', 'kontenNotifHentikan')
     .addItem('Rekap penjualan harian: kirim sekarang (tes)', 'rekapKirimSekarang')
-    .addItem('Rekap penjualan harian: aktifkan tiap malam (jam 22.00)', 'rekapJadwal')
+    .addItem('Rekap penjualan harian: aktifkan tiap sore (jam 18.00)', 'rekapJadwal')
     .addItem('Rekap penjualan harian: hentikan', 'rekapHentikan')
     .addItem('Cadangan: jalankan sekarang', 'bkSekarang')
-    .addItem('Cadangan: aktifkan tiap malam (jam 02.00)', 'bkJadwal')
+    .addItem('Cadangan: aktifkan tiap sore (jam 02.00)', 'bkJadwal')
     .addItem('Cadangan: hentikan jadwal', 'bkHentikan')
     .addItem('Cadangan: tampilkan link folder', 'bkLink')
     .addItem('Tutup buku: cek dulu (tidak mengubah apa pun)', 'tbCek')
@@ -846,7 +846,7 @@ function kontenNotifHentikan(quiet) {
 
 
 // ---- Rekap penjualan harian ke Telegram (owner 2026-12-21) ----
-// Tiap malam (usul jam 22.00 WIB): omset + jumlah struk per toko, stok (gerakan stok hari itu, masuk dan keluar dijumlahkan jadi satu angka
+// Tiap malam (usul jam 18.00 WIB): omset + jumlah struk per toko, stok (gerakan stok hari itu, masuk dan keluar dijumlahkan jadi satu angka
 // per produk; penjualan tidak ikut karena sudah ada di omset), total semua toko, banding kemarin, terlaris (maks 3), shift yang belum ditutup,
 // dan staff libur (staff aktif yang tidak absen di toko mana pun hari itu). Hanya membaca Sheet; tidak mengubah apa pun, jadi tanpa naik versi.
 function rekapRp(n) { return 'Rp ' + String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
@@ -946,8 +946,8 @@ function rekapKirimSekarang() {
 }
 function rekapJadwal() {
   rekapHentikan(true);
-  ScriptApp.newTrigger('rekapKirim').timeBased().everyDays(1).atHour(22).inTimezone('Asia/Jakarta').create();
-  tell('Aktif: rekap penjualan hari itu dikirim ke Telegram tiap malam sekitar jam 22.00 WIB (Google memberi jeda sampai 1 jam). Pastikan bot Telegram sudah tersambung.');
+  ScriptApp.newTrigger('rekapKirim').timeBased().everyDays(1).atHour(18).inTimezone('Asia/Jakarta').create();
+  tell('Aktif: rekap penjualan hari itu dikirim ke Telegram tiap sore sekitar jam 18.00 WIB (Google memberi jeda sampai 1 jam). Pastikan bot Telegram sudah tersambung.');
 }
 function rekapHentikan(quiet) {
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'rekapKirim') ScriptApp.deleteTrigger(t); });
