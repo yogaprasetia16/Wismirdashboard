@@ -22,7 +22,7 @@ Sheet.prototype.getRange=function(r,c,nr=1,nc=1){const sh=this;const each=fn=>{f
   setNumberFormats(m){each((i,j)=>sh.f[r+i-1][c+j-1]=m[i][j]);return R},
   clearContent(){each((i,j)=>sh.v[r+i-1][c+j-1]='');return R},
   setFontWeight(){return R}};return R};
-const PROPS={PIN:'9999'};const TG=[];
+const PROPS={PIN:'9999'};const TG=[];const TRIG=[];
 // books (spreadsheets) by id, folders and Drive files, for the backup feature (Code.gs v30)
 const BOOKS={};let bookN=0;
 function Book(id){this.id=id;this.sheets={}}
@@ -42,7 +42,7 @@ const ctx={SpreadsheetApp:{getActiveSpreadsheet:()=>SS,getActive:()=>SS,openById
  LockService:{getScriptLock:()=>({waitLock(){},tryLock(){return true},releaseLock(){}})},
  Utilities:{DigestAlgorithm:{SHA_256:'sha256'},computeDigest:(a,v)=>require('crypto').createHash('sha256').update(String(v)).digest(),base64Encode:b=>Buffer.from(b).toString('base64'),getUuid:()=>require('crypto').randomUUID(),formatDate:(d,tz,f)=>{const s=new Date(d.getTime()+7*3600e3).toISOString();return f==='HH:mm'?s.slice(11,16):f==='yyyy-MM-dd HH:mm'?s.slice(0,10)+' '+s.slice(11,16):f==='yyyy-MM'?s.slice(0,7):s.slice(0,10)}},
  PropertiesService:{getScriptProperties:()=>({getProperty:k=>PROPS[k]||null,setProperty:(k,v)=>{PROPS[k]=v},deleteProperty:k=>{delete PROPS[k]}})},
- ScriptApp:{getProjectTriggers:()=>[],deleteTrigger(){},newTrigger:()=>({timeBased(){return this},onMonthDay(){return this},atHour(){return this},inTimezone(){return this},everyDays(){return this},create(){}})},
+ ScriptApp:{getProjectTriggers:()=>TRIG.slice(),deleteTrigger(t){const i=TRIG.indexOf(t);if(i>=0)TRIG.splice(i,1)},newTrigger:fn=>{const t={getHandlerFunction:()=>fn,fn,hour:null};return {timeBased(){return this},onMonthDay(){return this},atHour(h){t.hour=h;return this},inTimezone(){return this},everyDays(){return this},create(){TRIG.push(t)}}}},
  UrlFetchApp:{fetch:(u,o)=>{TG.push({u,p:o&&o.payload});return {getContentText:()=>'{"ok":true}'}}},Logger:{log(){}},
  console,Date,JSON,Number,String,Object,Math,isFinite};
 vm.createContext(ctx);
@@ -66,6 +66,7 @@ http.createServer((req,res)=>{
   if(op==='failcopy')globalThis.__failCopy=u.searchParams.get('v')==='1';
   if(op==='edit'){const sh=SS.sheets[u.searchParams.get('sheet')];sh.cell(+u.searchParams.get('r'),+u.searchParams.get('c'));sh.v[+u.searchParams.get('r')-1][+u.searchParams.get('c')-1]=u.searchParams.get('val')}
   return res.end(JSON.stringify(Object.values(FILES).filter(f=>f.folder).map(f=>({id:f.id,name:f.name,trashed:f.trashed,at:f.at}))))}
+ if(u.pathname==='/triggers'){res.writeHead(200,{'Content-Type':'application/json'});return res.end(JSON.stringify(TRIG.map(t=>({fn:t.fn,hour:t.hour}))))}
  if(u.pathname==='/tg'){res.writeHead(200,{'Content-Type':'application/json'});return res.end(JSON.stringify(TG))}
  if(u.pathname==='/dump'){res.writeHead(200,{'Content-Type':'application/json'});const o={};for(const n in SS.sheets)o[n]={v:SS.sheets[n].v.slice(0,SS.sheets[n].getLastRow()),f:SS.sheets[n].f.slice(0,3)};return res.end(JSON.stringify({hits,o}))}
  const f=path.join(ROOT,u.pathname);if(fs.existsSync(f)&&fs.statSync(f).isFile()){const T={'.html':'text/html','.js':'text/javascript','.webmanifest':'application/manifest+json','.png':'image/png','.md':'text/plain'};res.writeHead(200,{'Content-Type':T[path.extname(f)]||'application/octet-stream'});return res.end(fs.readFileSync(f))}

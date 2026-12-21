@@ -362,7 +362,7 @@ const hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-d
 // S.base = copy of the Sheet as this device last saw it; local edits = differences from it
 const snap=()=>JSON.parse(JSON.stringify(dashData()));
 // Code.gs version this dashboard expects (must match CODE_VERSION in Code.gs)
-const NEED_CODE=30;
+const NEED_CODE=31;
 // An older Code.gs leaves out columns it does not know yet: keep this device's values for those keys
 // instead of wiping them, so a new field survives until Code.gs is updated (then they reach the Sheet).
 let kmN=0; // values kept this way: they still have to reach the Sheet
@@ -2091,7 +2091,7 @@ $('#app').addEventListener('touchstart',e=>{sx=(tab==='task'||tab==='prod')&&e.t
 $('#app').addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>60&&window.innerWidth<700){if(tab==='prod'){const o=['purch','manu','supp'],i=o.indexOf(pt)+(dx<0?1:-1);if(i>=0&&i<o.length){pt=o[i];render()}}else{const i=DIVS.indexOf(curDiv())+(dx<0?1:-1);if(i>=0&&i<DIVS.length){rd=DIVS[i];render()}}}},{passive:true});
 let sv='data';
 function vSet(){
-  setTimeout(()=>{if(sv==='dev')devLoad();if(sv==='bk'&&!BK.list)bkLoad()},0);
+  setTimeout(()=>{if(sv==='dev')devLoad();if(sv==='bk'&&!BK.list)bkLoad();if(sv==='data')rkLoad()},0);
   const SIC2={data:'<ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6M4.5 11.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/>',dev:'<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M10.5 17.5h3"/>',bk:'<path d="M12 7.5V12l3 2"/><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4.5v4h4"/>'},SN2={data:'Data',dev:'Device',bk:'Back up & Restore'};
   const seg=`<div class="segrow"><div class="seg ico">${['data','dev','bk'].map(k=>`<button class="${sv===k?'on':''}" title="${SN2[k]}" aria-label="${SN2[k]}" onclick="sv='${k}';render()"><svg viewBox="0 0 24 24">${SIC2[k]}</svg></button>`).join('')}</div></div>`;
   const head=`<h1>Settings<span class="h1s">${SN2[sv]}</span></h1>`+seg;
@@ -2104,7 +2104,44 @@ function vSet(){
   <button class="btn" onclick="saveCfg()">Save settings</button></div>
   <div class="card"><button class="btn sec" onclick="pushSheets()">Send data to Sheets</button><button class="btn sec" onclick="pullSheets()">Load data from Sheets</button><div id="st">${esc(status)}</div></div>
   <div class="card"><button class="btn sec" onclick="backup()">Download backup (JSON)</button></div>
+  <div class="card" id="rkCard">${rkHtml()}</div>
   <div class="lbl" style="padding:0 6px">Changes sync to Sheets automatically once the URL and PIN are set. Store data (sales, stock, attendance) comes from the store tablet (POS) through the same Sheet.</div>`;
+}
+
+// ---- Settings › Data: time of the daily sales recap on Telegram (owner 2026-12-21, Code.gs v31) ----
+const RK={hour:null,tg:true,busy:false,err:'',msg:''};
+function rkPaint(){const c=$('#rkCard');if(c)c.innerHTML=rkHtml()}
+async function rkLoad(){
+  if(!devOn()||S.cfg.codeOld||RK.busy)return;
+  RK.busy=true;rkPaint();
+  try{const j=await devApi('rekapGet');if(!j||!j.ok)throw new Error(j&&j.error?j.error:'Update Code.gs first');RK.hour=j.hour;RK.tg=j.tg!==false;RK.err=''}
+  catch(e){RK.err=String(e.message||e)}
+  RK.busy=false;rkPaint();
+}
+async function rkSet(v){
+  if(RK.busy)return;RK.busy=true;RK.err='';RK.msg='';rkPaint();
+  try{const j=await devApi('rekapSet',{hour:v===''?-1:+v});if(!j||!j.ok)throw new Error(j&&j.error?j.error:'Failed');RK.hour=j.hour;RK.msg=j.hour>=0?'Saved. The recap will be sent around '+String(j.hour).padStart(2,'0')+':00 every day.':'The daily recap is off.'}
+  catch(e){RK.err=String(e.message||e)}
+  RK.busy=false;rkPaint();
+}
+async function rkTest(){
+  if(RK.busy)return;RK.busy=true;RK.err='';RK.msg='';rkPaint();
+  try{const j=await devApi('rekapTest');if(!j||!j.ok)throw new Error(j&&j.error?j.error:'Failed');RK.msg='Sent to Telegram.'}
+  catch(e){RK.err=String(e.message||e)}
+  RK.busy=false;rkPaint();
+}
+function rkHtml(){
+  const T='<div class="pdt">Daily sales recap (Telegram)</div>';
+  if(!devOn())return T+'<div class="lbl pdn">Connect Google Sheets first (URL and PIN above).</div>';
+  if(S.cfg.codeOld)return T+'<div class="lbl pdn neg">Update Code.gs (v'+NEED_CODE+') first, see the notice at the top of the page.</div>';
+  let o='<option value="">Off</option>';for(let h=0;h<24;h++)o+='<option value="'+h+'"'+(RK.hour===h?' selected':'')+'>'+String(h).padStart(2,'0')+':00</option>';
+  let h=T+'<div class="lbl pdn" style="margin:0 0 10px">Omset, stock, best sellers, open shifts and staff off, sent to Telegram once a day. Google can be up to 1 hour late.</div>'
+   +'<div class="f"><label>Send every day around (WIB)</label><select id="rkh" onchange="rkSet(this.value)"'+(RK.busy?' disabled':'')+'>'+o+'</select></div>'
+   +'<button class="btn sec" onclick="rkTest()"'+(RK.busy?' disabled':'')+'>'+(RK.busy?'Please wait…':'Send today\'s recap now')+'</button>';
+  if(!RK.tg)h+='<div class="lbl neg pdn" style="margin-top:8px">Telegram bot is not connected yet: Sheet menu WISMIR › Telegram: sambungkan bot.</div>';
+  if(RK.msg)h+='<div class="pdok" style="margin-top:10px">'+esc(RK.msg)+'</div>';
+  if(RK.err)h+='<div class="lbl neg pdn" style="margin-top:10px">'+esc(RK.err)+'</div>';
+  return h;
 }
 
 // ---- Settings: POS tablets (registered devices) + Start fresh (owner 2026-12-20; both used to be hidden: menu WISMIR > Perangkat terdaftar, and POS > Owner > Mulai baru). Needs Code.gs v29 ----
