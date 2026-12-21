@@ -205,7 +205,7 @@ function bkJadwal() {
   bkHentikan(true);
   bkFolder();
   ScriptApp.newTrigger('bkOtomatis').timeBased().everyDays(1).atHour(2).inTimezone('Asia/Jakarta').create();
-  tell('Aktif: tiap sore sekitar jam 02.00 WIB Sheet disalin ke folder Drive "' + BK_NAME + '" (30 harian + 12 awal bulan). Saat pertama kali, Google minta izin Drive: pilih Izinkan. Folder: ' + bkFolder().getUrl());
+  tell('Aktif: tiap malam sekitar jam 02.00 WIB Sheet disalin ke folder Drive "' + BK_NAME + '" (30 harian + 12 awal bulan). Saat pertama kali, Google minta izin Drive: pilih Izinkan. Folder: ' + bkFolder().getUrl());
 }
 function bkHentikan(quiet) {
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'bkOtomatis') ScriptApp.deleteTrigger(t); });
@@ -298,7 +298,7 @@ function onOpen() {
     .addItem('Rekap penjualan harian: aktifkan tiap sore (jam 18.00)', 'rekapJadwal')
     .addItem('Rekap penjualan harian: hentikan', 'rekapHentikan')
     .addItem('Cadangan: jalankan sekarang', 'bkSekarang')
-    .addItem('Cadangan: aktifkan tiap sore (jam 02.00)', 'bkJadwal')
+    .addItem('Cadangan: aktifkan tiap malam (jam 02.00)', 'bkJadwal')
     .addItem('Cadangan: hentikan jadwal', 'bkHentikan')
     .addItem('Cadangan: tampilkan link folder', 'bkLink')
     .addItem('Tutup buku: cek dulu (tidak mengubah apa pun)', 'tbCek')
@@ -352,9 +352,10 @@ function setup() {
 // v28 (owner 2026-12-19): kunci perangkat. Tiap perangkat memasukkan PIN sekali, lalu dapat token acak panjang (disimpan di perangkat,
 // di sini hanya hash-nya) dan memakai token itu untuk sync. PIN salah 5x dalam 15 menit = pendaftaran / PIN terkunci 15 menit (perangkat
 // terdaftar tidak terganggu) + notif Telegram. Menu WISMIR: Perangkat (cabut), Buka kunci, Matikan PIN lama.
+// v31 (owner 2026-12-21): jam kirim rekap penjualan harian bisa diatur dari dashboard (Settings > Data): aksi rekapGet / rekapSet / rekapTest.
 // v30 (owner 2026-12-20): cadangan Sheet harian ke folder Drive + Restore dari dashboard (Settings). Restore menaikkan nomor data (restoreId + posEpoch):
 // dashboard dan tablet yang melihat nomor baru membuang data lokal lama dan memuat ulang dari Sheet.
-const CODE_VERSION = 30;
+const CODE_VERSION = 31;
 
 function dashVer() { return PropertiesService.getScriptProperties().getProperty('dashVer') || '0'; }
 // Penanda "Mulai baru" POS: berubah saat riwayat POS dikosongkan, supaya semua tablet ikut membersihkan datanya.
@@ -584,6 +585,15 @@ function doPost(e) {
       return out({ ok: true });
     }
 
+
+    // v31: jam rekap harian Telegram (Settings > Data)
+    if (body.action === 'rekapGet') return out({ ok: true, hour: rekapJam(), tg: !!(P_().getProperty('TG_TOKEN') && P_().getProperty('TG_CHAT')), v: CODE_VERSION });
+    if (body.action === 'rekapSet') {
+      const hh = body.hour === null || body.hour === '' ? -1 : +body.hour;
+      if (!(hh === -1 || (hh >= 0 && hh <= 23))) return out({ ok: false, error: 'Jam tidak valid.' });
+      try { return out({ ok: true, hour: rekapAtur(hh) }); } catch (e) { return out({ ok: false, error: 'Jadwal gagal dibuat: ' + e }); }
+    }
+    if (body.action === 'rekapTest') { try { rekapKirim(); return out({ ok: true }); } catch (e) { return out({ ok: false, error: String(e.message || e) }); } }
 
     // v30: cadangan + restore (Settings dashboard)
     if (body.action === 'bkList') return out({ ok: true, items: bkList(), folder: bkFolder().getUrl(), v: CODE_VERSION });
@@ -944,16 +954,23 @@ function rekapKirim() {
 function rekapKirimSekarang() {
   try { rekapKirim(); tell('Rekap hari ini terkirim ke Telegram.'); } catch (e) { tell('Belum terkirim: ' + e.message); }
 }
-function rekapJadwal() {
+function rekapJam() { const v = P_().getProperty('REKAP_JAM'); return v === null || v === '' ? -1 : +v; }
+// h = jam WIB 0-23 (jadwal dibuat ulang), selain itu = jadwal dimatikan. Dipakai menu dan dashboard (Settings > Data).
+function rekapAtur(h) {
   rekapHentikan(true);
-  ScriptApp.newTrigger('rekapKirim').timeBased().everyDays(1).atHour(18).inTimezone('Asia/Jakarta').create();
-  tell('Aktif: rekap penjualan hari itu dikirim ke Telegram tiap sore sekitar jam 18.00 WIB (Google memberi jeda sampai 1 jam). Pastikan bot Telegram sudah tersambung.');
+  h = (h === '' || h === null || h === undefined) ? -1 : Math.floor(+h);
+  if (h >= 0 && h <= 23) { ScriptApp.newTrigger('rekapKirim').timeBased().everyDays(1).atHour(h).inTimezone('Asia/Jakarta').create(); P_().setProperty('REKAP_JAM', String(h)); }
+  else P_().setProperty('REKAP_JAM', '');
+  return rekapJam();
+}
+function rekapJadwal() {
+  const h = rekapAtur(rekapJam() >= 0 ? rekapJam() : 18);
+  tell('Aktif: rekap penjualan hari itu dikirim ke Telegram tiap hari sekitar jam ' + ('0' + h).slice(-2) + '.00 WIB (Google memberi jeda sampai 1 jam). Jam bisa diganti di dashboard: Settings > Data. Pastikan bot Telegram sudah tersambung.');
 }
 function rekapHentikan(quiet) {
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'rekapKirim') ScriptApp.deleteTrigger(t); });
-  if (quiet !== true) tell('Rekap harian dihentikan.');
+  if (quiet !== true) { P_().setProperty('REKAP_JAM', ''); tell('Rekap harian dihentikan.'); }
 }
-
 
 // ---- Tutup buku stok bulanan (v24, owner 2026-12-10) ----
 // Transaksi stok (POS Stok) bulan yang sudah lewat direkap jadi 1 baris per bulan + produk + dari + ke + jenis gerak

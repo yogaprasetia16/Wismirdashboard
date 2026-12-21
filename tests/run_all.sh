@@ -65,5 +65,6 @@ start; run "Marketing › Website: manage the wismir.id catalog" node web_catalo
 start; run "Marketing › Content (ideas, photos, prompt + text, week filter) + Staff store + POS shift list per store" node content_tab.js
 run "Weekly content Telegram notice (Code.gs kontenNotifCek, no server needed)" node content_notif.js
 start; run "Daily sales recap to Telegram (Code.gs rekapBuat)" node daily_recap.js
+start; run "Daily recap hour in Settings > Data (Code.gs v31)" node recap_time.js
 stop
 echo; [ $fails -eq 0 ] && echo "EVERYTHING PASSED" || echo "$fails SUITE(S) FAILED"; exit $fails
