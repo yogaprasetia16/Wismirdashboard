@@ -406,7 +406,26 @@ const activeProducts=()=>S.products.filter(p=>p.active!==false).sort((a,b)=>a.na
 // produk yang dicentang untuk toko/gudang ini di dashboard (Operational > Store); belum diatur = semua produk
 const storeProducts=st=>{const l=S.locs&&S.locs.prods&&S.locs.prods[st];return Array.isArray(l)?activeProducts().filter(p=>l.indexOf(p.id)>=0):activeProducts()};
 const stockProducts=()=>storeProducts(ownerOK?stLoc:S.cfg.store);
-function stockMap(loc){const m={};for(const x of S.moves){if(x.status==='void')continue;if(x.to===loc)m[x.pid]=(m[x.pid]||0)+x.qty;if(x.from===loc)m[x.pid]=(m[x.pid]||0)-x.qty}return m}
+// Riwayat lama (owner 2026-12-21): tablet hanya menyimpan RIWAYAT_BULAN bulan terakhir. Ubah angka ini kalau tablet masih lemot
+// (mis. 2) atau kalau mau lebih panjang (mis. 6). Sheet pusat tidak pernah diubah.
+const RIWAYAT_BULAN=3;
+const monthOf=t=>ymd(t).slice(0,7);
+function cutMonth(now){const d=new Date(now||Date.now());d.setDate(1);d.setMonth(d.getMonth()-RIWAYAT_BULAN);return ymd(d.getTime()).slice(0,7)}
+// Gerakan stok yang dibuang tidak hilang dari hitungan: efeknya dipindah ke S.base[lokasi][produk] (saldo awal), jadi stok tetap sama.
+function pruneOld(){
+ const cut=cutMonth();if(!syncOn()||!S.lastSync)return 0;if(S.cut&&S.cut>cut)return 0;
+ const out=new Set(S.outbox.map(x=>x.s+'|'+x.id)),cur=S.shift&&S.shift.id;let n=0;
+ const old=t=>monthOf(t)<cut;
+ const mv=[];S.moves.forEach(m=>{if(!m.t||!old(m.t)||out.has('POS Stok|'+m.id)||(cur&&m.ref===cur))return;mv.push(m)});
+ if(mv.length){const b=S.base=S.base||{},gone=new Set(mv);mv.forEach(m=>{if(m.status==='void')return;if(m.to){const l=b[m.to]=b[m.to]||{};l[m.pid]=(l[m.pid]||0)+m.qty}if(m.from){const l=b[m.from]=b[m.from]||{};l[m.pid]=(l[m.pid]||0)-m.qty}});S.moves=S.moves.filter(m=>!gone.has(m));n+=mv.length}
+ const oldShift=new Set(S.shifts.filter(h=>h.id!==cur&&old(h.openedAt||h.closedAt||0)&&!out.has('POS Shift|'+h.id)).map(h=>h.id));
+ const k0=S.txs.length;S.txs=S.txs.filter(t=>!(t.shiftId!==cur&&t.t&&old(t.t)&&!out.has('POS Kasir|'+t.id)));n+=k0-S.txs.length;
+ const a0=S.attendance.length;S.attendance=S.attendance.filter(a=>!(a.shiftId!==cur&&oldShift.has(a.shiftId)&&!out.has('POS Absen|'+a.id)));n+=a0-S.attendance.length;
+ const h0=S.shifts.length;S.shifts=S.shifts.filter(h=>!oldShift.has(h.id));n+=h0-S.shifts.length;
+ S.cut=cut;return n}
+// baris dari Sheet yang lebih tua dari batas simpan tidak dimasukkan lagi (sudah ada di saldo awal)
+function tooOld(sh,o){if(!S.cut||sh==='POS Audit')return false;const t=sh==='POS Shift'?(o.openedAt||o.closedAt):sh==='POS Absen'?(+o.t||0):o.t;return !!t&&monthOf(t)<S.cut}
+function stockMap(loc){const m=Object.assign({},(S.base&&S.base[loc])||{});for(const x of S.moves){if(x.status==='void')continue;if(x.to===loc)m[x.pid]=(m[x.pid]||0)+x.qty;if(x.from===loc)m[x.pid]=(m[x.pid]||0)-x.qty}return m}
 // Sales stock (owner 2026-11-13): sent right away, but as ONE row per product per shift (id S-<shift id>-<product id>,
 // ref = shift id) whose quantity is updated after every sale / cancelled receipt, so the Sheet does not grow per receipt.
 // A short-lived earlier version wrote one row per receipt (id S-<receipt id>-<product>, ref = receipt id): those receipts
@@ -516,6 +535,7 @@ async function pull(){
    const arr=S[COL[sh]],idx={};arr.forEach((x,i)=>idx[x.id]=i);
    rows.forEach(row=>{
     const o=DES[sh](row);if(!o.id)return;
+    if(tooOld(sh,o))return;
     if(S.outbox.some(x=>x.s===sh&&x.id===o.id))return;                       // versi tablet ini belum terkirim: tetap pakai yang lokal
     if(S.shift&&o.shiftId===S.shift.id&&(sh==='POS Kasir'||sh==='POS Absen')){ // shift berjalan dikelola tablet ini
      const l=sh==='POS Kasir'&&o.void&&arr[idx[o.id]];if(l&&!l.void){l.void=true;ch=true;reSync=true}return}
@@ -527,7 +547,7 @@ async function pull(){
   if(applyMaster(j.data||{}))ch=true;
   if(ch){S.shifts.sort((a,b)=>a.closedAt-b.closedAt);S.txs.sort((a,b)=>a.t-b.t)}
   const cv=+j.v||0,up=cv>=21&&(S.codeV||0)<21;S.codeV=cv;
-  S.since=Math.max(0,(+j.now||0)-5000);S.lastSync=Date.now();syncErr='';save();
+  S.since=Math.max(0,(+j.now||0)-5000);S.lastSync=Date.now();syncErr='';if(pruneOld())ch=true;save();
   if(up&&S.outbox.some(x=>x.s==='POS Audit'))kick(0);
   if(ch)softRender();
   if(!fillDone&&(+j.v||0)>=18){fillDone=true;fillShiftValues()} // once per app start, only when the Sheet keeps 'nilai' (Code.gs v18)
@@ -572,6 +592,7 @@ function devLabel(){const u=navigator.userAgent||'';if(/iPhone/.test(u))return '
 function wipeHistory(keepOpen){
  const sh=keepOpen&&S.shift?S.shift.id:null;
  S.moves=[];S.shifts=[];S.prices={};S.holds=[];S.audit=[];
+ S.base={};S.cut='';
  S.txs=sh?S.txs.filter(t=>t.shiftId===sh):[];
  S.attendance=sh?S.attendance.filter(a=>a.shiftId===sh):[];
  if(!sh){S.shift=null;S.cart=[]}
@@ -1573,7 +1594,7 @@ buildNav();render();fsUi();
 if(typeof navigator!=='undefined'&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 kick(800);
 prRetry(300); // printer: connect to the saved one as soon as the POS opens
-window.__wismir={get S(){return S},fill:()=>fillShiftValues(),shift:id=>shiftSheet(id),qris:{check:qrisCheck,dynamic:qrisDynamic}};
+window.__wismir={get S(){return S},pull:()=>pull(),stock:l=>stockMap(l),prune:()=>pruneOld(),fill:()=>fillShiftValues(),shift:id=>shiftSheet(id),qris:{check:qrisCheck,dynamic:qrisDynamic}};
 })();
 </script>
 </body>

@@ -22,6 +22,7 @@ start; run "POS header, Shift cards, Owner page, Request page" node pos_header.j
 start; run "POS payment methods per tablet + QRIS dynamic QR + pop ups close only with X" node pos_qris.js
 start; run "QRIS column in the shift recap, only where QRIS is active" node shift_qris.js
 start; run "service worker keeps the wismir.id photos on the tablet" node sw_photos.js
+start; run "POS: old history (3 months) dropped on the tablet, stock unchanged" node pos_prune.js
 start; run "POS Audit: sharp photos (full picture ready before shown, neighbours ahead, cards swapped), no extra download on 1x / data saver" node pos_sharp.js
 start; run "Operational › Audit: read-only recap of the tablets' audit" node dash_audit.js
 start; run "Device keys + PIN lock (Code.gs v28)" node device_lock.js
