@@ -19,8 +19,8 @@ const rows=(o,tab)=>{const t=o[tab];if(!t||!t.v.length)return[];const h=t.v[0];r
   S.stores.push({id:'s1',name:'Toko A',type:'Physical store'});S.staff.push({id:'k1',name:'Rina',status:'Active'});save()});
  await until(async()=>{const o=await dump();return o.Store&&o.Store.v.length===2&&o.Stok&&o.Stok.v.length===3},10000,'master');
  await fetch(URL_,{method:'POST',body:JSON.stringify({pin:'9999',action:'upsert',rows:{'POS Stok':[
-  {id:'m1',tanggal:'2026-11-01',jam:'09:00',produk:'Gamis Alpha',dari:'Supplier',ke:'Toko A',qty:10,oleh:'Toko A',catatan:'',status:'ok',jenis:'',ref:'',pid:'pa',t:'1'},
-  {id:'m2',tanggal:'2026-11-01',jam:'09:00',produk:'Tunik Beta',dari:'Supplier',ke:'Toko A',qty:10,oleh:'Toko A',catatan:'',status:'ok',jenis:'',ref:'',pid:'pb',t:'2'}]}})});
+  {id:'m1',tanggal:'2026-11-01',jam:'09:00',produk:'Gamis Alpha',dari:'Supplier',ke:'Toko A',qty:10,oleh:'Toko A',catatan:'',status:'ok',jenis:'',ref:'',pid:'pa',t:String(Date.now())},
+  {id:'m2',tanggal:'2026-11-01',jam:'09:00',produk:'Tunik Beta',dari:'Supplier',ke:'Toko A',qty:10,oleh:'Toko A',catatan:'',status:'ok',jenis:'',ref:'',pid:'pb',t:String(Date.now()+1)}]}})});
  const A=await (await br.newContext({viewport:{width:1280,height:800}})).newPage();A.on('pageerror',e=>errs.push('pos: '+e.message));
  await A.goto(B+'/pos.html');await nav(A,'owner');await A.fill('#gpin','1234');await A.click('[data-a=gateOk]');
  await A.fill('#gsu',URL_);await A.fill('#gsp','9999');await A.click('[data-a=gsSave]');
