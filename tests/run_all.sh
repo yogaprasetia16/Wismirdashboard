@@ -26,6 +26,7 @@ start; run "POS Audit: sharp photos (full picture ready before shown, neighbours
 start; run "Operational › Audit: read-only recap of the tablets' audit" node dash_audit.js
 start; run "Device keys + PIN lock (Code.gs v28)" node device_lock.js
 start; run "Settings: registered devices + Start fresh with PIN and backup (Code.gs v29)" node dash_devices.js
+start; run "Backups + Restore (Code.gs v30)" node backup_restore.js
 start; run "Code.gs v16: tablets pull only changed rows" node pull_since.js
 start; run "POS: a request that never answers does not stop sending" node pos_hang.js
 start; run "Report: POS months ranked by rupiah per product, a colour per category" node product_value.js

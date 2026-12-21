@@ -485,7 +485,7 @@ async function flush(){
  if(!sendable().length)return pull();
  flushing=true;const batch=sendable().slice(0,200),rows={};batch.forEach(x=>(rows[x.s]=rows[x.s]||[]).push(x.r));
  try{
-  const j=await jfetch(S.cfg.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin:S.cfg.spin,action:'upsert',rows:rows})});if(!j.ok)throw new Error(j.error||'Ditolak server');
+  const j=await jfetch(S.cfg.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin:S.cfg.spin,action:'upsert',epoch:S.epoch,rows:rows})});if(j&&j.staleEpoch){flushing=false;pull();return} /* Code.gs v30: the Sheet was restored / reset: learn that first, old unsent data is not pushed over it */ if(!j.ok)throw new Error(j.error||'Ditolak server');
   S.outbox=S.outbox.filter(x=>batch.indexOf(x)<0);tries=0;syncErr='';S.lastSync=Date.now();save();
   flushing=false;if(sendable().length)kick(0);else pull();
  }catch(e){flushing=false;tries++;syncErr=(e&&e.message)||'Tidak ada koneksi';kick(Math.min(60000,2000*Math.pow(2,tries-1)));syncUi()}
@@ -496,7 +496,14 @@ async function pull(){
   const j=await jfetch(S.cfg.url+'?pos=1&pin='+encodeURIComponent(S.cfg.spin)+'&since='+(S.since||0)+'&pv=2');if(!j.ok)throw new Error(j.error||'Ditolak server');
   if(g!==gen)return; // started before 'Mulai baru': stale
   // another device pressed "Mulai baru": drop this tablet's history too, then pull again from zero
-  if(j.epoch&&String(j.epoch)!==S.epoch){gen++;wipeHistory(true);S.epoch=String(j.epoch);S.since=0;save();pulling=false;softRender();toast('Riwayat uji coba dibersihkan (Mulai baru)');kick(0);return}
+  if(j.epoch&&String(j.epoch)!==S.epoch){gen++;
+   // Code.gs v30: the Sheet was restored from a backup (new rid). Old unsent data is NOT sent over it (kept on this tablet in S.dropped, last 200, in case Bos needs to look);
+   // the shift that is still open here is sent again completely (receipts, attendance, shift stock row), because it belongs to now.
+   const rest=String(j.rid||'')!==String(S.rid||'');
+   if(rest&&S.outbox.length)S.dropped=(S.dropped||[]).concat(S.outbox.map(x=>({s:x.s,id:x.id,r:x.r,at:Date.now()}))).slice(-200);
+   wipeHistory(true);S.epoch=String(j.epoch);S.since=0;
+   if(rest){S.rid=String(j.rid||'');const sh=S.shift;if(sh){S.txs.filter(t=>t.shiftId===sh.id).forEach(t=>enqueue('POS Kasir',t));S.attendance.filter(a=>a.shiftId===sh.id).forEach(a=>enqueue('POS Absen',a));syncShiftMoves(sh.id)}}
+   save();pulling=false;softRender();toast(rest?'Data diperbarui dari pusat':'Riwayat uji coba dibersihkan (Mulai baru)');kick(0);return}
   // Tutup buku (Code.gs v24): bulan lama direkap di Sheet. Buang rincian lokal bulan itu (kecuali yang belum terkirim / shift berjalan),
   // lalu tarik ulang dari awal supaya rekapnya masuk dan stok tidak terhitung dua kali.
   const ct=String(j.closedTo||'');

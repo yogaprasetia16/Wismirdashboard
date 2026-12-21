@@ -702,3 +702,21 @@ Cara kerja: tiap hari jam 7 WIB dicek, tapi hanya Minggu (konten minggu depan) a
 - Nama perangkat bisa diganti dengan ikon pensil (misalnya "iPhone 15"). Nama otomatis hanya jenisnya (iPhone, iPad, tipe Android, Windows PC, Mac) karena browser tidak tahu model persisnya. Perangkat yang sudah terdaftar sebelum versi ini tampil "Unnamed device" sampai diberi nama.
 - **Start fresh…** (dulu "Mulai baru" di POS) sekarang hanya ada di dashboard. Hanya satu pilihan: semua toko. Perlu mengetik Access PIN di pop up; PIN dicek juga di server. Semua tab POS disalin dulu ke **Cadangan POS …** lalu dikosongkan, dan ada pesan Telegram. Tombolnya di POS (Owner › Data) sudah dihapus.
 - Cara pasang: lihat bagian 1, "Kalau `Code.gs` diperbarui". Sebelum Code.gs versi 29 dipasang, kartu ini hanya menampilkan "Update Code.gs".
+
+
+## Cadangan harian dan Restore (Code.gs v30)
+
+Sheet **Dashboard-wismir** disalin otomatis tiap malam ke folder Google Drive **Cadangan WISMIR**.
+
+**Mengaktifkan (sekali saja)**
+1. Pasang Code.gs v30 (Copy raw file, tempel di Apps Script, Ctrl+S, Deploy, Manage deployments, Edit, New version, Deploy).
+2. Muat ulang Google Sheet, pilih menu **WISMIR → Cadangan: aktifkan tiap malam (jam 02.00)**. Google minta izin Drive: pilih **Izinkan**.
+3. Cadangan berjalan sekitar jam 02.00 sampai 03.00 WIB. Disimpan 30 salinan harian dan 12 salinan awal bulan. Yang lebih lama masuk Sampah Drive.
+
+**Mencadangkan sekarang**: dashboard, Settings, tab **Back up & Restore**, tombol **Back up now**.
+
+**Restore (mengembalikan data)**
+1. Lakukan saat toko tutup, dan tutup dulu semua shift di tablet.
+2. Dashboard, Settings, tab **Back up & Restore**, pilih salinan di dropdown, tekan **Restore**, isi PIN.
+3. Sistem membuat salinan pengaman "Before restore" lebih dulu. Kalau salah pilih, restore salinan itu untuk membatalkan.
+4. Dashboard dan tablet memuat ulang sendiri dan menampilkan "Data diperbarui dari pusat". Transaksi yang belum terkirim dari tablet sebelum restore tidak dikirim lagi. Shift yang masih terbuka dikirim ulang lengkap.

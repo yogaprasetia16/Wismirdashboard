@@ -124,6 +124,7 @@ h2{font-size:17px;font-weight:700;margin:0;letter-spacing:-.01em}
 .pdbox{border:1px solid var(--line);border-radius:16px;padding:12px 14px 4px;margin:10px 0}.pdbt{font-weight:800;font-size:15px}.pdind{padding-left:16px}.pdg{font-weight:700;font-size:13.5px;margin:12px 0 0;color:var(--mute)}.pdbt+.pdg{margin-top:6px}.pdpen{border:0;background:none;color:var(--mute);font-size:15px;cursor:pointer;padding:0 6px}.pded{display:flex;gap:6px;align-items:center}.pded input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font:inherit;background:var(--card);color:var(--ink)}.pdx.fr{background:var(--red);color:#fff}
 .pdi{flex:1;min-width:0}.pdi b{font-size:14px}.pdme{margin-left:8px;font-size:11px;font-weight:700;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:1px 8px}
 .pdx{flex:none;border:1px solid var(--red);background:none;color:var(--red);border-radius:99px;padding:8px 14px;font-weight:600;font-size:13px;cursor:pointer}.pdx.arm{background:var(--red);color:#fff}
+.bkdd{position:relative;flex:1;min-width:0}.bkb{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;font:inherit;color:var(--ink);cursor:pointer}.bkb svg{width:12px;height:8px;flex:none;stroke:#888;fill:none;stroke-width:1.8;stroke-linecap:round}.bkl{margin-top:6px;border:1px solid var(--line);background:var(--card);border-radius:14px;max-height:240px;overflow:auto}.bko{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 14px;font:inherit;color:var(--ink);cursor:pointer;border-top:1px solid var(--line)}.bko:first-child{border-top:0}.bko.on{background:var(--seg)}.bkt{font-size:11px;background:#141414;color:#fff;border-radius:99px;padding:2px 8px;font-weight:500;vertical-align:1px;margin:0 2px}
 .btn.pdb{background:var(--red);color:#fff;margin-bottom:10px}.pdw{border:1px solid var(--red);border-radius:16px;padding:14px;margin:6px 0 12px}.pdgo{background:var(--red)}.pdgo:disabled{opacity:.35;cursor:default}.pdok{background:var(--sec);border-radius:12px;padding:10px 12px;margin:6px 0 10px;font-size:13px}
 .card .btn+.btn{margin-top:10px}
 #st{font-size:13px;color:var(--mute);margin:8px 2px 0}
@@ -361,7 +362,7 @@ const hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-d
 // S.base = copy of the Sheet as this device last saw it; local edits = differences from it
 const snap=()=>JSON.parse(JSON.stringify(dashData()));
 // Code.gs version this dashboard expects (must match CODE_VERSION in Code.gs)
-const NEED_CODE=29;
+const NEED_CODE=30;
 // An older Code.gs leaves out columns it does not know yet: keep this device's values for those keys
 // instead of wiping them, so a new field survives until Code.gs is updated (then they reach the Sheet).
 let kmN=0; // values kept this way: they still have to reach the Sheet
@@ -420,7 +421,8 @@ async function _pushSheets(tries=0){
   for(const n in sent)if(JSON.stringify(sent[n])!==JSON.stringify(B0[n]))data[n]=sent[n];
   if(!Object.keys(data).length){if(S.cfg.dirty===d0)S.cfg.dirty=0;persist();return setStatus('Synced '+hhmm())}
   try{
-    const j=await jfetch(S.cfg.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin:S.cfg.pin,data,base:S.cfg.ver})});
+    const j=await jfetch(S.cfg.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin:S.cfg.pin,data,base:S.cfg.ver,rid:String(S.cfg.rid||'')})});
+    if(j.restored){S.cfg.dirty=0;persist();setStatus('The Sheet was restored from a backup. Reloading it…');return pullSheets()} // v30: changes made on old data are not sent over the restored data
     if(j.ok){if(j.ver)S.cfg.ver=String(j.ver);S.base=sent;if(S.cfg.dirty===d0)S.cfg.dirty=0;persist();setStatus(rescued?rescued+' · sent back '+hhmm():'Synced '+hhmm());rescued='';if(S.cfg.dirty)save.t=setTimeout(pushSheets,1200)}
     else if(j.conflict&&tries<3){
       // Another device saved in the meantime: load its data, keep both sets of changes, send again
@@ -462,15 +464,18 @@ async function _pullSheets(){
     const j=await jfetch(S.cfg.url+'?pin='+encodeURIComponent(S.cfg.pin)+incQ);
     if(!j.ok)return setStatus('Failed: '+(j.error||'wrong PIN'));
     kmN=0;
-    const busy=S.cfg.pulled&&S.cfg.dirty; // edited while loading: keep local, send it instead
+    // v30: the Sheet was restored from a backup since this device last loaded: replace everything from the Sheet, keep nothing of the old data
+    const rid=String(j.rid||''),rest=!!S.cfg.pulled&&String(S.cfg.rid||'')!==rid;
+    if(rest)S.cfg.dirty=0;
+    const busy=!rest&&S.cfg.pulled&&S.cfg.dirty; // edited while loading: keep local, send it instead
     let kept=0;
     if(!busy){
       emptied=[];
       const srvTab={};
-      for(const k in SHEET){const d=j.data[SHEET[k]];if(d&&(newTab(SHEET[k],d)||lostTab(SHEET[k],d))){if(!newTab(SHEET[k],d))emptied.push(SHEET[k]);kept++;srvTab[SHEET[k]]=d.map(normRow);continue}if(d){const km0=kmN;S[k]=keepMissing(d.map(normRow),S[k]);if(kmN>km0)srvTab[SHEET[k]]=d.map(normRow)}}
+      for(const k in SHEET){const d=j.data[SHEET[k]];if(rest){if(d)S[k]=d.map(normRow);continue}if(d&&(newTab(SHEET[k],d)||lostTab(SHEET[k],d))){if(!newTab(SHEET[k],d))emptied.push(SHEET[k]);kept++;srvTab[SHEET[k]]=d.map(normRow);continue}if(d){const km0=kmN;S[k]=keepMissing(d.map(normRow),S[k]);if(kmN>km0)srvTab[SHEET[k]]=d.map(normRow)}}
       S.cfg.tabs=Object.keys(j.data);if(kept)kmN++;
       S.tx.forEach(t=>{t.jenis=t.jenis==='Masuk'?'Income':t.jenis==='Keluar'?'Expense':t.jenis});
-      S.cfg.pulled=1;S.cfg.dirty=0;setBase(j.ver);Object.assign(S.base,srvTab); // base = what the Sheet has
+      S.cfg.pulled=1;S.cfg.dirty=0;S.cfg.rid=rid;if(rest)S.cfg.stokAt=0;setBase(j.ver);Object.assign(S.base,srvTab); // base = what the Sheet has
 
     }
     applyPos(j);
@@ -2084,16 +2089,21 @@ function vTask(){
 let sx=null;
 $('#app').addEventListener('touchstart',e=>{sx=(tab==='task'||tab==='prod')&&e.target.closest('.board')?e.touches[0].clientX:null},{passive:true});
 $('#app').addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>60&&window.innerWidth<700){if(tab==='prod'){const o=['purch','manu','supp'],i=o.indexOf(pt)+(dx<0?1:-1);if(i>=0&&i<o.length){pt=o[i];render()}}else{const i=DIVS.indexOf(curDiv())+(dx<0?1:-1);if(i>=0&&i<DIVS.length){rd=DIVS[i];render()}}}},{passive:true});
+let sv='data';
 function vSet(){
-  setTimeout(devLoad,0);
-  return `<h1>Settings</h1><div class="card"><div class="f"><label>Google Apps Script Web App URL</label><input id="cu" value="${esc(S.cfg.url)}" placeholder="https://script.google.com/macros/s/…/exec"></div>
+  setTimeout(()=>{if(sv==='dev')devLoad();if(sv==='bk'&&!BK.list)bkLoad()},0);
+  const SIC2={data:'<ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6M4.5 11.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/>',dev:'<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M10.5 17.5h3"/>',bk:'<path d="M12 7.5V12l3 2"/><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4.5v4h4"/>'},SN2={data:'Data',dev:'Device',bk:'Back up & Restore'};
+  const seg=`<div class="segrow"><div class="seg ico">${['data','dev','bk'].map(k=>`<button class="${sv===k?'on':''}" title="${SN2[k]}" aria-label="${SN2[k]}" onclick="sv='${k}';render()"><svg viewBox="0 0 24 24">${SIC2[k]}</svg></button>`).join('')}</div></div>`;
+  const head=`<h1>Settings<span class="h1s">${SN2[sv]}</span></h1>`+seg;
+  if(sv==='dev')return head+`<div class="card" id="devCard">${devHtml()}</div>`;
+  if(sv==='bk')return head+`<div class="card" id="bkCard">${bkHtml()}</div>`;
+  return head+`<div class="card"><div class="f"><label>Google Apps Script Web App URL</label><input id="cu" value="${esc(S.cfg.url)}" placeholder="https://script.google.com/macros/s/…/exec"></div>
   <div class="f"><label>Access PIN</label><input id="cp" type="password" value="${esc(S.cfg.pin)}"></div><div class="lbl" style="margin:-4px 6px 10px">This PIN also unlocks the dashboard on this device.</div>
   <div class="f"><label>Website catalog URL (Apps Script, for Marketing › Website)</label><input id="cw" value="${esc(S.cfg.catUrl||'')}" placeholder="https://script.google.com/macros/s/…/exec"></div>
   <div class="f"><label>Website catalog password (empty = same as the Access PIN)</label><input id="cwp" type="password" value="${esc(S.cfg.catPass||'')}"></div><div class="lbl" style="margin:-4px 6px 10px">Must match ADMIN_PASSWORD of the catalog script. It is separate from the dashboard script, so the cashier tablets are not affected.</div>
   <button class="btn" onclick="saveCfg()">Save settings</button></div>
   <div class="card"><button class="btn sec" onclick="pushSheets()">Send data to Sheets</button><button class="btn sec" onclick="pullSheets()">Load data from Sheets</button><div id="st">${esc(status)}</div></div>
   <div class="card"><button class="btn sec" onclick="backup()">Download backup (JSON)</button></div>
-  <div class="card" id="devCard">${devHtml()}</div>
   <div class="lbl" style="padding:0 6px">Changes sync to Sheets automatically once the URL and PIN are set. Store data (sales, stock, attendance) comes from the store tablet (POS) through the same Sheet.</div>`;
 }
 
@@ -2132,7 +2142,7 @@ function devModal(){let m=$('#pdm');if(!DEV.rs){if(m)m.remove();return}
   if(!m){m=document.createElement('div');m.id='pdm';m.className='pdm';document.body.appendChild(m)}
   if(m.contains(document.activeElement)&&document.activeElement.id==='pdw')return;
   m.innerHTML='<div class="pdmc" role="dialog" aria-modal="true">'+devPanel()+'</div>';const i=m.querySelector('#pdw');if(i&&!DEV.wait)i.focus()}
-function devPaint(){devModal();const c=$('#devCard');if(!c)return;c.innerHTML=devHtml()}
+function devPaint(){devModal();const c=$('#devCard');if(c)c.innerHTML=devHtml();const k=$('#bkCard');if(k)k.innerHTML=bkHtml()}
 function devCounts(){const p=S.pos||{};return {stok:(p.stok||[]).length,shift:(p.shift||[]).length,audit:(p.audit||[]).length}}
 
 function devHtml(){
@@ -2147,13 +2157,63 @@ function devHtml(){
     h+=D.map(g=>'<div class="pdbox"><div class="pdbt">Dashboard</div><div class="pdind">'+rows(g)+'</div></div>').join('');
     if(Pg.length)h+='<div class="pdbox"><div class="pdbt">POS</div>'+Pg.map(g=>'<div class="pdg">'+esc(g.t)+'</div><div class="pdind">'+rows(g)+'</div>').join('')+'</div>'}
   h+='<div class="lbl pdn">A revoked device has to enter the PIN again before it can sync. Revoke a lost or old tablet.</div>';
-  h+='<div class="pdt" style="margin-top:18px">Start fresh</div><div class="lbl pdn">Erases the POS history of all stores, on every tablet and in the Sheet: stock moves, receipts, shifts, attendance and audit marks. Products, staff and stores stay. Everything is copied first into the Sheet tabs “Cadangan POS …” (only the last copy is kept).</div>';
+  h+='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px"><div class="pdt" style="margin:0">Start fresh</div>'+(DEV.rs?'':'<button class="pdx pdb" style="background:var(--red);color:#fff;margin:0" onclick="devFresh(1)">Start fresh…</button>')+'</div><div class="lbl pdn">Erases the POS history of all stores, on every tablet and in the Sheet: stock moves, receipts, shifts, attendance and audit marks. Products, staff and stores stay. Everything is copied first into the Sheet tabs “Cadangan POS …” (only the last copy is kept).</div>';
   if(DEV.msg)h+='<div class="pdok">'+esc(DEV.msg)+'</div>';
-  if(!DEV.rs)h+='<button class="btn del pdb" onclick="devFresh(1)">Start fresh…</button>';
   return h;
 }
-function devPanel(){let h='';{const c=devCounts();h+='<div class="pdw"><b style="font-size:17px">Start fresh: erase ALL stores?</b><div class="lbl">About '+c.stok+' stock moves, '+c.shift+' shifts and '+c.audit+' audit marks (as last loaded), plus all receipts and attendance.</div><div class="lbl neg" style="margin-top:6px">Close every open shift first: sales of a running shift are erased too.</div><div class="f" style="margin:12px 0 8px"><label>Enter the Access PIN to confirm</label><input id="pdw" type="password" autocomplete="off" oninput="devWord()" onkeydown="if(event.key===\'Enter\')devFresh(2)" placeholder="PIN"></div>'+(DEV.err?'<div class="lbl neg" style="margin-bottom:8px">'+esc(DEV.err)+'</div>':'')+'<button class="btn pdgo" id="pdgo" disabled onclick="devFresh(2)">'+(DEV.wait?'Backing up and erasing…':'Back up, then erase')+'</button><button class="btn sec" style="margin-top:8px" onclick="devFresh(0)">Cancel</button></div>'}
+function devPanel(){if(DEV.rs===2)return bkPanel();let h='';{const c=devCounts();h+='<div class="pdw"><b style="font-size:17px">Start fresh: erase ALL stores?</b><div class="lbl">About '+c.stok+' stock moves, '+c.shift+' shifts and '+c.audit+' audit marks (as last loaded), plus all receipts and attendance.</div><div class="lbl neg" style="margin-top:6px">Close every open shift first: sales of a running shift are erased too.</div><div class="f" style="margin:12px 0 8px"><label>Enter the Access PIN to confirm</label><input id="pdw" type="password" autocomplete="off" oninput="devWord()" onkeydown="if(event.key===\'Enter\')devFresh(2)" placeholder="PIN"></div>'+(DEV.err?'<div class="lbl neg" style="margin-bottom:8px">'+esc(DEV.err)+'</div>':'')+'<button class="btn pdgo" id="pdgo" disabled onclick="devFresh(2)">'+(DEV.wait?'Backing up and erasing…':'Back up, then erase')+'</button><button class="btn sec" style="margin-top:8px" onclick="devFresh(0)">Cancel</button></div>'}
   return h;
+}
+
+// ---- Settings: backups + Restore (owner 2026-12-20, Code.gs v30). Every night the Sheet is copied into a Drive folder; Restore puts a copy back. ----
+const BK={open:false,sel:'',list:null,folder:'',busy:false,all:false,pick:'',wait:false,err:'',msg:'',nb:false};
+async function bkLoad(){
+  if(!devOn()||S.cfg.codeOld||BK.busy)return;
+  BK.busy=true;BK.err='';devPaint();
+  try{const j=await devApi('bkList');if(!j||!j.ok||!Array.isArray(j.items))throw new Error(j&&j.error?j.error:'Update Code.gs first');BK.list=j.items;BK.folder=j.folder||''}
+  catch(e){BK.err=String(e.message||e)}
+  BK.busy=false;devPaint();
+}
+function bkAgo(t){const d=new Date(t);return d.getDate()+' '+d.toLocaleDateString('en-GB',{month:'short'})+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function bkLine(x){const d=new Date(x.at),z=n=>String(n).padStart(2,'0');return esc(d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()))+', <span class="bkt">'+z(d.getHours())+':'+z(d.getMinutes())+'</span> - '+esc(BKN[x.kind]||x.kind)}
+function bkTog(){BK.open=!BK.open;devPaint()}
+function bkPick(id){BK.sel=id;BK.open=false;devPaint()}
+addEventListener('click',e=>{if(BK.open&&!e.target.closest('.bkdd')){BK.open=false;devPaint()}});
+const BKN={'harian':'Daily','bulanan':'Month start','sebelum restore':'Before restore'};
+function bkHtml(){
+  const T='<div class="pdt">Back up</div>';
+  if(!devOn())return T+'<div class="lbl pdn">Connect Google Sheets first (Data tab: URL and PIN).</div>';
+  if(S.cfg.codeOld)return T+'<div class="lbl pdn neg">Update Code.gs (v'+NEED_CODE+') first, see the notice at the top of the page.</div>';
+  const L=BK.list,row='display:flex;align-items:center;gap:12px';
+  let h=T+'<div style="'+row+'"><div class="lbl pdn" style="flex:1;min-width:0;margin:0">Every night around 02:00 the whole Sheet is copied to the Drive folder “Cadangan WISMIR”: the last 30 daily copies and 12 month-start copies. '+(BK.folder?'<a href="'+esc(BK.folder)+'" target="_blank" rel="noopener" style="color:var(--red);font-weight:600">Open Drive folder ↗</a>':'')+'</div><button class="pdx" id="bkNowBtn" onclick="bkNow()">'+(BK.nb?'Backing up…':'Back up now')+'</button></div>';
+  if(BK.msg)h+='<div class="pdok" style="margin-top:10px">'+esc(BK.msg)+'</div>';
+  if(BK.err)h+='<div class="lbl neg pdn" style="margin-top:10px">'+esc(BK.err)+'</div>';
+  h+='<div class="pdt" style="margin-top:22px;border-top:1px solid var(--line);padding-top:16px">Restore</div><div class="lbl pdn">Puts the whole Sheet back to the chosen moment (products, finance, stock, receipts, shifts). A safety copy “Before restore” is made first. Do it only when the stores are closed.</div>';
+  if(!L)return h+(BK.busy?'<div class="lbl pdn">Loading…</div>':'');
+  if(!L.length)return h+'<div class="lbl pdn">No backup yet. In the Sheet: menu WISMIR › Cadangan: aktifkan tiap malam, or tap “Back up now”.</div>';
+  if(!L.some(x=>x.id===BK.sel))BK.sel=L[0].id;
+  h+='<div style="'+row+';align-items:flex-start;margin-top:8px"><div class="bkdd" id="bkSel"><button type="button" class="bkb" onclick="bkTog()" aria-haspopup="listbox" aria-expanded="'+(BK.open?'true':'false')+'" aria-label="Choose a backup"><span>'+bkLine(L.find(x=>x.id===BK.sel))+'</span><svg viewBox="0 0 12 8"><path d="M1 1.5l5 5 5-5"/></svg></button>'+(BK.open?'<div class="bkl" role="listbox">'+L.map(x=>'<button type="button" role="option" class="bko'+(x.id===BK.sel?' on':'')+'" data-id="'+esc(x.id)+'" onclick="bkPick(this.dataset.id)">'+bkLine(x)+'</button>').join('')+'</div>':'')+'</div>'+'<button class="pdx" style="margin-top:7px" id="bkRestoreBtn" onclick="bkAsk(BK.sel)">Restore</button></div><div class="lbl pdn" style="margin-top:6px">'+L.length+' backups in the folder.</div>';
+  return h;
+}
+function bkAsk(id){BK.pick=id;BK.err='';DEV.rs=2;DEV.err='';devPaint();const i=$('#pdw');if(i)i.focus()}
+function bkPanel(){const x=(BK.list||[]).find(y=>y.id===BK.pick)||{label:'',kind:'',at:0};
+  return '<div class="pdw"><b style="font-size:17px">Restore “'+esc(x.label)+'” ('+esc(BKN[x.kind]||'')+')?</b><div class="lbl" style="margin-top:6px">Saved '+esc(bkAgo(x.at))+'. The whole Sheet goes back to that moment: products, finance, stock moves, receipts, shifts, audit.</div><div class="lbl neg" style="margin-top:6px">Everything entered after that moment is replaced. Close every open shift first. Sales a tablet has not sent yet are not sent afterwards.</div><div class="lbl" style="margin-top:6px">A safety copy “Before restore” is made first, so you can undo this by restoring it. Tablets and other devices reload by themselves.</div><div class="f" style="margin:12px 0 8px"><label>Enter the Access PIN to confirm</label><input id="pdw" type="password" autocomplete="off" oninput="devWord()" onkeydown="if(event.key===\'Enter\')bkGo()" placeholder="PIN"></div>'+(DEV.err?'<div class="lbl neg" style="margin-bottom:8px">'+esc(DEV.err)+'</div>':'')+'<button class="btn pdgo" id="pdgo" disabled onclick="bkGo()">'+(DEV.wait?'Restoring… do not close this page':'Restore')+'</button><button class="btn sec" style="margin-top:8px" onclick="devFresh(0)">Cancel</button></div>'}
+async function bkNow(){if(BK.nb)return;BK.nb=true;BK.err='';BK.msg='';devPaint();
+  try{const j=await devApi('bkNow');if(!j||!j.ok)throw new Error(j&&j.error?j.error:'Update Code.gs first');BK.msg='Backup saved.'}catch(e){BK.err=String(e.message||e)}
+  BK.nb=false;await bkLoad()}
+async function bkGo(){
+  const pv=$('#pdw').value||'';if(DEV.wait||!pv)return;
+  const ae=document.activeElement;if(ae&&ae.id==='pdw')ae.blur();
+  const want=window.__devApi?'1234':S.cfg.pin;
+  if(want&&pv!==want){DEV.err='Wrong PIN. Nothing was restored.';devPaint();return}
+  DEV.wait=true;DEV.err='';devPaint();
+  try{
+    const j=await devApi('bkRestore',{confirmPin:pv,fileId:BK.pick});
+    if(!j||!j.ok||!j.restored)throw new Error((j&&j.error)||'Refused by the server');
+    BK.msg='Restored “'+j.restored.replace(/^WISMIR · /,'')+'”. A safety copy was saved as “'+String(j.safety||'').replace(/^WISMIR · /,'')+'”. Tablets reload on their next sync.';DEV.rs=0;
+    S.cfg.rid='!';S.cfg.dirty=0;if(!window.__devApi)pullSheets();BK.pick=''
+  }catch(e){DEV.err=String(e.message||e)}
+  DEV.wait=false;devPaint();if(!DEV.err)bkLoad();
 }
 function devWord(){const b=$('#pdgo');if(b)b.disabled=DEV.wait||!($('#pdw').value||'')}
 async function devRevoke(h){

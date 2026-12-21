@@ -150,6 +150,111 @@ function backupPosTabs() {
   });
   return counts;
 }
+
+// ---- v30: cadangan harian Sheet + Restore (owner 2026-12-20) ----
+// Salinan lengkap Sheet (makeCopy) ke folder Drive "Cadangan WISMIR". Nama: "WISMIR · harian · 2026-12-21", "WISMIR · bulanan · 2026-12",
+// "WISMIR · sebelum restore · 2026-12-21 10:30". Simpan 30 harian + 12 bulanan (awal bulan) + 5 "sebelum restore". Yang lebih lama ke Sampah Drive.
+// Setiap salinan diberi tab "_meta" (hanya di salinan): bulan tutup buku, versi data, epoch.
+const BK_NAME = 'Cadangan WISMIR', BK_KEEP = { 'harian': 30, 'bulanan': 12, 'sebelum restore': 5 };
+function bkFolder() {
+  const P = P_(); let f = null;
+  const id = P.getProperty('bkFolder');
+  if (id) { try { f = DriveApp.getFolderById(id); if (f.isTrashed()) f = null; } catch (e) { f = null; } }
+  if (!f) { const it = DriveApp.getFoldersByName(BK_NAME); f = it.hasNext() ? it.next() : DriveApp.createFolder(BK_NAME); P.setProperty('bkFolder', f.getId()); }
+  return f;
+}
+function bkNow(fmt) { return Utilities.formatDate(new Date(), 'Asia/Jakarta', fmt); }
+function bkMake(kind, stamp) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet(), folder = bkFolder(), name = 'WISMIR · ' + kind + ' · ' + stamp;
+  const old = folder.getFilesByName(name); while (old.hasNext()) old.next().setTrashed(true); // dua kali dalam sehari = yang baru menggantikan
+  const file = DriveApp.getFileById(ss.getId()).makeCopy(name, folder);
+  const m = SpreadsheetApp.openById(file.getId()).insertSheet('_meta');
+  m.getRange(1, 1, 5, 2).setNumberFormat('@').setValues([['bukuTutup', bukuTutupTo()], ['dashVer', dashVer()], ['posEpoch', posEpoch()], ['dibuat', new Date().toISOString()], ['jenis', kind]]);
+  return file;
+}
+function bkList() {
+  const it = bkFolder().getFiles(), l = [];
+  while (it.hasNext()) {
+    const f = it.next(), m = /^WISMIR · (harian|bulanan|sebelum restore) · (.+)$/.exec(f.getName());
+    if (m) l.push({ id: f.getId(), name: f.getName(), kind: m[1], label: m[2], at: f.getDateCreated().getTime() });
+  }
+  return l.sort(function (a, b) { return b.at - a.at; });
+}
+function bkPrune() {
+  const l = bkList(); let gone = 0;
+  Object.keys(BK_KEEP).forEach(function (k) {
+    l.filter(function (x) { return x.kind === k; }).slice(BK_KEEP[k]).forEach(function (x) { DriveApp.getFileById(x.id).setTrashed(true); gone++; });
+  });
+  return gone;
+}
+// Cadangan harian (dan awal bulan). Dipegang bersama kunci skrip supaya tidak menyalin saat dashboard setengah menyimpan.
+function bkRun(held) { // held = pemanggil (doPost) sudah memegang kunci skrip
+  const lock = LockService.getScriptLock();
+  if (!held) lock.waitLock(30000);
+  try {
+    const day = bkNow('yyyy-MM-dd');
+    bkMake('harian', day);
+    if (day.slice(8) === '01') bkMake('bulanan', day.slice(0, 7));
+    return { ok: true, day: day, trashed: bkPrune() };
+  } finally { if (!held) lock.releaseLock(); }
+}
+function bkOtomatis() {
+  try { bkRun(); } catch (e) { try { tgSend('⚠️ WISMIR: cadangan harian GAGAL: ' + e + '. Cek menu WISMIR > Cadangan.'); } catch (x) {} }
+}
+function bkJadwal() {
+  bkHentikan(true);
+  bkFolder();
+  ScriptApp.newTrigger('bkOtomatis').timeBased().everyDays(1).atHour(2).inTimezone('Asia/Jakarta').create();
+  tell('Aktif: tiap malam sekitar jam 02.00 WIB Sheet disalin ke folder Drive "' + BK_NAME + '" (30 harian + 12 awal bulan). Saat pertama kali, Google minta izin Drive: pilih Izinkan. Folder: ' + bkFolder().getUrl());
+}
+function bkHentikan(quiet) {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'bkOtomatis') ScriptApp.deleteTrigger(t); });
+  if (quiet !== true) tell('Jadwal cadangan harian dihentikan.');
+}
+function bkSekarang() { const r = bkRun(); tell('Cadangan hari ini selesai (' + r.day + '). Folder: ' + bkFolder().getUrl()); }
+function bkLink() { tell('Folder cadangan: ' + bkFolder().getUrl()); }
+
+// Salin satu tab dari salinan ke Sheet ini: tulis dulu (format teks lebih dulu), baru kosongkan sisa baris/kolom lama.
+function bkCopyTab(src, name) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const dst = ss.getSheetByName(name) || ss.insertSheet(name);
+  const r = src.getLastRow(), c = src.getLastColumn();
+  for (let a = 1; r > 0 && c > 0 && a <= r; a += 4000) {
+    const n = Math.min(4000, r - a + 1), sr = src.getRange(a, 1, n, c), dr = dst.getRange(a, 1, n, c);
+    dr.setNumberFormats(sr.getNumberFormats());
+    dr.setValues(sr.getValues());
+  }
+  const lr = dst.getLastRow(), lc = dst.getLastColumn();
+  if (lr > r) dst.getRange(r + 1, 1, lr - r, Math.max(lc, 1)).clearContent();
+  if (lc > c && r > 0) dst.getRange(1, c + 1, Math.min(r, lr), lc - c).clearContent();
+}
+// Restore: ganti semua tab data dengan isi salinan. Dipanggil di dalam kunci skrip (doPost). PIN sudah dicek oleh pemanggil.
+function bkRestore(item) {
+  const src = SpreadsheetApp.openById(item.id), meta = src.getSheetByName('_meta');
+  if (!meta) return { ok: false, error: 'Salinan ini tidak punya penanda cadangan. Hanya salinan buatan sistem cadangan yang bisa dipulihkan.' };
+  const mv = {}; meta.getDataRange().getValues().forEach(function (r) { mv[String(r[0])] = r[1] == null ? '' : String(r[1]); });
+  let pre;
+  try { pre = bkMake('sebelum restore', bkNow('yyyy-MM-dd HH:mm')); } catch (e) { return { ok: false, error: 'Salinan pengaman gagal dibuat, restore dibatalkan (tidak ada yang berubah): ' + e }; }
+  const have = {};
+  src.getSheets().forEach(function (sh) {
+    const n = sh.getName();
+    if (n === '_meta' || n.indexOf('Cadangan ') === 0) return;
+    have[n] = 1; bkCopyTab(sh, n);
+  });
+  Object.keys(HEADERS).concat(Object.keys(POS)).forEach(function (n) { // tab yang belum ada di salinan lama: dikosongkan, judul kolom tetap
+    if (have[n]) return;
+    const sh = sheetFor(n);
+    if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, colsFor(n).length).clearContent();
+  });
+  const P = P_(), id = String(Date.now());
+  if (mv.bukuTutup) P.setProperty('bukuTutup', mv.bukuTutup); else P.deleteProperty('bukuTutup');
+  P.setProperty('dashVer', id); P.setProperty('posEpoch', id); P.setProperty('restoreId', id);
+  SpreadsheetApp.flush();
+  try { tgSend('⚠️ WISMIR: Sheet dikembalikan dari cadangan "' + item.name + '". Salinan pengaman sebelum restore: "' + pre.getName() + '". Dashboard dan tablet memuat ulang data otomatis.'); } catch (e) {}
+  return { ok: true, restored: item.name, safety: pre.getName(), rid: id };
+}
+function restoreId() { return P_().getProperty('restoreId') || ''; }
+
 function perangkatMenu() {
   const ui = SpreadsheetApp.getUi(), l = devList();
   if (!l.length) { ui.alert('Belum ada perangkat terdaftar. Perangkat mendaftar sendiri saat PIN dimasukkan di pengaturan dashboard atau tablet.'); return; }
@@ -189,6 +294,10 @@ function onOpen() {
     .addItem('Telegram: hentikan kirim otomatis', 'tgUnschedule')
     .addItem('Notif konten mingguan: aktifkan (Minggu/Senin jam 7)', 'kontenNotifJadwal')
     .addItem('Notif konten mingguan: hentikan', 'kontenNotifHentikan')
+    .addItem('Cadangan: jalankan sekarang', 'bkSekarang')
+    .addItem('Cadangan: aktifkan tiap malam (jam 02.00)', 'bkJadwal')
+    .addItem('Cadangan: hentikan jadwal', 'bkHentikan')
+    .addItem('Cadangan: tampilkan link folder', 'bkLink')
     .addItem('Tutup buku: cek dulu (tidak mengubah apa pun)', 'tbCek')
     .addItem('Tutup buku: jalankan untuk bulan lalu', 'tbJalan')
     .addItem('Tutup buku: aktifkan jadwal (tiap tgl 5 jam 02.00)', 'tbJadwal')
@@ -240,7 +349,9 @@ function setup() {
 // v28 (owner 2026-12-19): kunci perangkat. Tiap perangkat memasukkan PIN sekali, lalu dapat token acak panjang (disimpan di perangkat,
 // di sini hanya hash-nya) dan memakai token itu untuk sync. PIN salah 5x dalam 15 menit = pendaftaran / PIN terkunci 15 menit (perangkat
 // terdaftar tidak terganggu) + notif Telegram. Menu WISMIR: Perangkat (cabut), Buka kunci, Matikan PIN lama.
-const CODE_VERSION = 29;
+// v30 (owner 2026-12-20): cadangan Sheet harian ke folder Drive + Restore dari dashboard (Settings). Restore menaikkan nomor data (restoreId + posEpoch):
+// dashboard dan tablet yang melihat nomor baru membuang data lokal lama dan memuat ulang dari Sheet.
+const CODE_VERSION = 30;
 
 function dashVer() { return PropertiesService.getScriptProperties().getProperty('dashVer') || '0'; }
 // Penanda "Mulai baru" POS: berubah saat riwayat POS dikosongkan, supaya semua tablet ikut membersihkan datanya.
@@ -417,7 +528,7 @@ function doGet(e) {
       // v24: tablet versi lama (tanpa pv) tidak mengerti rekap tutup buku: rekapnya tidak dikirim, jadi tablet itu tetap
       // memakai rincian miliknya sendiri (konsisten) sampai aplikasinya diperbarui. Tablet baru membuang rincian dan menarik rekap.
       if (!p.pv && data['POS Stok']) data['POS Stok'] = data['POS Stok'].filter(function (r) { return String(r.id).indexOf('TB-') !== 0; });
-      return out({ ok: true, v: CODE_VERSION, now: Date.now(), epoch: posEpoch(), closedTo: bukuTutupTo(), data: data });
+      return out({ ok: true, v: CODE_VERSION, now: Date.now(), epoch: posEpoch(), closedTo: bukuTutupTo(), rid: restoreId(), data: data });
     }
     // Dashboard: semua tab dashboard + ringkasan POS (tanpa detail struk supaya ringan)
     // v25 (owner 2026-12-11, "dashboard lama dibuka"): POS Stok adalah tab terbesar. Kalau perangkat punya salinan dan penanda yang sama
@@ -435,7 +546,7 @@ function doGet(e) {
     data['POS Stok'] = sInc ? readSheet('POS Stok', sSince) : readSheet('POS Stok');
     try { data['POS Harian'] = posDaily(); } catch (e) { data['POS Harian'] = []; }
     try { data['POS Produk Bulan'] = posProd(prodFrom); } catch (e) { data['POS Produk Bulan'] = []; } // v19: rupiah per produk per bulan per toko // tidak boleh menggagalkan muat dashboard // v12: penjualan per hari per shift (struk, 40 hari terakhir) untuk Overview
-    return out({ ok: true, v: CODE_VERSION, ver: dashVer(), stok: { key: sKey, now: sNow, inc: sInc }, incAll: incAll, prodFrom: prodFrom, data: data });
+    return out({ ok: true, v: CODE_VERSION, ver: dashVer(), rid: restoreId(), stok: { key: sKey, now: sNow, inc: sInc }, incAll: incAll, prodFrom: prodFrom, data: data });
   } catch (err) {
     return out({ ok: false, error: String(err) });
   } finally {
@@ -470,6 +581,19 @@ function doPost(e) {
       return out({ ok: true });
     }
 
+
+    // v30: cadangan + restore (Settings dashboard)
+    if (body.action === 'bkList') return out({ ok: true, items: bkList(), folder: bkFolder().getUrl(), v: CODE_VERSION });
+    if (body.action === 'bkNow') { try { return out(bkRun(true)); } catch (e) { return out({ ok: false, error: 'Cadangan gagal: ' + e }); } }
+    if (body.action === 'bkRestore') {
+      if (body.confirmPin === undefined) return out({ ok: false, error: 'Restore butuh PIN.' });
+      const bp = pinCheck(body.confirmPin);
+      if (bp) return out(bp);
+      const item = bkList().filter(function (x) { return x.id === body.fileId; })[0];
+      if (!item) return out({ ok: false, error: 'Salinan tidak ditemukan di folder cadangan.' });
+      try { return out(bkRestore(item)); } catch (e) { return out({ ok: false, error: 'Restore gagal di tengah jalan: ' + e + '. Pulihkan lagi dari salinan "sebelum restore" di folder cadangan.' }); }
+    }
+
     if (body.action === 'resetPos') {
       // "Mulai baru" (v29: tombolnya di dashboard, Settings): wajib PIN Sheet (confirmPin, ikut kunci 5x salah), salin dulu semua tab POS
       // ke 'Cadangan <tab>' (hanya salinan terakhir), lalu kosongkan semua tab POS. Tab dashboard tidak disentuh.
@@ -493,6 +617,8 @@ function doPost(e) {
     }
 
     if (body.action === 'upsert') {
+      // v30: a tablet that has not yet heard about a Mulai baru / restore (its epoch is old) must not push its old data over the new Sheet: it pulls first.
+      if (body.epoch !== undefined && String(body.epoch) !== posEpoch()) return out({ ok: false, staleEpoch: true, epoch: posEpoch() });
       // Dari POS: tambah baris baru / perbarui baris dengan id yang sama
       const rows = body.rows || {};
       // v24: bulan yang sudah ditutup buku terkunci: baris POS Stok bertanggal di bulan itu ditolak (jumlahnya dikembalikan di 'locked').
@@ -513,6 +639,7 @@ function doPost(e) {
 
     // Dari Dashboard: tulis ulang tab dashboard saja. Tab POS tidak pernah disentuh di sini.
     // Perangkat lain sudah menyimpan sejak perangkat ini terakhir memuat data: tolak, perangkat ini akan menggabungkan dulu.
+    if (typeof body.rid === 'string' && body.rid !== restoreId()) return out({ ok: false, restored: true, rid: restoreId() }); // data dikembalikan dari cadangan sejak perangkat ini memuat: jangan timpa
     if (typeof body.base === 'string' && body.base !== dashVer()) return out({ ok: false, conflict: true, ver: dashVer() });
     // Semua baris disiapkan dulu; kalau ada yang gagal, belum ada tab yang disentuh.
     const todo = Object.keys(HEADERS).filter(function (n) { return body.data && body.data[n]; }) // tab yang tidak dikirim tidak dikosongkan

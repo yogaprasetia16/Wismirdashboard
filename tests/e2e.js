@@ -102,7 +102,7 @@ ok(await D.evaluate(()=>{addProduct();const k=[...document.querySelectorAll('#sh
  await until(()=>Bt.evaluate(()=>window.__wismir.S.shifts.length>0&&window.__wismir.S.moves.length>0),10000,'tablet B has history');
  ok((await rows('POS Kasir')).length>0,'before: POS tabs in the Sheet have trial rows');
  // v29: "Mulai baru" now lives in the dashboard (Settings): wrong PIN refused, right PIN backs up then erases
- await D.evaluate(()=>{tab='set';render()});await D.click('.pdb');
+ await D.evaluate(()=>{tab='set';sv='dev';render()});await D.click('.pdb');
  await D.fill('#pdw','0000');await D.click('#pdgo');await D.waitForTimeout(500);
  ok((await rows('POS Kasir')).length>0,'wrong PIN: nothing erased');
  await D.fill('#pdw','9999');await D.click('#pdgo');

@@ -12,7 +12,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  const reg=async n=>(await post({action:'register',pin:'9999',name:n})).tok;
  const tD=await reg('Dashboard · MacBook'),tA=await reg('POS Toko A · Tablet 1'),tB=await reg('POS Toko A');
  let r=await post({tok:tD,action:'devList'});
- ok(r.ok&&r.devs.length===3&&r.v===29&&r.devs.every(d=>d.h&&d.n&&d.at),'devList: 3 devices with hash, name, times, version 29');
+ ok(r.ok&&r.devs.length===3&&r.v===30&&r.devs.every(d=>d.h&&d.n&&d.at),'devList: 3 devices with hash, name, times, version 30');
  ok(!JSON.stringify(r).includes(tD),'devList never returns a key');
  const hB=r.devs.find(d=>d.n==='POS Toko A').h,hD=r.devs.find(d=>/MacBook/.test(d.n)).h;
  r=await post({tok:tD,action:'devRename',h:hB,n:'POS Toko A · iPad Pro'});ok(r.ok,'devRename');
@@ -40,7 +40,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   await D.goto(B+'/dashboard.html');await D.evaluate(()=>{tab='set';render()});
   await D.fill('#cu',U);await D.fill('#cp','9999');await D.evaluate(()=>saveCfg());
   await D.waitForFunction(()=>S.cfg.pulled===1&&S.cfg.tok,null,{timeout:15000});
-  await D.evaluate(()=>{tab='set';render()});await D.waitForSelector('.pdrow',{timeout:10000});
+  await D.evaluate(()=>{tab='set';sv='dev';render()});await D.waitForSelector('.pdrow',{timeout:10000});
   const g=await D.locator('.pdbt').allTextContents();
   ok(g.includes('Dashboard')&&g.includes('POS'),tag+'Dashboard and POS are separate boxes');
   ok(await D.locator('.pdme').count()===1,tag+'this device is tagged');
@@ -68,7 +68,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  }
  {// old Code.gs (version below 29): no device calls, a clear notice instead
   const ctx=await br.newContext({viewport:{width:1100,height:800}}),D=await ctx.newPage();D.on('pageerror',e=>errs.push(e.message));
-  await D.goto(B+'/dashboard.html');await D.evaluate(()=>{S.cfg.url='http://localhost:8765/exec';S.cfg.codeOld=true;window.__calls=0;const f=window.jfetch;tab='set';render()});
+  await D.goto(B+'/dashboard.html');await D.evaluate(()=>{S.cfg.url='http://localhost:8765/exec';S.cfg.codeOld=true;window.__calls=0;const f=window.jfetch;tab='set';sv='dev';render()});
   ok(/Update Code\.gs/.test(await D.locator('#devCard').textContent())&&await D.locator('.pdb').count()===0,'old Code.gs: notice, no Start fresh button');
   await ctx.close();}
  await br.close();
