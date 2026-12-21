@@ -76,10 +76,10 @@ const kasir=(id,shift,t)=>({id,tanggal:'2026-12-20',jam:'10:00',toko:'Toko A',sh
   ok(await D.locator('#bkCard >> text=Backups').count()>0&&await D.locator('.seg.ico button').count()===3&&/Back up/.test(await D.locator('.h1s').textContent()),tag+'Settings has 3 tabs (Data, Device, Back up & Restore) and this one shows Backups');
   await D.evaluate(()=>{sv='dev';render()});ok(await D.locator('#devCard').count()===1&&await D.locator('#bkCard').count()===0,tag+'Device tab shows devices only');await D.evaluate(()=>{sv='data';render()});ok(await D.locator('#cu').count()===1&&await D.locator('#devCard').count()===0,tag+'Data tab shows the URL / PIN form only');await D.evaluate(()=>{sv='bk';render()});await D.waitForSelector('#bkSel');
   ok(await D.locator('#bkCard a[href*="drive.google.com"]').count()===1,tag+'link to the Drive folder');
-  ok(await D.locator('#bkSel option').count()>=1,tag+'backups are in a dropdown');await D.click('#bkNowBtn');await D.waitForFunction(()=>/Backup saved/.test(document.querySelector('#bkCard').textContent),null,{timeout:10000});ok(true,tag+'Back up now works');
+  await D.click('#bkSel .bkb');ok(await D.locator('#bkSel .bko').count()>=1&&await D.locator('#bkSel .bkt').count()>=2,tag+'backups are in a dropdown, the time is small and faded');await D.click('#bkSel .bko >> nth=0');ok(await D.locator('#bkSel .bko').count()===0,tag+'choosing closes the list');await D.click('#bkNowBtn');await D.waitForFunction(()=>/Backup saved/.test(document.querySelector('#bkCard').textContent),null,{timeout:10000});ok(true,tag+'Back up now works');
   // restore the safety copy... pick a daily one instead: the first in the list
   const pre0=(await post({action:'bkList'})).items.find(x=>x.kind==='harian'&&/^WISMIR · harian · \d{4}-\d\d-\d\d$/.test(x.name)&&x.at>Date.now()-6e5);
-  await D.selectOption('#bkSel',pre0.id);await D.click('#bkRestoreBtn');
+  await D.evaluate(id=>bkPick(id),pre0.id);await D.click('#bkRestoreBtn');
   ok(await D.locator('#pdm .pdmc').isVisible()&&/Restore/.test(await D.locator('#pdm').textContent()),tag+'confirm is a centred pop up');
   ok(await D.locator('#pdgo').isDisabled(),tag+'button off until a PIN is typed');
   await D.fill('#pdw','0000');await D.click('#pdgo');await D.waitForSelector('#pdm .neg:has-text("Wrong PIN")');ok(true,tag+'wrong PIN refused on screen');

@@ -124,6 +124,7 @@ h2{font-size:17px;font-weight:700;margin:0;letter-spacing:-.01em}
 .pdbox{border:1px solid var(--line);border-radius:16px;padding:12px 14px 4px;margin:10px 0}.pdbt{font-weight:800;font-size:15px}.pdind{padding-left:16px}.pdg{font-weight:700;font-size:13.5px;margin:12px 0 0;color:var(--mute)}.pdbt+.pdg{margin-top:6px}.pdpen{border:0;background:none;color:var(--mute);font-size:15px;cursor:pointer;padding:0 6px}.pded{display:flex;gap:6px;align-items:center}.pded input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font:inherit;background:var(--card);color:var(--ink)}.pdx.fr{background:var(--red);color:#fff}
 .pdi{flex:1;min-width:0}.pdi b{font-size:14px}.pdme{margin-left:8px;font-size:11px;font-weight:700;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:1px 8px}
 .pdx{flex:none;border:1px solid var(--red);background:none;color:var(--red);border-radius:99px;padding:8px 14px;font-weight:600;font-size:13px;cursor:pointer}.pdx.arm{background:var(--red);color:#fff}
+.bkdd{position:relative;flex:1;min-width:0}.bkb{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;font:inherit;color:var(--ink);cursor:pointer}.bkb svg{width:12px;height:8px;flex:none;stroke:#888;fill:none;stroke-width:1.8;stroke-linecap:round}.bkl{margin-top:6px;border:1px solid var(--line);background:var(--card);border-radius:14px;max-height:240px;overflow:auto}.bko{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 14px;font:inherit;color:var(--ink);cursor:pointer;border-top:1px solid var(--line)}.bko:first-child{border-top:0}.bko.on{background:var(--seg)}.bkt{font-size:11px;color:var(--mute);opacity:.75;font-weight:400}
 .btn.pdb{background:var(--red);color:#fff;margin-bottom:10px}.pdw{border:1px solid var(--red);border-radius:16px;padding:14px;margin:6px 0 12px}.pdgo{background:var(--red)}.pdgo:disabled{opacity:.35;cursor:default}.pdok{background:var(--sec);border-radius:12px;padding:10px 12px;margin:6px 0 10px;font-size:13px}
 .card .btn+.btn{margin-top:10px}
 #st{font-size:13px;color:var(--mute);margin:8px 2px 0}
@@ -2165,7 +2166,7 @@ function devPanel(){if(DEV.rs===2)return bkPanel();let h='';{const c=devCounts()
 }
 
 // ---- Settings: backups + Restore (owner 2026-12-20, Code.gs v30). Every night the Sheet is copied into a Drive folder; Restore puts a copy back. ----
-const BK={sel:'',list:null,folder:'',busy:false,all:false,pick:'',wait:false,err:'',msg:'',nb:false};
+const BK={open:false,sel:'',list:null,folder:'',busy:false,all:false,pick:'',wait:false,err:'',msg:'',nb:false};
 async function bkLoad(){
   if(!devOn()||S.cfg.codeOld||BK.busy)return;
   BK.busy=true;BK.err='';devPaint();
@@ -2174,7 +2175,10 @@ async function bkLoad(){
   BK.busy=false;devPaint();
 }
 function bkAgo(t){const d=new Date(t);return d.getDate()+' '+d.toLocaleDateString('en-GB',{month:'short'})+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
-function bkOpt(t){const d=new Date(t),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+', '+z(d.getHours())+':'+z(d.getMinutes())}
+function bkLine(x){const d=new Date(x.at),z=n=>String(n).padStart(2,'0');return esc(d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()))+', <span class="bkt">'+z(d.getHours())+':'+z(d.getMinutes())+'</span> - '+esc(BKN[x.kind]||x.kind)}
+function bkTog(){BK.open=!BK.open;devPaint()}
+function bkPick(id){BK.sel=id;BK.open=false;devPaint()}
+addEventListener('click',e=>{if(BK.open&&!e.target.closest('.bkdd')){BK.open=false;devPaint()}});
 const BKN={'harian':'Daily','bulanan':'Month start','sebelum restore':'Before restore'};
 function bkHtml(){
   const T='<div class="pdt">Back up</div>';
@@ -2188,7 +2192,7 @@ function bkHtml(){
   if(!L)return h+(BK.busy?'<div class="lbl pdn">Loading…</div>':'');
   if(!L.length)return h+'<div class="lbl pdn">No backup yet. In the Sheet: menu WISMIR › Cadangan: aktifkan tiap malam, or tap “Back up now”.</div>';
   if(!L.some(x=>x.id===BK.sel))BK.sel=L[0].id;
-  h+='<div style="'+row+';margin-top:8px"><div class="f" style="flex:1;min-width:0;margin:0"><select id="bkSel" onchange="BK.sel=this.value" aria-label="Choose a backup">'+L.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===BK.sel?' selected':'')+'>'+esc(bkOpt(x.at))+' - '+esc(BKN[x.kind]||x.kind)+'</option>').join('')+'</select></div><button class="pdx" id="bkRestoreBtn" onclick="bkAsk(BK.sel)">Restore</button></div><div class="lbl pdn" style="margin-top:6px">'+L.length+' backups in the folder.</div>';
+  h+='<div style="'+row+';align-items:flex-start;margin-top:8px"><div class="bkdd" id="bkSel"><button type="button" class="bkb" onclick="bkTog()" aria-haspopup="listbox" aria-expanded="'+(BK.open?'true':'false')+'" aria-label="Choose a backup"><span>'+bkLine(L.find(x=>x.id===BK.sel))+'</span><svg viewBox="0 0 12 8"><path d="M1 1.5l5 5 5-5"/></svg></button>'+(BK.open?'<div class="bkl" role="listbox">'+L.map(x=>'<button type="button" role="option" class="bko'+(x.id===BK.sel?' on':'')+'" data-id="'+esc(x.id)+'" onclick="bkPick(this.dataset.id)">'+bkLine(x)+'</button>').join('')+'</div>':'')+'</div>'+'<button class="pdx" style="margin-top:7px" id="bkRestoreBtn" onclick="bkAsk(BK.sel)">Restore</button></div><div class="lbl pdn" style="margin-top:6px">'+L.length+' backups in the folder.</div>';
   return h;
 }
 function bkAsk(id){BK.pick=id;BK.err='';DEV.rs=2;DEV.err='';devPaint();const i=$('#pdw');if(i)i.focus()}
