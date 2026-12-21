@@ -64,5 +64,6 @@ start; run "POS printer auto-connect" node pos_autoconnect.js
 start; run "Marketing › Website: manage the wismir.id catalog" node web_catalog.js
 start; run "Marketing › Content (ideas, photos, prompt + text, week filter) + Staff store + POS shift list per store" node content_tab.js
 run "Weekly content Telegram notice (Code.gs kontenNotifCek, no server needed)" node content_notif.js
+start; run "Daily sales recap to Telegram (Code.gs rekapBuat)" node daily_recap.js
 stop
 echo; [ $fails -eq 0 ] && echo "EVERYTHING PASSED" || echo "$fails SUITE(S) FAILED"; exit $fails

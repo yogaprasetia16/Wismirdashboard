@@ -294,6 +294,9 @@ function onOpen() {
     .addItem('Telegram: hentikan kirim otomatis', 'tgUnschedule')
     .addItem('Notif konten mingguan: aktifkan (Minggu/Senin jam 7)', 'kontenNotifJadwal')
     .addItem('Notif konten mingguan: hentikan', 'kontenNotifHentikan')
+    .addItem('Rekap penjualan harian: kirim sekarang (tes)', 'rekapKirimSekarang')
+    .addItem('Rekap penjualan harian: aktifkan tiap malam (jam 22.00)', 'rekapJadwal')
+    .addItem('Rekap penjualan harian: hentikan', 'rekapHentikan')
     .addItem('Cadangan: jalankan sekarang', 'bkSekarang')
     .addItem('Cadangan: aktifkan tiap malam (jam 02.00)', 'bkJadwal')
     .addItem('Cadangan: hentikan jadwal', 'bkHentikan')
@@ -839,6 +842,116 @@ function kontenNotifJadwal() {
 function kontenNotifHentikan(quiet) {
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'kontenNotifCek') ScriptApp.deleteTrigger(t); });
   if (quiet !== true) tell('Notif konten mingguan dihentikan.');
+}
+
+
+// ---- Rekap penjualan harian ke Telegram (owner 2026-12-21) ----
+// Tiap malam (usul jam 22.00 WIB): omset + jumlah struk per toko, stok (gerakan stok hari itu, masuk dan keluar dijumlahkan jadi satu angka
+// per produk; penjualan tidak ikut karena sudah ada di omset), total semua toko, banding kemarin, terlaris (maks 3), shift yang belum ditutup,
+// dan staff libur (staff aktif yang tidak absen di toko mana pun hari itu). Hanya membaca Sheet; tidak mengubah apa pun, jadi tanpa naik versi.
+function rekapRp(n) { return 'Rp ' + String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+function rekapBuat(today) {
+  const tz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
+  const dy = new Date(+today.slice(0, 4), +today.slice(5, 7) - 1, +today.slice(8, 10));
+  const prev = Utilities.formatDate(new Date(dy.getFullYear(), dy.getMonth(), dy.getDate() - 1, 12), tz, 'yyyy-MM-dd');
+  const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  const ds = function (v) { return v instanceof Date ? Utilities.formatDate(v, tz, 'yyyy-MM-dd') : String(v || ''); };
+  const since = Date.now() - 4 * 86400000;
+  // struk kemarin dan hari ini (POS Kasir tanpa yang dibatalkan)
+  const sh = sheetFor('POS Kasir'), kc = colsFor('POS Kasir'), last = sh.getLastRow();
+  const rc = []; // {d, toko, shiftId, total, items}
+  if (last >= 2) {
+    const lo = kasirFrom(sh, kc.indexOf('tanggal'), last, prev, tz);
+    if (lo >= 0) {
+      sh.getRange(2 + lo, 1, last - 1 - lo, kc.length).getValues().forEach(function (r) {
+        const d = ds(r[kc.indexOf('tanggal')]);
+        if ((d !== today && d !== prev) || String(r[kc.indexOf('status')]) === 'VOID') return;
+        let items = []; try { items = JSON.parse(String(r[kc.indexOf('items')] || '[]')) || []; } catch (e) { }
+        rc.push({ d: d, toko: String(r[kc.indexOf('toko')] || ''), shiftId: String(r[kc.indexOf('shiftId')] || ''), total: Number(r[kc.indexOf('total')]) || 0, items: items });
+      });
+    }
+  }
+  const stores = readSheet('Store').filter(function (x) { return String(x.name || '').trim(); });
+  const isWh = function (x) { return /warehouse|gudang/i.test(String(x.type || '')); };
+  const isOn = function (x) { return /online|marketplace/i.test(String(x.type || '')); };
+  const sell = stores.filter(function (x) { return !isWh(x); }), whs = stores.filter(isWh);
+  if (!sell.length) { const seen = {}; rc.forEach(function (t) { if (t.toko && !seen[t.toko]) { seen[t.toko] = 1; sell.push({ name: t.toko, type: 'Physical store' }); } }); }
+  // omset
+  const om = {}, cnt = {}, prod = {};
+  let total = 0, n = 0, totalPrev = 0;
+  rc.forEach(function (t) {
+    if (t.d === prev) { totalPrev += t.total; return; }
+    om[t.toko] = (om[t.toko] || 0) + t.total; cnt[t.toko] = (cnt[t.toko] || 0) + 1; total += t.total; n++;
+    t.items.forEach(function (it) {
+      const k = String((it && (it.pid || it.name)) || ''); if (!k) return;
+      const g = prod[k] || (prod[k] = { name: String(it.name || k), qty: 0 }); g.qty += Number(it.qty) || 0;
+    });
+  });
+  // stok: gerakan hari ini per lokasi per produk (tanpa penjualan, tanpa yang dibatalkan)
+  const net = {};
+  readSheet('POS Stok', since).forEach(function (m) {
+    if (m.status === 'void' || m.jenis === 'sale' || String(m.tanggal) !== today) return;
+    const q = Number(m.qty) || 0, nm = String(m.produk || m.pid || '');
+    if (!q || !nm) return;
+    if (m.ke) { const k = m.ke; (net[k] = net[k] || {})[nm] = ((net[k] || {})[nm] || 0) + q; }
+    if (m.dari) { const k = m.dari; (net[k] = net[k] || {})[nm] = ((net[k] || {})[nm] || 0) - q; }
+  });
+  const stokLines = function (loc, pad) {
+    const o = net[loc] || {}, ks = Object.keys(o).filter(function (k) { return Math.round(o[k]) !== 0; }).sort();
+    return ks.length ? ks.map(function (k) { return pad + '- ' + k + ' (' + Math.round(o[k]) + ')'; }) : [pad + '-'];
+  };
+  // shift yang belum ditutup: shift yang punya struk hari ini tapi belum ada barisnya (dengan jam tutup) di POS Shift
+  const closed = {};
+  readSheet('POS Shift', since).forEach(function (x) { if (String(x.tutup || '').trim()) closed[String(x.id)] = true; });
+  const open = {};
+  rc.forEach(function (t) { if (t.d === today && t.shiftId && !closed[t.shiftId]) open[t.toko] = true; });
+  // staff libur
+  const here = {};
+  readSheet('POS Absen', since).forEach(function (a) { if (String(a.tanggal) === today) { if (a.staffId) here['id:' + a.staffId] = 1; if (a.nama) here['n:' + String(a.nama).toLowerCase()] = 1; } });
+  const libur = [];
+  readSheet('Staff').forEach(function (s) {
+    if (s.aktif === 'Inactive' || !String(s.name || '').trim()) return;
+    if (here['id:' + s.id] || here['n:' + String(s.name).toLowerCase()]) return;
+    libur.push(s.name + (s.toko ? ' (' + s.toko + ')' : ''));
+  });
+  // susun pesan
+  const L = ['📊 Sales Recap · ' + HARI[dy.getDay()] + ' ' + dy.getDate() + ' ' + BLN[dy.getMonth()], ''];
+  let i = 0;
+  sell.forEach(function (x) {
+    i++; L.push(i + '. ' + x.name + ':');
+    L.push('   1. Omset : ' + rekapRp(om[x.name]) + ' · ' + (cnt[x.name] || 0) + ' struk');
+    if (!isOn(x)) { L.push('   2. Stok :'); stokLines(x.name, '      ').forEach(function (l) { L.push(l); }); }
+  });
+  whs.forEach(function (x) { i++; L.push(i + '. ' + x.name + ':'); L.push('   Stok :'); stokLines(x.name, '      ').forEach(function (l) { L.push(l); }); });
+  L.push('');
+  L.push('Total: ' + rekapRp(total) + ' · ' + n + ' struk');
+  L.push('vs kemarin: ' + (totalPrev > 0 ? (total >= totalPrev ? '+' : '') + Math.round((total - totalPrev) / totalPrev * 100) + '%' : '-'));
+  L.push('', '==================', '');
+  const top = Object.keys(prod).map(function (k) { return prod[k]; }).sort(function (a, b) { return b.qty - a.qty; }).slice(0, 3);
+  L.push('Terlaris:');
+  if (top.length) top.forEach(function (p) { L.push('- ' + p.name + ' (' + p.qty + ')'); }); else L.push('- -');
+  L.push('', '==================', '');
+  const ob = Object.keys(open);
+  L.push('⚠️ Shift belum ditutup: ' + (ob.length ? ob.join(', ') : '-'));
+  L.push('⚠️ Staff libur: ' + (libur.length ? libur.join(', ') : '-'));
+  return L.join('\n');
+}
+function rekapKirim() {
+  const tz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
+  tgSend(rekapBuat(Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd')));
+}
+function rekapKirimSekarang() {
+  try { rekapKirim(); tell('Rekap hari ini terkirim ke Telegram.'); } catch (e) { tell('Belum terkirim: ' + e.message); }
+}
+function rekapJadwal() {
+  rekapHentikan(true);
+  ScriptApp.newTrigger('rekapKirim').timeBased().everyDays(1).atHour(22).inTimezone('Asia/Jakarta').create();
+  tell('Aktif: rekap penjualan hari itu dikirim ke Telegram tiap malam sekitar jam 22.00 WIB (Google memberi jeda sampai 1 jam). Pastikan bot Telegram sudah tersambung.');
+}
+function rekapHentikan(quiet) {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'rekapKirim') ScriptApp.deleteTrigger(t); });
+  if (quiet !== true) tell('Rekap harian dihentikan.');
 }
 
 
