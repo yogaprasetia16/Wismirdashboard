@@ -720,3 +720,10 @@ Sheet **Dashboard-wismir** disalin otomatis tiap malam ke folder Google Drive **
 2. Dashboard, Settings, tab **Back up & Restore**, pilih salinan di dropdown, tekan **Restore**, isi PIN.
 3. Sistem membuat salinan pengaman "Before restore" lebih dulu. Kalau salah pilih, restore salinan itu untuk membatalkan.
 4. Dashboard dan tablet memuat ulang sendiri dan menampilkan "Data diperbarui dari pusat". Transaksi yang belum terkirim dari tablet sebelum restore tidak dikirim lagi. Shift yang masih terbuka dikirim ulang lengkap.
+
+## 48. Rekap penjualan harian ke Telegram (Code.gs DASHBOARD, tanpa ganti versi)
+Tiap malam Telegram menerima rekap hari itu: omset dan jumlah struk per toko, stok (gerakan stok hari itu, masuk dan keluar dijumlahkan; penjualan tidak ikut), total, banding kemarin, 3 produk terlaris, shift yang belum ditutup, dan staff yang libur (aktif tapi tidak absen hari itu).
+1. Buka Code.gs terbaru dari GitHub, **Copy raw file**, tempel di Apps Script, **Ctrl+S**, lalu **Deploy → Manage deployments → Edit → New version → Deploy**.
+2. Muat ulang Google Sheet. Menu **WISMIR → Rekap penjualan harian: kirim sekarang (tes)** untuk melihat contohnya.
+3. **WISMIR → Rekap penjualan harian: aktifkan tiap malam (jam 22.00)**. Berhenti lewat menu **hentikan**. Bot Telegram harus sudah tersambung (bagian 41).
+Catatan: shift yang belum ditutup dan staff libur dihitung dari data yang sudah masuk ke Sheet. Absensi masuk ke Sheet saat shift ditutup, jadi rekap paling akurat kalau semua shift sudah ditutup sebelum jam 22.00.
