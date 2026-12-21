@@ -2161,7 +2161,7 @@ function devPanel(){if(DEV.rs===2)return bkPanel();let h='';{const c=devCounts()
 }
 
 // ---- Settings: backups + Restore (owner 2026-12-20, Code.gs v30). Every night the Sheet is copied into a Drive folder; Restore puts a copy back. ----
-const BK={list:null,folder:'',busy:false,all:false,pick:'',wait:false,err:'',msg:'',nb:false};
+const BK={sel:'',list:null,folder:'',busy:false,all:false,pick:'',wait:false,err:'',msg:'',nb:false};
 async function bkLoad(){
   if(!devOn()||S.cfg.codeOld||BK.busy)return;
   BK.busy=true;BK.err='';devPaint();
@@ -2179,9 +2179,8 @@ function bkHtml(){
   const L=BK.list;
   if(!L)return h+(BK.busy?'<div class="lbl pdn">Loading…</div>':'');
   if(!L.length)return h+'<div class="lbl pdn">No backup yet. In the Sheet: menu WISMIR › Cadangan: aktifkan tiap malam, or tap “Back up now”.</div>';
-  const sh=BK.all?L:L.slice(0,6);
-  h+='<div class="pdbox"><div class="pdind">'+sh.map(x=>'<div class="pdrow"><div class="pdi"><b>'+esc(x.label)+'</b><span class="pdme">'+esc(BKN[x.kind]||x.kind)+'</span><div class="lbl">Saved '+esc(bkAgo(x.at))+'</div></div><button class="pdx" data-bk="'+esc(x.id)+'" onclick="bkAsk(this.dataset.bk)">Restore</button></div>').join('')+'</div></div>';
-  if(L.length>6)h+='<button class="pdx" onclick="BK.all=!BK.all;devPaint()">'+(BK.all?'Show fewer':'Show all ('+L.length+')')+'</button>';
+  if(!L.some(x=>x.id===BK.sel))BK.sel=L[0].id;
+  h+='<div class="f" style="margin:12px 0 8px"><select id="bkSel" onchange="BK.sel=this.value" aria-label="Choose a backup">'+L.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===BK.sel?' selected':'')+'>'+esc(x.label)+' · '+esc(BKN[x.kind]||x.kind)+' · saved '+esc(bkAgo(x.at))+'</option>').join('')+'</select></div><button class="pdx" id="bkRestoreBtn" onclick="bkAsk(BK.sel)">Restore selected backup…</button><div class="lbl pdn">'+L.length+' backups in the folder.</div>';
   return h;
 }
 function bkAsk(id){BK.pick=id;BK.err='';DEV.rs=2;DEV.err='';devPaint();const i=$('#pdw');if(i)i.focus()}

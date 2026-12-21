@@ -72,13 +72,13 @@ const kasir=(id,shift,t)=>({id,tanggal:'2026-12-20',jam:'10:00',toko:'Toko A',sh
  // Settings UI
  for(const [w,h] of [[1280,900],[390,844]]){
   const tag=w+'px: ',{ctx,D}=await connect(w,h);
-  await D.evaluate(()=>{tab='set';render()});await D.waitForSelector('[data-bk]',{timeout:10000});
+  await D.evaluate(()=>{tab='set';render()});await D.waitForSelector('#bkSel',{timeout:10000});
   ok(await D.locator('#devCard >> text=Backups').count()>0,tag+'Settings shows Backups & Restore');
   ok(await D.locator('#devCard a[href*="drive.google.com"]').count()===1,tag+'link to the Drive folder');
-  const nb=await D.locator('[data-bk]').count();await D.click('#bkNowBtn');await D.waitForFunction(()=>/Backup saved/.test(document.querySelector('#devCard').textContent),null,{timeout:10000});ok(true,tag+'Back up now works');
+  ok(await D.locator('#bkSel option').count()>=1,tag+'backups are in a dropdown');await D.click('#bkNowBtn');await D.waitForFunction(()=>/Backup saved/.test(document.querySelector('#devCard').textContent),null,{timeout:10000});ok(true,tag+'Back up now works');
   // restore the safety copy... pick a daily one instead: the first in the list
   const pre0=(await post({action:'bkList'})).items.find(x=>x.kind==='harian'&&/^WISMIR · harian · \d{4}-\d\d-\d\d$/.test(x.name)&&x.at>Date.now()-6e5);
-  await D.evaluate(id=>bkAsk(id),pre0.id);
+  await D.selectOption('#bkSel',pre0.id);await D.click('#bkRestoreBtn');
   ok(await D.locator('#pdm .pdmc').isVisible()&&/Restore/.test(await D.locator('#pdm').textContent()),tag+'confirm is a centred pop up');
   ok(await D.locator('#pdgo').isDisabled(),tag+'button off until a PIN is typed');
   await D.fill('#pdw','0000');await D.click('#pdgo');await D.waitForSelector('#pdm .neg:has-text("Wrong PIN")');ok(true,tag+'wrong PIN refused on screen');
@@ -94,8 +94,8 @@ const kasir=(id,shift,t)=>({id,tanggal:'2026-12-20',jam:'10:00',toko:'Toko A',sh
   await ctx.close();
  }
  // Restore from the screen (this device restores)
- {const {ctx,D}=await connect(1280,900);await D.evaluate(()=>{tab='set';render()});await D.waitForSelector('[data-bk]');
-  await D.locator('[data-bk]').first().click();await D.fill('#pdw','9999');await D.click('#pdgo');
+ {const {ctx,D}=await connect(1280,900);await D.evaluate(()=>{tab='set';render()});await D.waitForSelector('#bkSel');
+  await D.click('#bkRestoreBtn');await D.fill('#pdw','9999');await D.click('#pdgo');
   await D.waitForSelector('.pdok:has-text("Restored")',{timeout:20000});ok(await D.locator('#pdm').count()===0,'right PIN: restored, pop up closed, message shown');
   await until(()=>D.evaluate(()=>S.cfg.rid&&S.cfg.rid!=='!'),10000,'reload after restore');ok(true,'the restoring device reloads its own data from the Sheet');
   await ctx.close()}
