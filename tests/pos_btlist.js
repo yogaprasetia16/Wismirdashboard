@@ -40,6 +40,33 @@ const toast=p=>p.evaluate(()=>document.querySelector('#toast').textContent);
  await p.evaluate(()=>{document.querySelector('#toast').textContent='';window.__bleErr=['NotFoundError','User cancelled the requestDevice() chooser.']});
  await p.click('[data-a=prConnect]');await sleep(300);
  ok((await toast(p))==='','user cancels the list: no error message');
+ await ctx.close();
+ // ---- Web Serial only (classic Bluetooth): the link drops, the old port keeps its streams; reconnecting must close it first ----
+ const c2=await br.newContext({...devices['Galaxy Tab S4 landscape']});const q=await c2.newPage();q.on('pageerror',e=>errs.push(e.message));
+ await c2.addInitScript(st=>{
+  try{if(!localStorage.getItem('wismir_pos_v1'))localStorage.setItem('wismir_pos_v1',JSON.stringify(st))}catch(e){}
+  window.__ser={opens:0,closes:0,printerOn:true,writes:0};
+  const port=new EventTarget();port.readable=null;port.writable=null;
+  port.open=async()=>{window.__ser.opens++;if(port.readable)throw Object.assign(new Error('Failed to open serial port.'),{name:'InvalidStateError'});if(!window.__ser.printerOn)throw Object.assign(new Error('Failed to open serial port.'),{name:'NetworkError'});port.readable={};port.writable={getWriter:()=>({write:async()=>{window.__ser.writes++},releaseLock(){}})}};
+  port.close=async()=>{window.__ser.closes++;port.readable=null;port.writable=null};
+  window.__port=port;let known=false;
+  Object.defineProperty(navigator,'bluetooth',{value:undefined,configurable:true});
+  Object.defineProperty(navigator,'serial',{value:Object.assign(new EventTarget(),{getPorts:async()=>known?[port]:[],requestPort:async()=>{known=true;return port}}),configurable:true});
+  window.__prRetryMs=400;
+ },SAMPLE);
+ await q.goto('http://localhost:8765/pos.html');await sleep(300);
+ await q.tap('#ownBtn');await q.fill('#gpin','1234');await q.click('[data-a=gateOk]');
+ await q.click('[data-a=prMode][data-v=bt]');await q.click('[data-a=prConnect]');
+ const chip2=()=>q.evaluate(()=>{const b=document.querySelector('#prChip');return b&&b.classList.contains('on')});
+ ok(await until(chip2),'serial: connected');
+ // link drops: the writable side is gone but the port still holds its readable stream
+ await q.evaluate(()=>{window.__port.writable=null;window.__ser.opens=0;navigator.serial.dispatchEvent(new Event('disconnect'))});
+ ok(await until(async()=>!(await chip2()),3000),'serial: link dropped, button not green');
+ ok(await until(chip2,8000),'serial: reconnected by itself (old port closed first, no "Failed to open serial port")');
+ ok((await q.evaluate(()=>window.__ser.closes))>=1,'… the old port was closed before opening again');
+ await q.evaluate(()=>{window.__ser.printerOn=false;window.__port.readable=null;window.__port.writable=null;navigator.serial.dispatchEvent(new Event('disconnect'))});
+ await q.click('[data-a=prTest]');await sleep(5500);
+ ok(/Tidak bisa membuka printer lewat Bluetooth klasik/.test(await toast(q)),'serial printer off: friendly message instead of "Failed to open serial port": '+(await toast(q)).slice(0,50));
  ok(errs.length===0,'no page errors '+errs.join(';'));
  await br.close();console.log(fail?fail+' FAILED':'ALL PASSED');process.exit(fail?1:0);
 })().catch(e=>{console.error('ERROR',e.message);process.exit(1)});
