@@ -174,6 +174,8 @@ h2{font-size:17px;font-weight:700;margin:0;letter-spacing:-.01em}
 @keyframes swp{from{opacity:0;transform:translateX(18px)}}
 @media (prefers-reduced-motion:reduce){#app.sw>*,.sheet,.menu.open{animation:none}}
 @media (min-width:700px){.hero{grid-template-columns:1.2fr 1fr;align-items:center}.posgrid{grid-template-columns:minmax(0,1fr) 270px;align-items:start}.cartp{position:sticky;top:14px}.cartbar{display:none!important}}
+/* teks Android dibesarkan: kartu tetap pendek (2 baris nama, 1 baris brand) */
+@media (min-width:900px) and (min-height:0){.pn{-webkit-line-clamp:2}.pc .pm{flex-wrap:nowrap;min-width:0}.pc .pill{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}}
 @media (min-width:1400px){.pgrid{grid-template-columns:repeat(6,minmax(0,1fr))}.posgrid{grid-template-columns:minmax(0,1fr) 320px}}
 @media (min-width:900px){
  .cols{grid-template-columns:1.5fr 1fr}
