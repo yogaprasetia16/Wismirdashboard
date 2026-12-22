@@ -615,7 +615,7 @@ function syncBtnUi(){const b=$('#lm');if(!b)return;const on=flushing||pulling||D
 setInterval(syncBtnUi,300);
 
 /* ---------- ui helpers ---------- */
-let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2300)}
+let tt;function toast(m,ms){const e=$('#toast');e.textContent=m;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),ms||2300)}
 function openSheet(html,focus,wide){delete $('#sheet').dataset.tone;$('#sheet').classList.remove('pay20');$('#sheet').classList.toggle('wide',!!wide);$('#sheet').innerHTML='<button class="xbtn" data-a="x" aria-label="Tutup" title="Tutup">'+svg('x')+'</button>'+html;$('#bg').classList.add('open');$('#sheet').scrollTop=0;if(focus!==false)setTimeout(()=>{const f=$('#sheet [data-focus]');if(f)f.focus()},60)}
 function closeSheet(){$('#bg').classList.remove('open');$('#sheet').classList.remove('wide','pay20');$('#sheet').innerHTML='';MV=null;SC=null;PAY=null;if(needRender){needRender=false;setTimeout(render,0)}}
 function err(m){const e=$('#err');if(e)e.textContent=m||'';if(m)snd('err')}
@@ -659,7 +659,7 @@ function receiptBytes(t,bill,kick){
 //  2. Web Bluetooth (Bluetooth LE): available in Chrome for Android for years, works when the printer also speaks BLE
 const hasSerial=()=>typeof navigator!=='undefined'&&!!navigator.serial;
 const hasBle=()=>typeof navigator!=='undefined'&&!!navigator.bluetooth;
-const btWay=()=>hasSerial()?'serial':hasBle()?'ble':'';
+const btWay=()=>(S.cfg&&S.cfg.pr&&S.cfg.pr.way==='ble'&&hasBle())?'ble':hasSerial()?'serial':hasBle()?'ble':''; // pr.way 'ble' = owner chose Bluetooth LE even where Web Serial exists (its list shows only printers already paired in Android settings)
 const NO_BT='Chrome di tablet ini belum bisa Bluetooth dari web. Pilih mode Aplikasi RawBT (Owner → Data → Printer).';
 let PORT=null;
 async function btPort(ask){
@@ -705,6 +705,14 @@ async function bleWrite(bytes){
    so a printer switched on in the morning connects by itself (when Chrome allows reconnecting without the picker). */
 let PRS='off',prT=null,prBusy=false,prStale=false; // prStale: the saved printer object is no longer found by Chrome ("device no longer in range"): only the picker (needs a tap) can refresh it
 function setPr(st){PRS=st;if(st==='on')prDisarm();const b=$('#prChip');if(!b)return;const ic=$('#prIco');if(ic&&!ic.innerHTML)ic.innerHTML=svg('printer');$('#prName').textContent=S.cfg.prBleName||'Printer';b.classList.toggle('on',st==='on');b.classList.toggle('wait',st==='wait');b.title=b.ariaLabel=st==='on'?'Printer siap':st==='wait'?'Menyambungkan printer…':'Printer belum tersambung: ketuk untuk menyambungkan'}
+// Why the Bluetooth list did not appear (owner 2026-12-22, new tablet): Chrome reports "no printer found", "Bluetooth off" and "permission blocked"
+// as errors the POS used to swallow silently, so the cashier saw nothing at all. Only a real "cancel" stays silent.
+function prErr(e){const n=e&&e.name||'',m=String(e&&e.message||e||'');
+ if(n==='NotFoundError'){if(/cancel/i.test(m))return '';
+  if(/adapter|not available|powered|disabled|turned off|off\b/i.test(m))return 'Bluetooth tablet ini mati. Nyalakan Bluetooth dan Lokasi, lalu ketuk Printer lagi.';
+  return 'Printer tidak ditemukan. Nyalakan printer, lepas dari tablet lain (printer hanya bisa tersambung ke satu tablet), nyalakan Bluetooth dan Lokasi tablet, lalu coba lagi. Kalau daftar kosong terus: Owner → Data → Cara sambung → Bluetooth LE, atau pasangkan printer dulu di Pengaturan Android → Bluetooth.'}
+ if(n==='NotAllowedError'||/permission|blocked|denied/i.test(m)&&n!=='SecurityError')return 'Chrome tidak diizinkan memakai Bluetooth. Buka Pengaturan Chrome → Pengaturan situs → Bluetooth lalu izinkan, dan beri izin Perangkat sekitar / Lokasi untuk Chrome.';
+ return 'Printer: '+m}
 const prAuto=()=>PRC().mode==='bt'&&!!btWay();
 // Printer switched on again (owner 2026-12-18): while the link is down the POS listens (Web Bluetooth watchAdvertisements, where Chrome has it)
 // for the saved printer's signal and reconnects the moment it shows up, nobody has to tap. Stops as soon as the printer is connected.
@@ -1312,11 +1320,13 @@ function printerHtml(){const c=PRC(),seg=(a,opts,cur)=>'<div class="seg sc">'+op
   (c.mode==='system'?'':'<div class="f"><label>Lebar kertas</label></div>'+seg('prW',[[80,'80 mm'],[58,'58 mm']],c.width)+
   '<div class="f"><label>Buka laci otomatis (bayar tunai, tambah/kurangi kas)</label></div>'+seg('prDr',[['1','Ya'],['0','Tidak']],c.drawer?'1':'0')+
   '<div class="f"><label>Cetak struk otomatis setelah bayar</label></div>'+seg('prAuto',[['1','Ya'],['0','Tidak']],c.auto?'1':'0')+
+  (c.mode==='bt'&&hasSerial()&&hasBle()?'<div class="f"><label>Cara sambung (pilih Bluetooth LE kalau daftar printer kosong)</label></div>'+seg('prWay',[['auto','Otomatis'],['ble','Bluetooth LE']],c.way==='ble'?'ble':'auto')+'<div class="note">Otomatis memakai Bluetooth klasik: printer harus dipasangkan dulu di Pengaturan Android → Bluetooth, kalau belum daftarnya kosong. Bluetooth LE menampilkan printer yang menyala di dekat tablet tanpa perlu dipasangkan.</div>':'')+
   (c.mode==='bt'?'<button class="btn" data-a="prConnect">Sambungkan printer</button>':'')+
   '<div class="row2 sm" style="margin-top:10px"><button class="btn sec" data-a="prTest">'+svg('printer')+' Tes cetak</button><button class="btn sec" data-a="prKick">Tes buka laci</button></div>');
 }
 const prSet=(k,v)=>{S.cfg.pr=Object.assign(PRC(),{[k]:v});save();render()};
 A.prMode=el=>{prSet('mode',el.dataset.v);setPr('off');prRetry(0)};
+A.prWay=el=>{PORT=null;BLE=null;prSet('way',el.dataset.v);setPr('off');prRetry(0)};
 A.prW=el=>prSet('width',+el.dataset.v);
 A.prDr=el=>prSet('drawer',el.dataset.v==='1');
 A.prAuto=el=>prSet('auto',el.dataset.v==='1');
@@ -1329,9 +1339,9 @@ A.prChip=async()=>{
   // no silent reconnect in this Chrome (or it failed): one tap in the picker, which lists only the saved printer
   if(btWay()==='ble'){BLE=null;setPr('wait');await bleChar(true,true,true);prStale=false;snd('ok');toast('Printer tersambung');return}
   throw new Error(NO_BT);
- }catch(e){setPr('off');prRetry();if(e&&e.name==='NotFoundError')return;snd('err');toast('Printer: '+(e.message||e))}
+ }catch(e){setPr('off');prRetry();const m=prErr(e);if(!m)return;snd('err');toast(m,7000)}
 };
-A.prConnect=async()=>{try{const way=btWay();if(!way)throw new Error(NO_BT);if(way==='serial'){PORT=null;await btPort(true)}else{BLE=null;await bleChar(true,false,true)}snd('ok');toast('Printer tersambung');prRetry()}catch(e){if(e&&e.name==='NotFoundError')return;snd('err');toast('Printer: '+(e.message||e))}};
+A.prConnect=async()=>{try{const way=btWay();if(!way)throw new Error(NO_BT);if(way==='serial'){PORT=null;await btPort(true)}else{BLE=null;await bleChar(true,false,true)}snd('ok');toast('Printer tersambung');prRetry()}catch(e){const m=prErr(e);if(!m)return;snd('err');toast(m,7000)}};
 A.prTest=()=>printTx({id:'TES',store:S.cfg.store,t:Date.now(),items:[{name:'Tes cetak WISMIR',qty:1,price:10000}],total:10000,method:'Tunai',paid:10000,change:0});
 A.prKick=()=>{if(!PRC().drawer)return toast('Buka laci otomatis sedang Tidak');kickDrawer()};
 A.sound=el=>{S.cfg.sound=el.dataset.v==='1';save();render();if(S.cfg.sound)snd('ok')};
