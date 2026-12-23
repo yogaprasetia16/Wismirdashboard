@@ -18,8 +18,8 @@ const txt=s=>s.replace(/\s/g,' ');
  // stock already entered on the tablet yesterday: 10 Gamis Alpha into Toko C6, and a sale of 2
  const Y=await D.evaluate(()=>{const d=new Date();d.setDate(d.getDate()-1);return ymd(d)}),T=await D.evaluate(()=>today());
  await fetch(URL_,{method:'POST',body:JSON.stringify({pin:'9999',action:'upsert',rows:{'POS Stok':[
-  {id:'m1',tanggal:Y,jam:'10:00',produk:'Gamis Alpha',dari:'Supplier',ke:'Toko C6',qty:10,oleh:'Toko C6',catatan:'',status:'ok',jenis:'',ref:'',pid:'pa',t:'1'},
-  {id:'m2',tanggal:Y,jam:'15:00',produk:'Gamis Alpha',dari:'Toko C6',ke:'Sale',qty:2,oleh:'Sistem',catatan:'',status:'ok',jenis:'sale',ref:'',pid:'pa',t:'2'}]}})});
+  {id:'m1',tanggal:Y,jam:'10:00',produk:'Gamis Alpha',dari:'Supplier',ke:'Toko C6',qty:10,oleh:'Toko C6',catatan:'',status:'ok',jenis:'',ref:'',pid:'pa',t:String(Date.now()+1)},
+  {id:'m2',tanggal:Y,jam:'15:00',produk:'Gamis Alpha',dari:'Toko C6',ke:'Sale',qty:2,oleh:'Sistem',catatan:'',status:'ok',jenis:'sale',ref:'',pid:'pa',t:String(Date.now()+2)}]}})});
  await D.evaluate(()=>pullSheets());await until(()=>D.evaluate(()=>(S.pos.stok||[]).length===2),10000,'pull');
  const stock=(pid,l)=>D.evaluate(([pid,l])=>(posStock()[pid]||{})[l]||0,[pid,l]);
  ok(await stock('pa','Toko C6')===8,'before: Gamis Alpha in Toko C6 = 8 (10 in − 2 sold)');
@@ -35,7 +35,7 @@ const txt=s=>s.replace(/\s/g,' ');
  ok(await D.evaluate(()=>S.pos.stok.filter(m=>String(m.id).startsWith('op-')).every(m=>m.dari==='Koreksi opname'||m.ke==='Koreksi opname')),'recorded as stock-count moves');
  ok(await D.evaluate(()=>S.pos.stok.some(m=>m.id==='m1')&&S.pos.stok.some(m=>m.id==='m2')),'the tablet\'s earlier moves stay');
  // a move after the count still counts
- await fetch(URL_,{method:'POST',body:JSON.stringify({pin:'9999',action:'upsert',rows:{'POS Stok':[{id:'m3',tanggal:'2099-01-01',jam:'10:00',produk:'Gamis Alpha',dari:'Toko C6',ke:'Sale',qty:3,oleh:'Sistem',catatan:'',status:'ok',jenis:'sale',ref:'',pid:'pa',t:'3'}]}})});
+ await fetch(URL_,{method:'POST',body:JSON.stringify({pin:'9999',action:'upsert',rows:{'POS Stok':[{id:'m3',tanggal:'2099-01-01',jam:'10:00',produk:'Gamis Alpha',dari:'Toko C6',ke:'Sale',qty:3,oleh:'Sistem',catatan:'',status:'ok',jenis:'sale',ref:'',pid:'pa',t:String(Date.now()+3)}]}})});
  await D.evaluate(()=>pullSheets());await until(()=>D.evaluate(()=>(S.pos.stok||[]).length===6),10000,'pull2');
  ok(await stock('pa','Toko C6')===32,'a sale after the count date still takes stock off (35 − 3 = 32)');
  // re-import with a corrected count replaces the earlier count (no doubling); an unchanged count voids nothing new
@@ -54,12 +54,12 @@ const txt=s=>s.replace(/\s/g,' ');
  // stale dashboard: tablet moves reach the Sheet but the dashboard has not reloaded yet -> the import loads them first,
  // so the stock still ends up exactly at the count (owner 2026-11-13: "transaksi stok kemarin dihiraukan")
  const post=r=>fetch(URL_,{method:'POST',body:JSON.stringify({pin:'9999',action:'upsert',rows:{'POS Stok':[r]}})});
- await post({id:'m4',tanggal:T,jam:'11:00',produk:'Tunik Beta',dari:'Supplier',ke:'Gudang',qty:7,oleh:'Gudang',catatan:'',status:'ok',jenis:'',ref:'',pid:'pb',t:'4'});
+ await post({id:'m4',tanggal:T,jam:'11:00',produk:'Tunik Beta',dari:'Supplier',ke:'Gudang',qty:7,oleh:'Gudang',catatan:'',status:'ok',jenis:'',ref:'',pid:'pb',t:String(Date.now()+4)});
  ok(await stock('pb','Gudang')===0,'dashboard has not seen the new tablet move yet (0)');
  await D.click('[aria-label="Import stock count"]');await D.fill('#sctext',['SKU\tGudang','BB02\t50'].join('\n'));
  await until(async()=>txt(await D.textContent('#scload')).includes('loaded'),10000,'load on open');
  ok(txt(await D.textContent('#scprev')).includes('Tunik Beta · Gudang: 7 → 50'),'opening the import loads the newest tablet moves first: '+txt(await D.textContent('#scprev')));
- await post({id:'m5',tanggal:T,jam:'12:00',produk:'Tunik Beta',dari:'Supplier',ke:'Gudang',qty:3,oleh:'Gudang',catatan:'',status:'ok',jenis:'',ref:'',pid:'pb',t:'5'});
+ await post({id:'m5',tanggal:T,jam:'12:00',produk:'Tunik Beta',dari:'Supplier',ke:'Gudang',qty:3,oleh:'Gudang',catatan:'',status:'ok',jenis:'',ref:'',pid:'pb',t:String(Date.now()+5)});
  await D.click('#scgo');await until(()=>D.evaluate(()=>S.pos.stok.some(m=>m.id==='m5')&&!document.querySelector('#bg.open')),12000,'stale save');
  await until(async()=>(await stock('pb','Gudang'))===50,8000,'stale stock');
  ok(await stock('pb','Gudang')===50,'a move arriving while the import is open is loaded again before saving: Gudang = 50 as counted');

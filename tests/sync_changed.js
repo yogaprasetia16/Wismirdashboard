@@ -8,7 +8,7 @@ let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
 (async()=>{const br=await chromium.launch();const errs=[];
  const conn=async()=>{const p=await (await br.newContext()).newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(B+'/dashboard.html');await p.evaluate(()=>{tab='set';render()});await p.fill('#cu',URL_);await p.fill('#cp','9999');await p.evaluate(()=>saveCfg());await until(()=>p.evaluate(()=>S.cfg.pulled===1),15000,'pull');return p};
  const L=await conn();
- const posts=[];L.on('request',r=>{if(r.method()==='POST'&&r.url().includes('/exec')){try{posts.push(Object.keys(JSON.parse(r.postData()).data||{}))}catch(e){}}});
+ const posts=[];L.on('request',r=>{if(r.method()==='POST'&&r.url().includes('/exec')){try{const j=JSON.parse(r.postData());if(j.data)posts.push(Object.keys(j.data))}catch(e){}}});
  // some data in several tabs
  await L.evaluate(()=>{for(let i=0;i<30;i++)S.purch.push({id:'pu'+i,date:'2025-01-0'+(1+i%9),name:'kain '+i,category:'Textile',qty:1,total:1000});S.hist.push({id:'h-2025-01-a-x',bulan:'2025-01',toko:'A',sku:'x',qty:1,total:5});save()});
  await until(()=>L.evaluate(()=>!S.cfg.dirty),15000,'first save');
