@@ -278,7 +278,7 @@ h2{font-size:17px;font-weight:700;margin:0;letter-spacing:-.01em}
 @media (max-width:520px){.au-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.au-rgrid{grid-template-columns:minmax(0,1fr)}
  .au-pop{place-items:end center}.au-dlg{grid-template-columns:minmax(0,1fr);grid-template-rows:34% minmax(0,1fr);border-radius:24px 24px 0 0;width:100%;padding-bottom:env(safe-area-inset-bottom,0px)}
  .au-bd{padding:16px}.au-th{width:30px;border-radius:7px}.au-ths{bottom:8px;gap:5px}.au-st button .au-dot{display:none}.au-st{gap:5px}.au-st button{font-size:12.5px;padding:12px 0;min-width:0}.au-szr .au-st button{font-size:12px;padding:10px 0}.au-szr{grid-template-columns:40px minmax(0,1fr)}.au-ol em{width:100%;margin-left:0}}
-</style>
+.trbox{border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin:10px 0;text-align:center;background:var(--card)}.trb{font-weight:700;font-size:16px}.trn{font-size:30px;font-weight:800;letter-spacing:1px;margin:4px 0}.tra{opacity:.7}</style>
 </head>
 <body>
 <div class="wrap">
@@ -387,8 +387,19 @@ function qrisTlv(s){const o=[];let i=0;while(i<s.length){const t=s.slice(i,i+2),
 function qrisCheck(s){s=String(s||'').replace(/[\r\n]+/g,'').trim();if(!/^000201/.test(s)||s.length<30)return null;const t=qrisTlv(s);if(!t||!t.length||t[t.length-1][0]!=='63')return null;if(crc16(s.slice(0,-4))!==s.slice(-4))return null;return{tlv:t,name:(t.find(x=>x[0]==='59')||[0,''])[1],text:s}}
 function qrisDynamic(s,amt){const c=qrisCheck(s);if(!c||!(amt>0))return null;const out=[];c.tlv.slice(0,-1).forEach(x=>{let t=x[0],v=x[1];if(t==='54')return;if(t==='01')v='12';if(t==='58')out.push(['54',String(Math.round(amt))]);out.push([t,v])});const b=out.map(x=>x[0]+String(x[1].length).padStart(2,'0')+x[1]).join('')+'6304';return b+crc16(b)}
 function qrisSvg(text){const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({scalable:true,margin:0})}
-const payOn=()=>{const a=Array.isArray(S.cfg.pm)?S.cfg.pm:PM_DEFAULT,r=METHODS.filter(m=>a.indexOf(m)>=0);return r.length?r:PM_DEFAULT};
-const payShow=(by,pm)=>{const on=pm&&pm.length?pm:payOn();return METHODS.filter(m=>on.indexOf(m)>=0||(by&&by[m]))}; // a method turned off later still shows where it has an amount
+const payOn=()=>{if(DP())return DP().m.slice();const a=Array.isArray(S.cfg.pm)?S.cfg.pm:PM_DEFAULT,r=METHODS.filter(m=>a.indexOf(m)>=0);return r.length?r:PM_DEFAULT};
+// Payment setup from the dashboard (Settings > Payment), per store, kept on the tablet (S.cfg.dpay) so paying never waits for the network.
+// A store the owner has not set up there keeps the old per-tablet settings (Owner > Data).
+const DP=()=>S.cfg.dpay&&S.cfg.dpay[S.cfg.store]||null;
+const qrisTxt=()=>DP()?(DP().qris?DP().qris.text:''):S.cfg.qris;
+function resolvePay(rows){let c=null;try{c=JSON.parse((rows&&rows[0]&&rows[0].data)||'')}catch(e){}if(!c||typeof c!=='object')return null;
+ const T=n=>n==='Cash'?'Tunai':n,st=c.stores||{},out={};
+ Object.keys(st).forEach(n=>{const o=st[n]||{};const m=(o.m||[]).map(T);if(!m.length)return;
+  const pick=(list,ids)=>(list||[]).filter(x=>!ids||ids.indexOf(x.id)>=0);
+  const q=(c.qris||[]).find(x=>x.id===o.q);
+  out[n]={m:m,banks:pick(c.banks,o.b).map(b=>({bank:s0(b.bank),no:s0(b.no),name:s0(b.name)})),edc:pick(c.edc,o.e).map(e=>s0(e.name)).filter(Boolean),qris:q?{name:s0(q.name),text:s0(q.text)}:null}});
+ return out}
+const payShow=(by,pm)=>{const on=pm&&pm.length?pm:payOn();const x=Object.keys(by||{}).filter(k=>METHODS.indexOf(k)<0&&by[k]);return METHODS.filter(m=>on.indexOf(m)>=0||(by&&by[m])).concat(on.filter(m=>METHODS.indexOf(m)<0&&x.indexOf(m)<0),x)}; // a method turned off later still shows where it has an amount
 const blank=()=>({v:1,cfg:{store:'Toko A',pin:'1234'},products:[],staff:[],moves:[],txs:[],shifts:[],attendance:[],prices:{},shift:null,cart:[],holds:[],seeded:false});
 function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o&&Array.isArray(o.products))return o}}catch(e){}return null}
 let S=load()||blank();
@@ -471,7 +482,7 @@ const SER={
  'POS Karyawan':k=>({id:k.id,nama:k.name,aktif:k.active===false?'0':'1'}),
  'POS Stok':m=>({id:m.id,tanggal:ymd(m.t),jam:hm(m.t),produk:pname(m.pid),dari:m.from,ke:m.to,qty:m.qty,oleh:m.by||'',catatan:m.note||'',status:m.status||'ok',jenis:m.kind||'',ref:m.ref||'',pid:m.pid,t:String(m.t),nilai:m.val==null?'':m.val}),
  'POS Kasir':t=>({id:t.id,tanggal:ymd(t.t),jam:hm(t.t),toko:t.store,shiftId:t.shiftId,metode:t.method,total:t.total,dibayar:t.paid,kembalian:t.change||0,rincian:t.items.map(i=>i.name+' x'+i.qty+' @'+dot(i.price)).join('; '),status:t.void?'VOID':t.edited?'DIUBAH':'OK',items:JSON.stringify(t.items),pays:JSON.stringify(t.pays||[]),t:String(t.t)}),
- 'POS Shift':h=>({id:h.id,tanggal:ymd(h.openedAt),toko:h.store,buka:hm(h.openedAt),tutup:hm(h.closedAt),karyawan:(h.staff||[]).join(', '),kasAwal:h.cashStart||0,penjualanTunai:h.cashSales||0,kasMasuk:h.cashIn||0,kasKeluar:h.cashOut||0,kasSeharusnya:h.expected||0,tunai:(h.by||{}).Tunai||0,transfer:(h.by||{}).Transfer||0,edc:(h.by||{}).EDC||0,totalPenjualan:h.total||0,transaksi:h.n||0,mutasiKas:JSON.stringify(h.cashMoves||[]),tBuka:String(h.openedAt),tTutup:String(h.closedAt),qris:(h.by||{}).QRIS||0,metode:(h.pm||payOn()).join(',')}),
+ 'POS Shift':h=>({id:h.id,tanggal:ymd(h.openedAt),toko:h.store,buka:hm(h.openedAt),tutup:hm(h.closedAt),karyawan:(h.staff||[]).join(', '),kasAwal:h.cashStart||0,penjualanTunai:h.cashSales||0,kasMasuk:h.cashIn||0,kasKeluar:h.cashOut||0,kasSeharusnya:h.expected||0,tunai:(h.by||{}).Tunai||0,transfer:(h.by||{}).Transfer||0,edc:(h.by||{}).EDC||0,totalPenjualan:h.total||0,transaksi:h.n||0,mutasiKas:JSON.stringify(h.cashMoves||[]),tBuka:String(h.openedAt),tTutup:String(h.closedAt),qris:(h.by||{}).QRIS||0,metode:(h.pm||payOn()).join(','),lain:JSON.stringify(Object.keys(h.by||{}).filter(k=>METHODS.indexOf(k)<0&&h.by[k]).reduce((o,k)=>(o[k]=h.by[k],o),{}))}),
  'POS Absen':a=>({id:a.id,tanggal:a.date||ymd(a.t),jam:hm(a.t),toko:a.store,nama:a.name,shiftId:a.shiftId,staffId:a.staffId,t:String(a.t)}),
  'POS Audit':a=>({id:a.id,toko:a.store,produk:a.prod,foto:a.foto,status:JSON.stringify(a.z||{}),oleh:a.by||'',waktu:ymd(a.t)+' '+hm(a.t),t:String(a.t)})
 };
@@ -480,7 +491,7 @@ const DES={
  'POS Karyawan':r=>({id:s0(r.id),name:s0(r.nama),active:s0(r.aktif)!=='0'}),
  'POS Stok':r=>{const o={id:s0(r.id),t:+r.t||0,pid:s0(r.pid),from:s0(r.dari),to:s0(r.ke),qty:+r.qty||0,by:s0(r.oleh),note:s0(r.catatan),status:s0(r.status)||'ok',kind:s0(r.jenis)||'manual'};if(r.ref)o.ref=s0(r.ref);if(r.nilai!==''&&r.nilai!=null)o.val=+r.nilai||0;return o},
  'POS Kasir':r=>{const o={id:s0(r.id),shiftId:s0(r.shiftId),store:s0(r.toko),t:+r.t||0,method:s0(r.metode),pays:J(r.pays,[]),total:+r.total||0,paid:+r.dibayar||0,change:+r.kembalian||0,items:J(r.items,[])};if(r.status==='VOID')o.void=true;if(r.status==='DIUBAH')o.edited=true;return o},
- 'POS Shift':r=>{const by={};[['Tunai',r.tunai],['Transfer',r.transfer],['EDC',r.edc],['QRIS',r.qris]].forEach(x=>{if(+x[1])by[x[0]]=+x[1]});const st=s0(r.karyawan);return{id:s0(r.id),store:s0(r.toko),openedAt:+r.tBuka||0,closedAt:+r.tTutup||0,staff:st?st.split(', '):[],cashStart:+r.kasAwal||0,cashSales:+r.penjualanTunai||0,expected:+r.kasSeharusnya||0,cashIn:+r.kasMasuk||0,cashOut:+r.kasKeluar||0,cashMoves:J(r.mutasiKas,[]),cashEnd:null,diff:null,total:+r.totalPenjualan||0,by:by,n:+r.transaksi||0,pm:s0(r.metode)?s0(r.metode).split(',').filter(m=>METHODS.indexOf(m)>=0):null}},
+ 'POS Shift':r=>{const by={};[['Tunai',r.tunai],['Transfer',r.transfer],['EDC',r.edc],['QRIS',r.qris]].forEach(x=>{if(+x[1])by[x[0]]=+x[1]});const ln=J(r.lain,{});Object.keys(ln).forEach(k=>{if(+ln[k])by[k]=+ln[k]});const st=s0(r.karyawan);return{id:s0(r.id),store:s0(r.toko),openedAt:+r.tBuka||0,closedAt:+r.tTutup||0,staff:st?st.split(', '):[],cashStart:+r.kasAwal||0,cashSales:+r.penjualanTunai||0,expected:+r.kasSeharusnya||0,cashIn:+r.kasMasuk||0,cashOut:+r.kasKeluar||0,cashMoves:J(r.mutasiKas,[]),cashEnd:null,diff:null,total:+r.totalPenjualan||0,by:by,n:+r.transaksi||0,pm:s0(r.metode)?s0(r.metode).split(',').map(m=>m.trim()).filter(Boolean):null}},
  'POS Absen':r=>({id:s0(r.id),shiftId:s0(r.shiftId),t:+r.t||0,date:s0(r.tanggal),store:s0(r.toko),staffId:s0(r.staffId),name:s0(r.nama)}),
  'POS Audit':r=>({id:s0(r.id),store:s0(r.toko),prod:s0(r.produk),foto:s0(r.foto),z:J(r.status,{}),by:s0(r.oleh),t:+r.t||0})
 };
@@ -575,6 +586,7 @@ function applyMaster(d){
  };
  S.products=sync(d.Stok,S.products,'POS Produk',r=>({id:s0(r.id),name:s0(r.nama)+(s0(r.varian)?' · '+s0(r.varian):''),category:s0(r.kategori),brand:s0(r.brand),active:!OFF(r.aktif)}));
  S.staff=sync(d.Staff,S.staff,'POS Karyawan',r=>({id:s0(r.id),name:s0(r.name),active:!OFF(r.aktif),toko:s0(r.toko)}));
+ if(Array.isArray(d.Payment)){const dp=resolvePay(d.Payment);if(dp)S.cfg.dpay=dp} // a server without v32 sends none: the tablet keeps what it has
  if(Array.isArray(d.Store)){
   const nm=t=>Array.from(new Set(d.Store.filter(r=>s0(r.type)===t).map(r=>s0(r.name).trim()).filter(Boolean)));
   const L={stores:nm('Physical store'),wh:nm('Warehouse'),online:[],prods:{}};
@@ -921,9 +933,9 @@ function payHtml(){
  const r=[];[50000,100000,500000,1000000].forEach(x=>{const v=Math.ceil(total/x)*x;if(v>total&&r.indexOf(v)<0)r.push(v)});
  return '<h3>Pembayaran</h3><div class="tot" style="padding-top:0"><span>Total</span><b>'+rp(total)+'</b></div>'+
   '<div style="display:flex;align-items:center;justify-content:space-between"><div class="sub" style="margin:0 2px 8px">Metode</div><button class="chip" id="splitBtn" data-a="splitToggle" style="margin-bottom:6px">Split payment</button></div>'+
-  '<div id="single"><div class="mgrid" id="mchips" style="--n:'+payOn().length+'">'+payOn().map(m=>'<button class="mc" data-a="setMethod" data-m="'+m+'">'+svg(MICON[m])+'<span>'+m+'</span>'+(m==='Tunai'?'<small style="font-size:11.5px;font-weight:500;opacity:.7;margin-top:-4px">uang pas</small>':'')+'</button>').join('')+'</div>'+
+  '<div id="single"><div class="mgrid" id="mchips" style="--n:'+payOn().length+'">'+payOn().map(m=>'<button class="mc" data-a="setMethod" data-m="'+m+'">'+svg(MICON[m]||'card')+'<span>'+m+'</span>'+(m==='Tunai'?'<small style="font-size:11.5px;font-weight:500;opacity:.7;margin-top:-4px">uang pas</small>':'')+'</button>').join('')+'</div>'+
   '<div id="cashBox"><div class="sub" style="margin:4px 2px 8px">Tunai, uang lebih (ada kembalian)</div><div class="chips" id="pchips2">'+r.slice(0,3).map(v=>'<button class="chip" data-a="setPaid" data-v="'+v+'">'+rp(v)+'</button>').join('')+'</div><div class="tot" style="display:none"><span id="chlbl"></span><b id="chv"></b></div></div></div>'+
-  '<div id="splitBox" style="display:none">'+payOn().map(m=>'<div class="f"><label>'+m+'</label><div class="row2" style="align-items:center"><input id="sp_'+m+'" inputmode="none" data-np data-in="money" data-sp="'+m+'" placeholder="0" style="flex:1;min-width:0;font-size:20px;font-weight:700"><button class="chip" style="flex:none;white-space:nowrap" data-a="spRest" data-m="'+m+'">Sisa</button></div></div>').join('')+npHtml(true)+'<div class="tot"><span id="splbl"></span><b id="spv"></b></div></div>'+
+  '<div id="splitBox" style="display:none">'+payOn().filter(m=>METHODS.indexOf(m)>=0).map(m=>'<div class="f"><label>'+m+'</label><div class="row2" style="align-items:center"><input id="sp_'+m+'" inputmode="none" data-np data-in="money" data-sp="'+m+'" placeholder="0" style="flex:1;min-width:0;font-size:20px;font-weight:700"><button class="chip" style="flex:none;white-space:nowrap" data-a="spRest" data-m="'+m+'">Sisa</button></div></div>').join('')+npHtml(true)+'<div class="tot"><span id="splbl"></span><b id="spv"></b></div></div>'+
   '<div class="err" id="err"></div><button class="btn go" id="payBtn" data-a="confirmPay" data-enter style="display:none">Selesaikan transaksi</button>';
 }
 function spSum(){return sum(METHODS,m=>PAY.sp[m]||0)}
@@ -1046,7 +1058,7 @@ function ownerData(){
   '<div class="note" id="syncst">'+syncText()+'</div><button class="btn" data-a="gsSave">Simpan &amp; sinkron sekarang</button><button class="btn sec" data-a="gsAll">Kirim semua data tablet ke Sheets</button>'+
   '<div class="sub">Ganti PIN owner</div><div class="f"><input id="np" type="password" inputmode="none" data-np data-max="12" placeholder="PIN baru (minimal 4 angka)"></div>'+npHtml(false)+'<div class="err" id="err"></div><button class="btn" data-a="pinSave">Simpan PIN</button>'+
   printerHtml()+
-  '<div class="sub">Metode pembayaran</div><div class="note">Centang metode yang dipakai di tablet ini. Hanya yang dicentang tampil di kasir, jadi tiap POS bisa berbeda.</div><div class="pmg">'+METHODS.map(m=>{const on=payOn().indexOf(m)>=0;return '<button class="pmr'+(on?' on':'')+'" data-a="pmTog" data-m="'+m+'" aria-pressed="'+on+'"><span class="chk'+(on?' on':'')+'">'+(on?'✓':'')+'</span>'+svg(MICON[m])+'<span>'+m+'</span></button>'}).join('')+'</div>'+qrisSetHtml()+
+  (DP()?'<div class="sub">Metode pembayaran</div><div class="note">Metode, rekening, EDC dan QRIS toko ini diatur dari dashboard (Settings › Payment). Yang aktif: '+payOn().map(esc).join(', ')+'.</div>':'<div class="sub">Metode pembayaran</div><div class="note">Centang metode yang dipakai di tablet ini. Hanya yang dicentang tampil di kasir, jadi tiap POS bisa berbeda.</div><div class="pmg">'+METHODS.map(m=>{const on=payOn().indexOf(m)>=0;return '<button class="pmr'+(on?' on':'')+'" data-a="pmTog" data-m="'+m+'" aria-pressed="'+on+'"><span class="chk'+(on?' on':'')+'">'+(on?'✓':'')+'</span>'+svg(MICON[m]||'card')+'<span>'+m+'</span></button>'}).join('')+'</div>'+qrisSetHtml())+
   '<div class="sub">Suara tombol</div><div class="seg">'+[['1','Nyala'],['0','Mati']].map(x=>'<button class="'+((S.cfg.sound!==false)===(x[0]==='1')?'on':'')+'" data-a="sound" data-v="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'+
   '<div class="sub">Teks struk</div><div class="f"><label>Judul</label><input id="rch" value="'+esc(rcCfg().head)+'"></div><div class="f"><label>Alamat / info (opsional, boleh beberapa baris)</label><textarea id="rca" rows="3" placeholder="Jl. …&#10;WA 08…&#10;IG @wismir">'+esc(rcCfg().addr)+'</textarea></div><div class="f"><label>Pesan bawah (boleh beberapa baris)</label><textarea id="rcf" rows="3">'+esc(rcCfg().foot)+'</textarea></div><button class="btn" data-a="rcSave">Simpan teks struk</button>'+
   '<div class="sub">Ekspor</div>'+ex+'<div class="sub">Cadangan data tablet</div><button class="btn sec" data-a="backup">Unduh cadangan (JSON)</button><button class="btn sec" data-a="restore">Pulihkan dari cadangan</button>'+
@@ -1129,7 +1141,7 @@ A.gateOk=()=>{if($('#gpin').value!==S.cfg.pin)return err('PIN salah.');const n=G
 // Receipts (owner's decision 2026-11-07): anyone can change the payment method or cancel a receipt; no owner mode, no item edits.
 A.rcPay=el=>{const t=S.txs.find(x=>x.id===el.dataset.id);if(!t||t.void)return;SC={eid:t.id};const cur=t.pays&&t.pays.length>1?'':t.method;
  openSheet('<h3>Ubah pembayaran</h3><div class="note">No. '+esc(t.id)+' · '+dm(t.t)+' '+hm(t.t)+' · Total <b>'+rp(t.total)+'</b><br>Sekarang: <b>'+esc((t.pays&&t.pays.length>1)?t.pays.map(x=>x.method+' '+rp(x.amount)).join(' + '):t.method)+'</b>. Ketuk metode yang benar.</div>'+
-  '<div class="mgrid" id="emchips" style="--n:'+METHODS.filter(m=>payOn().indexOf(m)>=0||cur===m).length+'">'+METHODS.filter(m=>payOn().indexOf(m)>=0||cur===m).map(m=>'<button class="mc'+(cur===m?' on':'')+'" data-a="ePay" data-m="'+m+'">'+svg(MICON[m])+'<span>'+m+'</span></button>').join('')+'</div>',false)};
+  '<div class="mgrid" id="emchips" style="--n:'+METHODS.filter(m=>payOn().indexOf(m)>=0||cur===m).length+'">'+METHODS.filter(m=>payOn().indexOf(m)>=0||cur===m).map(m=>'<button class="mc'+(cur===m?' on':'')+'" data-a="ePay" data-m="'+m+'">'+svg(MICON[m]||'card')+'<span>'+m+'</span></button>').join('')+'</div>',false)};
 A.ePay=el=>{const t=S.txs.find(x=>x.id===SC.eid);if(!t)return;const m=el.dataset.m;
  if(m===t.method&&!(t.pays&&t.pays.length>1)){closeSheet();return}
  t.method=m;t.pays=[{method:m,amount:t.total}];t.paid=t.total;t.change=0;t.edited=true;
@@ -1188,10 +1200,20 @@ A.pay=()=>{if(!S.cart.length)return;PAY={method:'Tunai',paid:cartTotal(),split:f
 A.qrisSave=()=>{const t=($('#qrisTxt').value||'').trim(),c=qrisCheck(t);if(!c){$('#qrisErr').textContent=/^000201/.test(t)?'Teks QRIS ini rusak atau terpotong (kode periksa tidak cocok). Salin ulang seluruh teksnya.':'Itu bukan teks QRIS. Harus diawali 000201 dan disalin penuh dari hasil pindai.';return}S.cfg.qris=c.text;save();render();toast('QRIS terpasang: '+(c.name||'QRIS'))};
 A.qrisClear=()=>{S.cfg.qris='';save();render();toast('QRIS dihapus dari tablet ini')};
 A.pmTog=el=>{const m=el.dataset.m,cur=payOn().slice(),i=cur.indexOf(m);if(i>=0){if(cur.length===1)return toast('Minimal satu metode pembayaran harus aktif');cur.splice(i,1)}else cur.push(m);S.cfg.pm=METHODS.filter(x=>cur.indexOf(x)>=0);save();render()};
-function qrisSheet(){const tot=cartTotal(),d=qrisDynamic(S.cfg.qris,tot),c=qrisCheck(S.cfg.qris);if(!d){toast('QRIS belum diisi benar (Owner › Data)');return}
+function qrisSheet(){const tot=cartTotal(),d=qrisDynamic(qrisTxt(),tot),c=qrisCheck(qrisTxt());if(!d){toast('QRIS belum diisi benar (Owner › Data)');return}
  openSheet('<h3>Pembayaran QRIS</h3><div class="tot" style="padding-bottom:6px"><span>Total</span><b>'+rp(tot)+'</b></div><div class="qrisbox">'+qrisSvg(d)+'</div><div class="qrisnm">'+esc(c.name||'QRIS')+'</div><div class="note" style="text-align:center">Setelah uang masuk (suara soundbox atau aplikasi), tekan tombol di bawah.</div><button class="btn" data-a="qrisPaid">Pelanggan sudah bayar</button>',false);$('#sheet').classList.add('pay20')}
 A.qrisPaid=()=>{PAY.method='QRIS';PAY.paid=cartTotal();A.confirmPay()};
-A.setMethod=el=>{PAY.method=el.dataset.m;PAY.paid=cartTotal();if(PAY.method==='QRIS'&&qrisCheck(S.cfg.qris)){qrisSheet();return}A.confirmPay()};
+// Transfer: the store's bank accounts on screen + "Sudah bayar" (owner 2026-12-23). EDC: pick the machine when the store has more than one.
+function trSheet(){const tot=cartTotal(),d=DP();
+ openSheet('<h3>Pembayaran Transfer</h3><div class="tot" style="padding-bottom:6px"><span>Total</span><b>'+rp(tot)+'</b></div><div class="note" style="text-align:center">Transfer ke salah satu rekening berikut:</div>'+d.banks.map(b=>'<div class="trbox"><div class="trb">'+esc(b.bank)+'</div><div class="trn">'+esc(b.no)+'</div><div class="tra">a.n. '+esc(b.name)+'</div></div>').join('')+'<button class="btn" data-a="trPaid">Sudah bayar</button>',false);$('#sheet').classList.add('pay20')}
+A.trPaid=()=>{PAY.method='Transfer';PAY.paid=cartTotal();A.confirmPay()};
+function edcSheet(){openSheet('<h3>Pembayaran EDC</h3><div class="tot" style="padding-bottom:6px"><span>Total</span><b>'+rp(cartTotal())+'</b></div><div class="note" style="text-align:center">Pakai mesin yang mana?</div><div class="mgrid" style="--n:'+Math.min(DP().edc.length,3)+'">'+DP().edc.map(n=>'<button class="mc" data-a="edcPick" data-n="'+esc(n)+'">'+svg('card')+'<span>'+esc(n)+'</span></button>').join('')+'</div>',false);$('#sheet').classList.add('pay20')}
+A.edcPick=el=>{PAY.method='EDC';PAY.edcName=el.dataset.n;PAY.paid=cartTotal();A.confirmPay()};
+A.setMethod=el=>{PAY.method=el.dataset.m;PAY.paid=cartTotal();const d=DP();
+ if(PAY.method==='QRIS'&&qrisCheck(qrisTxt())){qrisSheet();return}
+ if(d&&PAY.method==='Transfer'&&d.banks.length){trSheet();return}
+ if(d&&PAY.method==='EDC'&&d.edc.length>1){edcSheet();return}
+ A.confirmPay()};
 A.splitToggle=()=>{PAY.split=!PAY.split;$('#single').style.display=PAY.split?'none':'';$('#splitBox').style.display=PAY.split?'':'none';$('#payBtn').style.display=PAY.split?'':'none';$('#splitBtn').classList.toggle('on',PAY.split);err('');if(PAY.split){updSplit();const f=$('#sp_Tunai');if(f)f.focus()}else updPaid()};
 A.spRest=el=>{const m=el.dataset.m;const others=sum(METHODS.filter(x=>x!==m),x=>PAY.sp[x]||0);const v=Math.max(0,cartTotal()-others);PAY.sp[m]=v;$('#sp_'+m).value=v?dot(v):'';updSplit()};
 A.setPaid=el=>{PAY.method='Tunai';PAY.paid=+el.dataset.v;A.confirmPay()};
@@ -1207,7 +1229,7 @@ A.confirmPay=()=>{
  }else{
   method=PAY.method;
   if(method==='Tunai'){paid=PAY.paid;if(paid<total)return err('Uang diterima kurang dari total.');change=paid-total}
-  pays=[{method:method,amount:total}];
+  pays=[PAY.edcName&&method==='EDC'?{method:method,amount:total,edc:PAY.edcName}:{method:method,amount:total}];
  }
  const now=Date.now();
  const t={id:uid('T'),shiftId:S.shift.id,store:S.shift.store,t:now,method:method,pays:pays,total:total,paid:paid,change:change,items:S.cart.map(c=>({pid:c.pid,name:c.name,qty:c.qty,price:c.price}))};

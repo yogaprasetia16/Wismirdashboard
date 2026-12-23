@@ -21,6 +21,7 @@ start; run "POS › Audit + Request: catalog photos, status per store and size, 
 start; run "POS header, Shift cards, Owner page, Request page" node pos_header.js
 start; run "POS payment methods per tablet + QRIS dynamic QR + pop ups close only with X" node pos_qris.js
 start; run "QRIS column in the shift recap, only where QRIS is active" node shift_qris.js
+start; run "Settings > Payment (accounts, EDC, QRIS per store) pulled by tablets, Transfer/EDC/QRIS/extra types at the cashier" node pay_settings.js
 start; run "service worker keeps the wismir.id photos on the tablet" node sw_photos.js
 start; run "POS: old history (3 months) dropped on the tablet, stock unchanged" node pos_prune.js
 start; run "POS Audit: sharp photos (full picture ready before shown, neighbours ahead, cards swapped), no extra download on 1x / data saver" node pos_sharp.js

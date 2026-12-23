@@ -5,7 +5,7 @@ let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
 const post=b=>fetch(U,{method:'POST',body:JSON.stringify(Object.assign({pin:'9999'},b))}).then(r=>r.json());
 const trig=()=>fetch(B+'/triggers').then(r=>r.json()).then(l=>l.filter(t=>t.fn==='rekapKirim'));
 (async()=>{
- let r=await post({action:'rekapGet'});ok(r.ok&&r.hour===-1&&r.v===31,'starts off, version 31');
+ let r=await post({action:'rekapGet'});ok(r.ok&&r.hour===-1&&r.v===32,'starts off, version 32');
  r=await post({action:'rekapSet',hour:18});ok(r.ok&&r.hour===18,'set 18');
  let t=await trig();ok(t.length===1&&t[0].hour===18,'one trigger at 18');
  r=await post({action:'rekapSet',hour:20});t=await trig();ok(r.hour===20&&t.length===1&&t[0].hour===20,'changing replaces the trigger (no double sends)');
