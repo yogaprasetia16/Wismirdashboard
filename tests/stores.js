@@ -41,7 +41,7 @@ const nav=async(pg,t)=>{await pg.click(t==='home'?'#menuBtn':t==='owner'?'#ownBt
  ok(JSON.parse(row('Toko A')[h.indexOf('produk')]).length===2&&row('Gudang')[h.indexOf('produk')]==='','Toko A has 2 products; Gudang (all ticked) is saved as "all products"');
  const lst=await D.textContent('#app');ok(lst.includes('Stock from Toko A')&&lst.includes('All products')&&lst.includes('2 products'),'store list shows Stock from, product counts');
  // stock in Toko A (tablet moves)
- let n=0;const mv=(pid,name,qty)=>({id:'M'+(n++),tanggal:'2026-11-08',jam:'09:00',produk:name,dari:'Supplier',ke:'Toko A',qty,oleh:'Toko A',catatan:'',status:'ok',jenis:'',ref:'',pid,t:String(n)});
+ let n=0;const mv=(pid,name,qty)=>({id:'M'+(n++),tanggal:'2026-11-08',jam:'09:00',produk:name,dari:'Supplier',ke:'Toko A',qty,oleh:'Toko A',catatan:'',status:'ok',jenis:'',ref:'',pid,t:String(Date.now()+n)});
  await fetch(URL_,{method:'POST',body:JSON.stringify({pin:'9999',action:'upsert',rows:{'POS Stok':[mv(id['Gamis A'],'Gamis A',10),mv(id['Hijab B'],'Hijab B',10)]}})});
  // tablet
  const A=await (await br.newContext({viewport:{width:1280,height:800}})).newPage();A.on('pageerror',e=>errs.push('pos: '+e.message));
