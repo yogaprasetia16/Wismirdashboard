@@ -728,3 +728,20 @@ Tiap hari Telegram menerima rekap hari itu: omset dan jumlah struk per toko, sto
 3. Bot Telegram harus sudah tersambung (bagian 41). Google bisa terlambat sampai 1 jam dari jam yang dipilih.
 Lewat Sheet juga bisa: menu **WISMIR → Rekap penjualan harian** (kirim sekarang, aktifkan, hentikan).
 Catatan: yang tampil hanya toko yang hari itu punya penjualan atau pergerakan stok. Staff yang hadir sekarang terkirim ke Sheet begitu shift dibuka, jadi "Staff libur" benar walau shift belum ditutup. Tablet harus sudah memuat versi terbaru (buka ulang aplikasi POS sekali).
+
+## 49. Pembayaran diatur dari dashboard (Settings › Payment, perlu Code.gs DASHBOARD versi 32)
+
+Setelan metode pembayaran tidak lagi per tablet: semuanya diatur di dashboard, lalu otomatis dikirim ke tablet tiap toko lewat sync biasa.
+
+1. Buka **Settings** → ikon kartu (**Payment**). Ada kartu untuk tiap jenis:
+   - **Cash**: tidak ada yang perlu diisi.
+   - **Transfer**: isi bank, nomor rekening, nama rekening, lalu **Add bank account**. Bisa banyak rekening.
+   - **EDC**: isi nama EDC (misalnya "EDC BCA Toko A"), lalu **Add EDC**. Bisa banyak.
+   - **QRIS**: ketuk **Scan with camera**, atau **Upload photo** (foto stiker QRIS), atau buka "Or type / paste the QRIS text". Setelah terbaca tampil nama merchant. Beri nama (misalnya nama toko) lalu **Save this QRIS**. Bisa banyak QRIS.
+   - **Jenis tambahan** (misalnya Shopee): ketik namanya di kotak bawah, ketuk **Add**.
+2. Di bagian **Payment per store**, ketuk jenis yang aktif di tiap toko. Kalau Transfer aktif, pilih rekening yang tampil di toko itu. Kalau EDC aktif, pilih EDC-nya. Kalau QRIS aktif, pilih QRIS toko itu (toko A dan B boleh beda).
+3. Di kasir: **Transfer** menampilkan nomor rekening toko itu dan tombol **Sudah bayar** (baru setelah itu transaksi selesai). **EDC** menanyakan mesin yang dipakai kalau tokonya punya lebih dari satu. **QRIS** menampilkan QR sesuai total dari QRIS toko itu. Jenis tambahan langsung menyelesaikan transaksi.
+4. Setelan disimpan di tablet, jadi kasir tidak menunggu internet. Perubahan di dashboard sampai ke tablet pada sync berikutnya (±1 menit). Kalau internet putus, tablet memakai setelan terakhir.
+5. Toko yang **belum** diatur di dashboard tetap memakai setelan lama di tablet (Owner → Data). Begitu sebuah toko diatur di dashboard, kotak pilihan di Owner → Data untuk toko itu diganti keterangan "diatur dari dashboard".
+6. Rekap shift: total jenis tambahan masuk kolom baru **lain** di tab POS Shift dan tampil di rekap shift tablet dan dashboard.
+7. Teks QRIS disimpan di tab **Payment** di Google Sheet (kolom data). Jangan bagikan Sheet-nya ke orang lain.

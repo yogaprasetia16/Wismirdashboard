@@ -38,6 +38,9 @@ const HEADERS = {
   // Konten (v26, owner 2026-12-13): ide konten medsos (dashboard > Marketing > Content). jenis Reels/TikTok/Carousel/Photo/Story, status Idea/Ready/Posted,
   // foto = nama file foto katalog dipisah '|', prompt = prompt Gemini, teks = teks yang tampil di foto/video (ikut disalin bersama prompt)
   Konten: ['id', 'judul', 'jenis', 'tanggal', 'status', 'bahan', 'foto', 'prompt', 'teks', 'caption'],
+  // Payment (v32, owner 2026-12-23): setelan pembayaran dari dashboard > Settings > Payment. Satu baris (id 'cfg'), kolom data = JSON:
+  // rekening bank, nama EDC, QRIS (teks statis), jenis tambahan, dan pilihan tiap toko. Tablet POS menariknya bersama tab Store.
+  Payment: ['id', 'data'],
 };
 
 // ---- Tab milik POS (baris ditambah / diperbarui per id, tidak pernah dihapus massal) ----
@@ -355,7 +358,7 @@ function setup() {
 // v31 (owner 2026-12-21): jam kirim rekap penjualan harian bisa diatur dari dashboard (Settings > Data): aksi rekapGet / rekapSet / rekapTest.
 // v30 (owner 2026-12-20): cadangan Sheet harian ke folder Drive + Restore dari dashboard (Settings). Restore menaikkan nomor data (restoreId + posEpoch):
 // dashboard dan tablet yang melihat nomor baru membuang data lokal lama dan memuat ulang dari Sheet.
-const CODE_VERSION = 31;
+const CODE_VERSION = 32;
 
 function dashVer() { return PropertiesService.getScriptProperties().getProperty('dashVer') || '0'; }
 // Penanda "Mulai baru" POS: berubah saat riwayat POS dikosongkan, supaya semua tablet ikut membersihkan datanya.
@@ -369,7 +372,8 @@ function out(obj) {
 // v23 (owner 2026-12-04): POS Shift 'qris' = total QRIS shift itu (seperti tunai/transfer/edc);
 // 'metode' = metode pembayaran yang aktif di tablet toko itu saat shift ditutup (mis. "Tunai,Transfer,QRIS"),
 // supaya dashboard hanya menampilkan kolom metode yang aktif di toko tersebut.
-const POS_MORE = { 'POS Stok': ['nilai'], 'POS Shift': ['qris', 'metode'] };
+// v32 (owner 2026-12-23): POS Shift 'lain' = JSON total per jenis pembayaran tambahan buatan owner (mis. {"Shopee":150000}), di luar tunai/transfer/edc/qris.
+const POS_MORE = { 'POS Stok': ['nilai'], 'POS Shift': ['qris', 'metode', 'lain'] };
 function colsFor(name) { return HEADERS[name] || POS[name].concat([UPD]).concat(POS_MORE[name] || []); }
 function isNum(name, col) { return col === UPD || (NUM[name] || []).indexOf(col) >= 0; }
 
@@ -529,6 +533,7 @@ function doGet(e) {
       data.Stok = readSheet('Stok');   // daftar produk dari dashboard (selalu lengkap, ukurannya kecil)
       data.Staff = readSheet('Staff'); // daftar karyawan dari dashboard
       data.Store = readSheet('Store'); // daftar toko & gudang dari dashboard
+      data.Payment = readSheet('Payment'); // v32: setelan pembayaran per toko dari dashboard (tablet lama mengabaikan)
       // v24: tablet versi lama (tanpa pv) tidak mengerti rekap tutup buku: rekapnya tidak dikirim, jadi tablet itu tetap
       // memakai rincian miliknya sendiri (konsisten) sampai aplikasinya diperbarui. Tablet baru membuang rincian dan menarik rekap.
       if (!p.pv && data['POS Stok']) data['POS Stok'] = data['POS Stok'].filter(function (r) { return String(r.id).indexOf('TB-') !== 0; });

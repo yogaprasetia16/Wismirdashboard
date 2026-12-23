@@ -14,7 +14,7 @@ const kasir=(id,shift,t)=>({id,tanggal:'2026-12-20',jam:'10:00',toko:'Toko A',sh
  // ---- Code.gs ----
  let r=await post({action:'bkList'});ok(r.ok&&r.items.length===0&&/drive\.google\.com/.test(r.folder),'bkList: empty folder is created, link returned');
  await post({action:'upsert',rows:{'POS Kasir':[kasir('R1','SH1',1000)]}});
- const g0=await fetch(U+'?pin=9999').then(r=>r.json());ok(g0.v===31&&g0.rid==='','doGet: version 31 and no restore id yet');
+ const g0=await fetch(U+'?pin=9999').then(r=>r.json());ok(g0.v===32&&g0.rid==='','doGet: version 32 and no restore id yet');
  r=await post({action:'bkNow'});ok(r.ok&&/^\d{4}-\d\d-\d\d$/.test(r.day),'bkNow makes a copy');
  r=await post({action:'bkList'});ok(r.items.length===1&&r.items[0].kind==='harian'&&/^WISMIR · harian · /.test(r.items[0].name),'the copy is listed as "harian"');
  let id1=r.items[0].id;
@@ -73,7 +73,7 @@ const kasir=(id,shift,t)=>({id,tanggal:'2026-12-20',jam:'10:00',toko:'Toko A',sh
  for(const [w,h] of [[1280,900],[390,844]]){
   const tag=w+'px: ',{ctx,D}=await connect(w,h);
   await D.evaluate(()=>{tab='set';sv='bk';render()});await D.waitForSelector('#bkSel',{timeout:10000});
-  ok(await D.locator('#bkCard >> text=Backups').count()>0&&await D.locator('.seg.ico button').count()===3&&/Back up/.test(await D.locator('.h1s').textContent()),tag+'Settings has 3 tabs (Data, Device, Back up & Restore) and this one shows Backups');
+  ok(await D.locator('#bkCard >> text=Backups').count()>0&&await D.locator('.seg.ico button').count()===4&&/Back up/.test(await D.locator('.h1s').textContent()),tag+'Settings has 4 tabs (Data, Payment, Device, Back up & Restore) and this one shows Backups');
   await D.evaluate(()=>{sv='dev';render()});ok(await D.locator('#devCard').count()===1&&await D.locator('#bkCard').count()===0,tag+'Device tab shows devices only');await D.evaluate(()=>{sv='data';render()});ok(await D.locator('#cu').count()===1&&await D.locator('#devCard').count()===0,tag+'Data tab shows the URL / PIN form only');await D.evaluate(()=>{sv='bk';render()});await D.waitForSelector('#bkSel');
   ok(await D.locator('#bkCard a[href*="drive.google.com"]').count()===1,tag+'link to the Drive folder');
   await D.click('#bkSel .bkb');ok(await D.locator('#bkSel .bko').count()>=1&&await D.locator('#bkSel .bkt').count()>=2,tag+'backups are in a dropdown, the time is a small chip');await D.click('#bkSel .bko >> nth=0');ok(await D.locator('#bkSel .bko').count()===0,tag+'choosing closes the list');await D.click('#bkNowBtn');await D.waitForFunction(()=>/Backup saved/.test(document.querySelector('#bkCard').textContent),null,{timeout:10000});ok(true,tag+'Back up now works');

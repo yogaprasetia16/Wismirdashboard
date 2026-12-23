@@ -4,7 +4,7 @@
 const CACHE = 'wismir-v2';
 const IMG = 'wismir-img-v1'; // product photos of wismir.id: kept on the tablet so Audit / Request open at once (owner 2026-11-29)
 const IMG_MAX = 400, IMG_FRESH = 24 * 3600 * 1000, IMG_FRESH_FULL = 7 * 24 * 3600 * 1000; // small pictures (foto/t/) 1 day; full pictures (loaded now for the sharp Audit photos) 7 days
-const CORE = ['./', './index.html', './pos.html', './dashboard.html', './pos.webmanifest', './dashboard.webmanifest',
+const CORE = ['./', './index.html', './pos.html', './dashboard.html', './jsqr.min.js', './pos.webmanifest', './dashboard.webmanifest',
   './icons/pos-192.png', './icons/pos-512.png', './icons/dash-192.png', './icons/dash-512.png'];
 
 self.addEventListener('install', e => {
