@@ -55,6 +55,11 @@ const nav=async(pg,t)=>{await pg.click(t==='home'?'#menuBtn':t==='owner'?'#ownBt
  ok(row.id==='cfg'&&cfg.banks.length===2&&cfg.edc.length===2&&cfg.qris.length===2&&cfg.custom.length===1,'the Sheet tab "Payment" holds the setup (2 accounts, 2 EDC, 2 QRIS, 1 extra type)');
  ok(cfg.stores['Toko A'].m.includes('Shopee')&&cfg.stores['Toko A'].q===cfg.qris[0].id,'Toko A has Shopee and its own QRIS');
 
+ // receipt text (Settings › Receipt): one text for every store, stored in the same Payment row
+ await D.click('button[aria-label=Receipt]');
+ await D.evaluate(()=>{rcSet('','head','WISMIR Fashion');rcSet('','addr','Jl. Contoh 1\n  WA 0812 ');rcSet('','foot','Terima kasih\nSampai jumpa')});
+ await until(async()=>{const c=JSON.parse(rows(await dump(),'Payment')[0].data);return c.receipt&&c.receipt.all&&c.receipt.all.foot},10000,'receipt text in the Sheet');
+ ok(/WISMIR Fashion/.test(await D.textContent('.rcp')),'the receipt example shows the typed title');
  // ---- the tablet ----
  const A=await (await br.newContext({viewport:{width:1280,height:800}})).newPage();A.on('pageerror',e=>errs.push('pos: '+e.message));
  await A.goto(B+'/pos.html');await nav(A,'owner');await A.fill('#gpin','1234');await A.click('[data-a=gateOk]');
@@ -62,6 +67,8 @@ const nav=async(pg,t)=>{await pg.click(t==='home'?'#menuBtn':t==='owner'?'#ownBt
  await until(()=>A.evaluate(()=>window.__wismir.S.products.length===1&&!!window.__wismir.S.cfg.dpay),10000,'tablet pulled the setup');
  const S0=await A.evaluate(()=>{const c=window.__wismir.S.cfg;return {store:c.store,a:c.dpay['Toko A'],b:c.dpay['Toko B']}});
  ok(S0.store==='Toko A'&&S0.a.m.join()==='Tunai,Transfer,EDC,QRIS,Shopee'&&S0.a.banks.length===2&&S0.a.edc.length===2&&S0.a.qris.name==='QRIS Toko A','tablet keeps Toko A setup on the device (Cash = Tunai)');
+ const rc=await A.evaluate(()=>{const c=window.__wismir.S.cfg;return {drc:c.drc,txt:window.__wismir.rcCfg?window.__wismir.rcCfg():null}});
+ ok(rc.drc&&rc.drc.head==='WISMIR Fashion'&&rc.drc.addr==='Jl. Contoh 1\nWA 0812'&&rc.drc.foot==='Terima kasih\nSampai jumpa','tablet keeps the receipt text from the dashboard');
  await nav(A,'home');await A.click('[data-a=tgStaff]');await A.fill('#cashStart','0');await A.click('[data-a=openShift]');await A.waitForTimeout(300);
  const sale=async()=>{await A.evaluate(()=>{window.__wismir.S.cart=[]});await nav(A,'pos');await A.click('#grid .pc[data-id="pa"]');await A.fill('#pp','100000');await A.fill('#pq','1');await A.click('[data-a=addLine]');await A.click('[data-a=pay]');await A.waitForTimeout(300)};
  await sale();
