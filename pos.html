@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#14171a;--dark:#16181b;--mute:#6f7780;--line:#e9edef;--green:#2e6b4f;--amber:#f1b84b;--red:#c8442f;--blue:#3a5e8c;--card:#fff;--panel:rgba(255,255,255,.66);--pborder:rgba(255,255,255,.9);--seg:#eaeff0;--sec:#eef2f3;--sheet:#f7f9f9;--thbg:#e5efeb;--warnbg:#e3eaf5;--bg1:#d9efe9;--bg2:#e6ebf6;--bg3:#f4f6f7;color-scheme:light}
+:root{--ink:#1a1714;--dark:#181512;--mute:#776b5d;--line:#e5d9c5;--green:#3e7a52;--acc:#ee6a2c;--amber:#ee6a2c;--red:#c0392b;--blue:#9a4318;--card:#fbf6ee;--panel:rgba(251,246,238,.74);--pborder:rgba(255,251,244,.9);--seg:#eadfcd;--sec:#eee4d3;--sheet:#f8f1e6;--thbg:#ebdcc4;--warnbg:#f7ddc9;--bg1:#eeddc2;--bg2:#f6ebdd;--bg3:#f3eadb;color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
 body{font:15px/1.45 "Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);min-height:100vh;background:var(--bg3);padding-top:env(safe-area-inset-top,0)}
@@ -89,7 +89,7 @@ h2{font-size:17px;font-weight:700;margin:0;letter-spacing:-.01em}
 .row .v{font-weight:700;font-size:14px;text-align:right;white-space:nowrap}
 .pos{color:var(--green)}.neg{color:var(--red)}.zero{color:var(--mute)}
 .void .t,.void .v,.void .lbl{text-decoration:line-through;color:var(--mute)}
-.chk{width:26px;height:26px;border-radius:50%;border:1.5px solid #b8c0c4;background:var(--card);flex:none;color:#fff;font-size:14px;line-height:23px;text-align:center}.chk.on{background:var(--green);border-color:var(--green)}
+.chk{width:26px;height:26px;border-radius:50%;border:1.5px solid #b8c0c4;background:var(--card);flex:none;color:#fff;font-size:14px;line-height:23px;text-align:center}.chk.on{background:var(--dark);border-color:var(--dark)}
 .stk{display:flex;align-items:center;gap:9px}.stk button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;cursor:pointer}
 .stk b{min-width:22px;text-align:center}
 .stk.big button{width:46px;height:46px;font-size:22px}.stk.big b{font-size:22px;min-width:40px}
@@ -97,16 +97,17 @@ h2{font-size:17px;font-weight:700;margin:0;letter-spacing:-.01em}
 .seg{display:inline-flex;background:var(--seg);border-radius:99px;padding:3px;margin-bottom:14px;max-width:100%}
 .seg button{border:0;background:none;padding:8px 18px;border-radius:99px;font-size:13.5px;font-weight:600;cursor:pointer;color:var(--mute)}
 .seg button.on{background:var(--dark);color:#fff}
+.seg.vw{background:var(--seg);padding:3px;gap:2px;flex:none}.seg.vw button{width:40px;height:40px;padding:0;display:grid;place-items:center;color:var(--mute)}.seg.vw button.on{background:#fdfaf4;color:var(--ink);box-shadow:0 1px 3px rgba(60,40,20,.14)}.seg.vw button svg{width:18px!important;height:18px!important;stroke-width:2!important}
 .seg.sc{display:flex;overflow-x:auto;scrollbar-width:none}.seg.sc::-webkit-scrollbar{display:none}
 .ph .seg{margin:0;flex:1;min-width:0;justify-content:flex-start}.seg.sc button{white-space:nowrap;padding:8px 14px}.seg.sc button.ci{padding:8px 12px;display:grid;place-items:center}.seg.sc button.ci svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .btn{background:var(--dark);color:#fff;border:0;border-radius:99px;padding:14px 16px;font-weight:600;font-size:14px;cursor:pointer;width:100%}
-.btn.go{background:var(--green)}.btn.sec{background:var(--sec);color:var(--ink)}.btn.del{background:none;color:var(--red)}
+.btn.go{background:var(--dark)}.btn.sec{background:var(--sec);color:var(--ink)}.btn.del{background:none;color:var(--red)}
 .btn+.btn{margin-top:10px}
 .row2{display:flex;gap:10px}.row2 .btn{flex:1;margin:0!important}
 .lnk{background:none;border:0;color:var(--green);font-weight:600;font-size:13px;cursor:pointer;padding:8px 6px}
 .err{color:var(--red);font-size:13px;font-weight:600;margin:4px 6px 10px}.err:empty{display:none}
 .note{font-size:12.5px;color:var(--mute);margin:2px 4px 12px}
-.addd{display:grid;place-items:center;width:34px;height:34px;padding:0;border-radius:50%;border:0;background:linear-gradient(145deg,var(--green),#3d8a68);color:#fff;cursor:pointer;box-shadow:0 4px 12px rgba(46,107,79,.35);flex:none}
+.addd{display:grid;place-items:center;width:34px;height:34px;padding:0;border-radius:50%;border:0;background:var(--acc);color:#fff;cursor:pointer;box-shadow:0 4px 12px rgba(238,106,44,.35);flex:none}
 .addd svg{width:18px;height:18px;stroke-width:2.4}
 .sheet-bg{position:fixed;inset:0;background:rgba(15,25,25,.4);z-index:20;display:none;align-items:flex-end;justify-content:center}
 .sheet-bg.open{display:flex}
@@ -133,6 +134,7 @@ h2{font-size:17px;font-weight:700;margin:0;letter-spacing:-.01em}
 @media (min-width:900px){.pgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.pc{padding:12px;min-height:108px}.pn{font-size:13px;-webkit-line-clamp:3}.pc .pm{flex-wrap:wrap;gap:4px}.pc .pill{font-size:11px;padding:2px 8px}.sk{font-size:12.5px}}
 .pc{position:relative;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:10px;min-height:118px;color:var(--ink);font:inherit}
 .pc:active{transform:scale(.98)}
+#grid .pc{min-height:92px;padding:10px 12px;gap:6px}
 .pn{font-weight:600;font-size:14.5px;line-height:1.3;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pc.k-atasan{background:#e2ecfa;border-color:#b3cbee}.pc.k-gamis{background:#fdf2cc;border-color:#ecd68a}.pc.k-bawahan{background:#fbe1dc;border-color:#eeb6ab}.pc.k-oneset{background:#ece2f7;border-color:#cdb8ec}.pc[class*=k-] .pill{background:#fff}
 .pm{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto}
@@ -155,16 +157,16 @@ h2{font-size:17px;font-weight:700;margin:0;letter-spacing:-.01em}
 .shb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:4px 0 18px}
 .shb button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:104px;padding:14px 6px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:700;text-align:center;line-height:1.2;cursor:pointer}
 .shb svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.shb button:active{filter:brightness(.94)}.shb .go{background:var(--green);border-color:var(--green);color:#fff}.shb .in{color:var(--green)}.shb .in svg{stroke:var(--green)}.shb .out{color:var(--red)}.shb .out svg{stroke:var(--red)}.shb .end{background:var(--dark);border-color:var(--dark);color:#fff}
+.shb button:active{filter:brightness(.94)}.shb .go{background:var(--dark);border-color:var(--dark);color:#fff}.shb .in{color:var(--green)}.shb .in svg{stroke:var(--green)}.shb .out{color:var(--red)}.shb .out svg{stroke:var(--red)}.shb .end{background:var(--dark);border-color:var(--dark);color:#fff}
 @media (max-width:520px){.shb{gap:6px}.shb button{min-height:92px;font-size:12.5px;padding:12px 2px;border-radius:16px}.shb svg{width:24px;height:24px}}
 .mvb{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:4px 0 14px}.mvb button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}.mvb svg{width:22px;height:22px}.mvb button:active{background:var(--seg)}.mvb [data-m=in]{background:rgba(46,107,79,.12);border-color:rgba(46,107,79,.28);color:var(--green)}.mvb [data-m=out]{background:rgba(200,68,47,.11);border-color:rgba(200,68,47,.28);color:var(--red)}
-.btn.go.rd{background:var(--red)}
+.btn.go.gn{background:var(--green)}.btn.go.rd{background:var(--red)}
 .dsep{display:flex;align-items:center;gap:10px;padding:14px 0 6px;font-size:12.5px;font-weight:700;color:var(--ink)}.dsep:first-child{padding-top:10px}.dsep span{background:var(--seg);border-radius:99px;padding:5px 12px;white-space:nowrap}.dsep i{flex:1;height:1px;background:var(--line)}.dsep em{font-style:normal;font-weight:500;color:var(--mute);font-size:12px;white-space:nowrap}
 .kic svg{width:20px;height:20px}.k-in{background:rgba(46,107,79,.14)!important;color:var(--green)!important}.k-out,.k-loss{background:rgba(200,68,47,.12)!important;color:var(--red)!important}.k-tf{background:rgba(58,94,140,.13)!important;color:var(--blue)!important}.k-op{background:var(--seg)!important;color:var(--ink)!important}.k-sale{background:rgba(241,184,75,.22)!important;color:#9a6a0c!important}
 .ktag{font-size:11px;padding:1px 7px;border-radius:99px;margin-right:4px;font-weight:700}span.ktag{}
 .ktag.k-in,.ktag.k-out,.ktag.k-loss,.ktag.k-tf,.ktag.k-op,.ktag.k-sale{display:inline-block}
 .chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:9px 14px;font-weight:600;font-size:13.5px;cursor:pointer}.chip.on{background:var(--dark);color:#fff;border-color:var(--dark)}
-.cartbar{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0));background:var(--green);color:#fff;border:0;border-radius:99px;padding:14px 20px;display:flex;justify-content:space-between;font-weight:700;font-size:14px;z-index:9;box-shadow:0 10px 26px rgba(46,107,79,.4);cursor:pointer}
+.cartbar{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0));background:var(--dark);color:#fff;border:0;border-radius:99px;padding:14px 20px;display:flex;justify-content:space-between;font-weight:700;font-size:14px;z-index:9;box-shadow:0 10px 26px rgba(24,21,18,.35);cursor:pointer}
 #toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom,0));transform:translate(-50%,20px);background:var(--dark);color:#fff;padding:11px 18px;border-radius:99px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:40;max-width:90vw;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #rcpt{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:#fff;color:#111;border-radius:16px;padding:16px;margin-bottom:12px;line-height:1.5}
@@ -272,7 +274,7 @@ h2{font-size:17px;font-weight:700;margin:0;letter-spacing:-.01em}
 .au-rx{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0;cursor:pointer;color:var(--mute)}.au-rx svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .au-bst em{font-style:normal;color:var(--mute);font-weight:500;font-size:11px}
 .au-ol div{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;flex-wrap:wrap}.au-ol div:last-child{border-bottom:0}.au-ol b{white-space:nowrap}.au-ol em{font-style:normal;color:var(--mute);font-size:12px;margin-left:auto}
-.au-done{border:0;background:var(--green);color:#fff;border-radius:14px;padding:14px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.au-done{border:0;background:var(--dark);color:#fff;border-radius:14px;padding:14px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 
 
 @media (max-width:520px){.au-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.au-rgrid{grid-template-columns:minmax(0,1fr)}
@@ -870,18 +872,17 @@ function viewHome(){
   const list=S.staff.filter(s=>s.active!==false&&atStore(s,S.cfg.store)).sort((a,b)=>a.name.localeCompare(b.name));
   const rows=list.length?'<div class="stg">'+list.map(s=>{const on=sel.has(s.id);return '<button class="stc'+(on?' on':'')+'" data-a="tgStaff" data-id="'+s.id+'"><span class="chk'+(on?' on':'')+'">'+(on?'✓':'')+'</span><span class="th">'+esc(s.name.slice(0,1).toUpperCase())+'</span><span class="t">'+esc(s.name)+'</span></button>'}).join('')+'</div>':'<div class="empty">Belum ada karyawan untuk toko ini.<br>Centang toko ini di dashboard: Operational → Staff.</div>';
   return '<div class="cols"><section class="panel"><div class="ph"><h2>Buka shift · '+esc(S.cfg.store)+'</h2><span class="live"><i style="background:var(--amber)"></i>Belum dibuka</span></div>'+
-   '<div class="sub" style="margin-top:0">Karyawan yang hadir <span style="text-transform:none;letter-spacing:0;font-weight:500">(opsional, kosongkan jika owner yang jaga)</span></div>'+rows+
+   
    '<div class="f" style="margin-top:8px"><label>Kas awal (uang di laci)</label><input id="cashStart" class="big" inputmode="none" data-np placeholder="0" data-in="money" value="'+esc(draft.cash)+'"></div>'+npHtml(true)+
    '<div class="err" id="err"></div><button class="btn go" data-a="openShift">Buka shift</button></section>'+
-   '<section class="panel"><div class="ph"><h2>Shift terakhir · '+esc(S.cfg.store)+'</h2></div>'+recent+syncNote()+'</section></div>';
+   '<section class="panel"><div class="sub" style="margin-top:0">Karyawan yang hadir <span style="text-transform:none;letter-spacing:0;font-weight:500">(opsional, kosongkan jika owner yang jaga)</span></div>'+rows+'<div class="ph" style="margin-top:18px;padding-top:16px;border-top:1px solid var(--line)"><h2>Shift terakhir · '+esc(S.cfg.store)+'</h2></div>'+recent+syncNote()+'</section></div>';
  }
  const sh=S.shift,ss=shiftStats();
  const pays=payShow(ss.by).map(m=>'<div class="pr"><span>'+m+'</span><b>'+rp(ss.by[m]||0)+'</b></div>').join('');
- const tx=ss.tx.slice().reverse().slice(0,10).map(t=>'<div class="row" data-a="viewTx" data-id="'+t.id+'"><div class="th w">'+hm(t.t)+'</div><div class="grow"><div class="t">'+t.items.map(i=>esc(i.name)).join(', ')+'</div><div class="lbl">'+t.items.reduce((a,i)=>a+i.qty,0)+' pcs · '+esc(t.method)+'</div></div><div class="v">'+rp(t.total)+'</div></div>').join('')||'<div class="empty">Belum ada transaksi di shift ini.</div>';
  return '<div class="cols"><section class="panel"><div class="hero"><div><span class="tag">Shift berjalan</span><div class="hbig">'+rp(ss.total)+'</div><div class="hs">sejak '+hm(sh.openedAt)+' · '+ss.n+' transaksi</div><div class="kas"><span>Kas seharusnya di laci</span><b>'+rp(ss.expected)+'</b><small>Kas awal '+rp(sh.cashStart)+(ss.cash?' · tunai +'+dot(ss.cash):'')+(ss.cin?' · masuk +'+dot(ss.cin):'')+(ss.cout?' · keluar −'+dot(ss.cout):'')+'</small></div></div><div class="pays">'+pays+'</div></div>'+
-  '<div class="sub" style="margin-top:0">Karyawan hadir</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px">'+(sh.staffNames.length?sh.staffNames.map(n=>'<span class="pill">'+esc(n)+'</span>').join(''):'<span class="lbl">Owner / tanpa karyawan</span>')+'<button class="chip" data-a="attEdit">Ubah</button></div>'+
+  
   '<div class="shb"><button class="go" data-a="tab" data-t="pos">'+svg('cart')+'<span>Ke kasir</span></button><button class="in" data-a="kas" data-t="in">'+svg('plus')+'<span>Tambah kas</span></button><button class="out" data-a="kas" data-t="out">'+svg('minus')+'<span>Kurangi kas</span></button><button class="end" data-a="closeSheet">'+svg('power')+'<span>Tutup shift</span></button></div>'+kasList(sh)+'</section>'+
-  '<section class="panel"><div class="ph"><h2>Transaksi shift ini</h2></div>'+tx+'</section></div>';
+  '<section class="panel"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px"><div class="sub" style="margin:0">Karyawan hadir</div><button class="chip" data-a="attEdit">Ubah</button></div>'+(sh.staffNames.length?'<div style="font-weight:600">'+esc(sh.staffNames.join(', '))+'</div>':'<div class="lbl">Owner / tanpa karyawan</div>')+'<div class="ph" style="margin-top:18px;padding-top:16px;border-top:1px solid var(--line)"><h2>Shift terakhir · '+esc(S.cfg.store)+'</h2></div>'+recent+syncNote()+'</section></div>';
 }
 /* --- POS --- */
 function viewPos(){
@@ -964,12 +965,13 @@ let rcPer='today';
 function viewRc(){
  const stl=S.cfg.store;const list=S.txs.filter(t=>t.store===stl&&perOk(t.t,rcPer)).slice().sort((a,b)=>b.t-a.t);
  const live=list.filter(t=>!t.void);
- const rows=list.map(t=>'<div class="row'+(t.void?' void':'')+'" data-a="viewTx" data-id="'+t.id+'"><div class="th w">'+hm(t.t)+'</div><div class="grow"><div class="t">'+t.items.map(i=>esc(i.name)).join(', ')+'</div><div class="lbl">'+dm(t.t)+' · '+t.items.reduce((a,i)=>a+i.qty,0)+' pcs · '+esc(t.method)+'</div></div>'+(t.void?'<span class="pill red">Dibatalkan</span>':t.edited?'<span class="pill warn">Diubah</span>':'')+'<div class="v">'+rp(t.total)+'</div></div>').join('')||'<div class="empty">Belum ada transaksi.</div>';
- return '<section class="panel"><div class="ph"><h2>Struk · '+esc(stl)+'</h2><span class="live">'+live.length+' transaksi · '+rp(sum(live,t=>t.total))+'</span></div><div class="seg">'+[['today','Hari ini'],['7d','7 hari'],['all','Semua']].map(x=>'<button class="'+(rcPer===x[0]?'on':'')+'" data-a="rper" data-p="'+x[0]+'">'+x[1]+'</button>').join('')+'</div><div class="card">'+rows+'</div></section>';
+ let rcDay=null;const rcSep=t=>{if(rcPer!=='7d')return '';const k=startDay(t.t);if(k===rcDay)return '';rcDay=k;const dd=Math.round((startDay(Date.now())-k)/864e5);const nm=dd===0?'Hari ini':dd===1?'Kemarin':['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'][new Date(t.t).getDay()];return '<div class="dsep"><span>'+nm+' · '+dmy(t.t)+'</span><i></i><em>'+list.filter(x=>startDay(x.t)===k&&!x.void).length+' struk</em></div>'};
+ const rows=list.map(t=>rcSep(t)+'<div class="row'+(t.void?' void':'')+'" data-a="viewTx" data-id="'+t.id+'"><div class="th w">'+hm(t.t)+'</div><div class="grow"><div class="t">'+t.items.map(i=>esc(i.name)).join(', ')+'</div><div class="lbl">'+(rcPer==='7d'?'':dm(t.t)+' · ')+t.items.reduce((a,i)=>a+i.qty,0)+' pcs · '+esc(t.method)+'</div></div>'+(t.void?'<span class="pill red">Dibatalkan</span>':t.edited?'<span class="pill warn">Diubah</span>':'')+'<div class="v">'+rp(t.total)+'</div></div>').join('')||'<div class="empty">Belum ada transaksi.</div>';
+ return '<section class="panel"><div class="ph"><h2>Struk · '+esc(stl)+'</h2><span class="live">'+live.length+' transaksi · '+rp(sum(live,t=>t.total))+'</span></div><div class="seg vw">'+[['today','Hari ini','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/><circle cx="12" cy="15.5" r="2" fill="currentColor"/>'],['7d','7 hari','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M9.5 13h5l-3 6"/>']].map(x=>'<button class="'+(rcPer===x[0]?'on':'')+'" data-a="rper" data-p="'+x[0]+'" aria-label="'+x[1]+'" title="'+x[1]+'"><svg viewBox="0 0 24 24" style="display:block;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round">'+x[2]+'</svg></button>').join('')+'</div><div class="card">'+rows+'</div></section>';
 }
 function viewStock(){
- const loc=curLoc();const locs=!ownerOK?'<div class="seg"><button class="on" style="cursor:default">'+esc(loc)+'</button></div>':'<div class="seg sc">'+LOCS().map(l=>'<button class="'+(l===loc?'on':'')+'" data-a="loc" data-l="'+esc(l)+'">'+esc(l)+'</button>').join('')+'</div>';
- const views='<div class="seg" style="margin-left:8px"><button class="'+(stView==='hist'?'on':'')+'" data-a="sview" data-v="hist">Riwayat</button><button class="'+(stView==='stock'?'on':'')+'" data-a="sview" data-v="stock">Stok</button></div>';
+ const loc=curLoc();const locs=!ownerOK?'':'<div class="seg sc">'+LOCS().map(l=>'<button class="'+(l===loc?'on':'')+'" data-a="loc" data-l="'+esc(l)+'">'+esc(l)+'</button>').join('')+'</div>';
+ const views='<div class="seg vw" style="margin-left:'+(ownerOK?8:0)+'px"><button class="'+(stView==='hist'?'on':'')+'" data-a="sview" data-v="hist" aria-label="Riwayat" title="Riwayat"><svg viewBox="0 0 24 24" style="display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></button><button class="'+(stView==='stock'?'on':'')+'" data-a="sview" data-v="stock" aria-label="Stok" title="Stok"><svg viewBox="0 0 24 24" style="display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></button></div>';
  let body='';
  if(stView==='stock'){
   const av=availMap(loc),ql=stQ.trim().toLowerCase();
@@ -989,9 +991,9 @@ function viewStock(){
   m.forEach(x=>{const dk=startDay(x.t);if(dk!==last){last=dk;const cnt=m.filter(y=>startDay(y.t)===dk).length;html+='<div class="dsep"><span>'+dlabel(x.t)+'</span><i></i><em>'+cnt+' pergerakan</em></div>'}
    const inn=x.to===loc,v=x.status==='void',k=KI[kind(x)];
    html+='<div class="row'+(v?' void':'')+'" style="cursor:default"><div class="th kic '+k[2]+'" title="'+k[1]+'">'+svg(k[0])+'</div><div class="grow"><div class="t">'+esc(pname(x.pid))+'</div><div class="lbl"><b class="ktag '+k[2]+'">'+k[1]+'</b> '+esc(x.from)+' → '+esc(x.to)+' · '+hm(x.t)+' · '+esc(x.by)+(x.note?' · '+esc(x.note):'')+'</div>'+(x.kind==='manual'&&!v?'<div style="display:flex;gap:14px"><button class="lnk" style="padding:4px 0" data-a="mvEdit" data-id="'+x.id+'">Ubah</button><button class="lnk" style="padding:4px 0" data-a="void" data-id="'+x.id+'">Batalkan (void)</button></div>':'')+'</div><div class="v '+(inn?'pos':'neg')+'">'+(inn?'+':'-')+x.qty+'</div></div>'});
-  body='<div class="seg">'+[['io','Masuk & keluar'],['all','Semua transaksi']].map(x=>'<button class="'+(stHf===x[0]?'on':'')+'" data-a="hflt" data-f="'+x[0]+'">'+x[1]+'</button>').join('')+'</div><div class="card">'+(html||'<div class="empty">Belum ada pergerakan.</div>')+'</div>';
+  body='<div class="card">'+(html||'<div class="empty">Belum ada pergerakan.</div>')+'</div>';
  }
- return '<section class="panel"><div class="ph"><h2>Stok inventaris</h2></div><div class="mvb">'+[['in','Masuk','mvin'],['out','Keluar','mvout'],['tf','Transfer','swap'],['loss','Rusak','mvloss'],['opname','Opname','mvop']].map(x=>'<button data-a="mvStart" data-m="'+x[0]+'">'+svg(x[2])+'<span>'+x[1]+'</span></button>').join('')+'</div><div style="display:flex;flex-wrap:wrap">'+locs+views+'</div>'+body+'</section>';
+ return '<section class="panel"><div class="ph"><h2>Stok inventaris</h2></div><div class="mvb">'+[['in','Masuk','mvin'],['out','Keluar','mvout'],['tf','Transfer','swap'],['loss','Rusak','mvloss'],['opname','Opname','mvop']].map(x=>'<button data-a="mvStart" data-m="'+x[0]+'">'+svg(x[2])+'<span>'+x[1]+'</span></button>').join('')+'</div><div style="display:flex;flex-wrap:wrap">'+locs+views+(stView==='hist'?'<div class="seg vw" style="margin-left:8px">'+[['io','Masuk & keluar','<path d="M8 20V5M4 9l4-4 4 4M16 4v15M12 15l4 4 4-4"/>'],['all','Semua transaksi','<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>']].map(x=>'<button class="'+(stHf===x[0]?'on':'')+'" data-a="hflt" data-f="'+x[0]+'" aria-label="'+x[1]+'" title="'+x[1]+'"><svg viewBox="0 0 24 24" style="display:block;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round">'+x[2]+'</svg></button>').join('')+'</div>':'')+'</div>'+body+'</section>';
 }
 const MYLOCS=()=>ownerOK?LOCS():[SRC(S.cfg.store)];
 function mvDefaults(mode){
@@ -1025,7 +1027,7 @@ function mvRender(){
  h+=npHtml(false)+'</div>'+
   // right column: quantity, stock info and the Save button (big, away from the edge of the sheet)
   '<div class="pcr"><div class="f"><label>'+(m.mode==='opname'?'Hasil hitung fisik (pcs)':'Jumlah (pcs)')+'</label><input id="mvQ" class="big" inputmode="none" data-np data-max="5" placeholder="0" data-in="mvq" value="'+esc(m.qty)+'" data-focus></div><div class="note" id="mvHint"></div>'+
-  '<div class="err" id="err">'+esc(m.err)+'</div><button class="btn go'+(m.mode==='out'?' rd':'')+'" data-a="mvNext" data-enter style="padding:18px 16px;font-size:16px">Simpan</button></div></div>';
+  '<div class="err" id="err">'+esc(m.err)+'</div><button class="btn go'+(m.mode==='out'?' rd':m.mode==='in'?' gn':'')+'" data-a="mvNext" data-enter style="padding:18px 16px;font-size:16px">Simpan</button></div></div>';
  openSheet(h,false,true);mvHint();
 }
 function mvRead(){
