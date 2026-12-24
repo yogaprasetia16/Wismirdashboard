@@ -448,6 +448,7 @@ function applyPos(j){
   if(j.stok){S.cfg.stokKey=j.stok.key;S.cfg.stokAt=Math.max(0,(+j.stok.now||0)-5000);if(!j.stok.inc)S.cfg.stokFull=Date.now()}
   else{delete S.cfg.stokAt;delete S.cfg.stokKey} // older Code.gs: always a full load
 }
+function pageSig(){const c=S.cfg||{};return JSON.stringify([S,c.codeOld,c.pulled,c.rid,c.tok?1:0],(k,v)=>k==='cfg'?undefined:v)}
 async function _pullSheets(){
   if(!S.cfg.url)return setStatus('Add your Google Sheets URL in Settings first.');
   // Unsent changes on this device go up first, so loading never overwrites them
@@ -465,6 +466,7 @@ async function _pullSheets(){
     const j=await jfetch(S.cfg.url+'?pin='+encodeURIComponent(S.cfg.pin)+incQ);
     if(!j.ok)return setStatus('Failed: '+(j.error||'wrong PIN'));
     kmN=0;
+    const sig0=pageSig(); // owner 2026-12-24: a load that brings nothing new must not redraw the page
     // v30: the Sheet was restored from a backup since this device last loaded: replace everything from the Sheet, keep nothing of the old data
     const rid=String(j.rid||''),rest=!!S.cfg.pulled&&String(S.cfg.rid||'')!==rid;
     if(rest)S.cfg.dirty=0;
@@ -484,7 +486,7 @@ async function _pullSheets(){
     // device-only values (older Code.gs): mark as unsent, so they go up before the next load and land once Code.gs is updated
     if(!busy&&(S.cfg.codeOld||kept)&&kmN)S.cfg.dirty=(S.cfg.dirty||0)+1;
     if(emptied.length)rescued='The Sheet tab '+emptied.join(', ')+' came back empty: kept this device\'s rows';
-    save(false);setStatus(emptied.length?'The Sheet tab '+emptied.join(', ')+' came back empty: kept this device\'s rows and sent them back to the Sheet '+hhmm():'Data loaded from Sheets '+hhmm());
+    persist();if(pageSig()!==sig0)render();setStatus(emptied.length?'The Sheet tab '+emptied.join(', ')+' came back empty: kept this device\'s rows and sent them back to the Sheet '+hhmm():'Data loaded from Sheets '+hhmm());
     if(!busy)runRecurring();
     if(!busy&&migratePos())save(); // sends the merged lists back to Sheets
     if(busy||kept)pushSheets(); // kept: rows of a tab the Sheet only just got go up now
@@ -598,7 +600,7 @@ function moveInd(){document.querySelectorAll('nav').forEach(n=>{const b=n.queryS
 addEventListener('resize',moveInd);
 function initNav(){['#side','#bot'].forEach(id=>$(id).innerHTML='<i class="ind"></i>'+icons());applyTheme()}
 function topNav(){const b={task:dueTasks().length,ops:lowStock().length};return TABS.map(t=>`<button data-t="${t[0]}">${t[1]}${b[t[0]]?`<span class="bd">${b[t[0]]}</span>`:''}</button>`).join('')}
-['#side','#bot','#top'].forEach(id=>$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t==='theme')return toggleTheme();tab=b.dataset.t;render();scrollTo(0,0);const a=$('#app');a.classList.remove('sw');void a.offsetWidth;a.classList.add('sw')});
+['#side','#bot','#top'].forEach(id=>$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t==='theme')return toggleTheme();tab=b.dataset.t;render();scrollTo(0,0);const a=$('#app');a.classList.remove('sw');void a.offsetWidth;a.classList.add('sw');clearTimeout(a._sw);a._sw=setTimeout(()=>a.classList.remove('sw'),450)}); // owner 2026-12-24: the slide-up is only for the tab switch; left on, every redraw after a sync replayed it
 $('#cta').onclick=()=>{const f=tab==='ops'?{stock:addProduct,staff:addStaff,store:addStore,exp:addExpense}[ops]:({task:addTask,tx:addExpense,prod:pt==='purch'?addPurch:pt==='manu'?addProd:null,mkt:addMkt,home:addSale}[tab]||addTx);if(f)f()};
 $('#sync').onclick=()=>{if(!syncN)pullSheets()};
 const monthTx=()=>allTx().filter(t=>String(t.tanggal).startsWith(today().slice(0,7)));
