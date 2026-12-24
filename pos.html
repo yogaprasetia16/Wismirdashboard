@@ -586,7 +586,7 @@ function applyMaster(d){
  };
  S.products=sync(d.Stok,S.products,'POS Produk',r=>({id:s0(r.id),name:s0(r.nama)+(s0(r.varian)?' · '+s0(r.varian):''),category:s0(r.kategori),brand:s0(r.brand),active:!OFF(r.aktif)}));
  S.staff=sync(d.Staff,S.staff,'POS Karyawan',r=>({id:s0(r.id),name:s0(r.name),active:!OFF(r.aktif),toko:s0(r.toko)}));
- if(Array.isArray(d.Payment)){const dp=resolvePay(d.Payment);if(dp)S.cfg.dpay=dp} // a server without v32 sends none: the tablet keeps what it has
+ if(Array.isArray(d.Payment)){const dp=resolvePay(d.Payment);if(dp)S.cfg.dpay=dp;const rc=resolveRc(d.Payment);if(rc)S.cfg.drc=rc} // a server without v32 sends none: the tablet keeps what it has
  if(Array.isArray(d.Store)){
   const nm=t=>Array.from(new Set(d.Store.filter(r=>s0(r.type)===t).map(r=>s0(r.name).trim()).filter(Boolean)));
   const L={stores:nm('Physical store'),wh:nm('Warehouse'),online:[],prods:{}};
@@ -941,7 +941,8 @@ function payHtml(){
 function spSum(){return sum(METHODS,m=>PAY.sp[m]||0)}
 function updSplit(){const d=spSum()-cartTotal();$('#splbl').textContent=d>=0?(d>0?'Kembalian':'Pas'):'Kurang';$('#spv').textContent=rp(Math.abs(d));$('#spv').className=d>=0?'pos':'neg'}
 function updPaid(){const total=cartTotal(),d=PAY.paid-total;$('#cashBox').style.display=PAY.method==='Tunai'?'':'none';$('#chlbl').textContent=d>=0?'Kembalian':'Kurang';$('#chv').textContent=rp(Math.abs(d));$('#chv').className=d>=0?'pos':'neg'}
-const rcCfg=()=>Object.assign({head:'WISMIR',addr:'',foot:'Terima kasih'},S.cfg.rc||{});
+const rcCfg=()=>Object.assign({head:'WISMIR',addr:'',foot:'Terima kasih'},S.cfg.rc||{},S.cfg.drc||{}); // S.cfg.drc = receipt text from the dashboard (Settings › Receipt), wins over the old per-tablet text
+function resolveRc(rows){let c=null;try{c=JSON.parse((rows&&rows[0]&&rows[0].data)||'')}catch(e){}const a=c&&c.receipt&&c.receipt.all;if(!a||typeof a!=='object')return null;const o={};['head','addr','foot'].forEach(k=>{const v=s0(a[k]);if(v)o[k]=v});return Object.keys(o).length?o:null}
 function receipt(t){const R=rcCfg();
  const lines=t.items.map(i=>'<div>'+esc(i.name)+'</div><div class="rl"><span>'+i.qty+' x '+dot(i.price)+'</span><span>'+dot(i.qty*i.price)+'</span></div>').join('');
  return '<div id="rcpt"><div class="c"><b>'+esc(R.head)+'</b><br>'+(R.addr?esc(R.addr).replace(/\n/g,'<br>')+'<br>':'')+esc(t.store)+'<br>'+dmy(t.t)+' '+hm(t.t)+'<br>No. '+esc(t.id)+'</div><div class="rhr"></div>'+lines+'<div class="rhr"></div><div class="rl"><b>TOTAL</b><b>'+dot(t.total)+'</b></div>'+((t.pays&&t.pays.length>1)?t.pays.map(x=>'<div class="rl"><span>'+esc(x.method)+'</span><span>'+dot(x.amount)+'</span></div>').join('')+(t.change?'<div class="rl"><span>Kembali</span><span>'+dot(t.change)+'</span></div>':''):'<div class="rl"><span>'+esc(t.method)+'</span><span>'+dot(t.paid)+'</span></div>'+(t.method==='Tunai'?'<div class="rl"><span>Kembali</span><span>'+dot(t.change)+'</span></div>':''))+'<div class="rhr"></div><div class="c">'+esc(R.foot).replace(/\n/g,'<br>')+'</div></div>';
@@ -1060,7 +1061,7 @@ function ownerData(){
   printerHtml()+
   (DP()?'<div class="sub">Metode pembayaran</div><div class="note">Metode, rekening, EDC dan QRIS toko ini diatur dari dashboard (Settings › Payment). Yang aktif: '+payOn().map(esc).join(', ')+'.</div>':'<div class="sub">Metode pembayaran</div><div class="note">Centang metode yang dipakai di tablet ini. Hanya yang dicentang tampil di kasir, jadi tiap POS bisa berbeda.</div><div class="pmg">'+METHODS.map(m=>{const on=payOn().indexOf(m)>=0;return '<button class="pmr'+(on?' on':'')+'" data-a="pmTog" data-m="'+m+'" aria-pressed="'+on+'"><span class="chk'+(on?' on':'')+'">'+(on?'✓':'')+'</span>'+svg(MICON[m]||'card')+'<span>'+m+'</span></button>'}).join('')+'</div>'+qrisSetHtml())+
   '<div class="sub">Suara tombol</div><div class="seg">'+[['1','Nyala'],['0','Mati']].map(x=>'<button class="'+((S.cfg.sound!==false)===(x[0]==='1')?'on':'')+'" data-a="sound" data-v="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'+
-  '<div class="sub">Teks struk</div><div class="f"><label>Judul</label><input id="rch" value="'+esc(rcCfg().head)+'"></div><div class="f"><label>Alamat / info (opsional, boleh beberapa baris)</label><textarea id="rca" rows="3" placeholder="Jl. …&#10;WA 08…&#10;IG @wismir">'+esc(rcCfg().addr)+'</textarea></div><div class="f"><label>Pesan bawah (boleh beberapa baris)</label><textarea id="rcf" rows="3">'+esc(rcCfg().foot)+'</textarea></div><button class="btn" data-a="rcSave">Simpan teks struk</button>'+
+  '<div class="sub">Teks struk</div>'+(S.cfg.drc?'<div class="note">Teks struk sekarang diatur dari dashboard (Settings › Receipt).</div>':'<div class="f"><label>Judul</label><input id="rch" value="'+esc(rcCfg().head)+'"></div><div class="f"><label>Alamat / info (opsional, boleh beberapa baris)</label><textarea id="rca" rows="3" placeholder="Jl. …&#10;WA 08…&#10;IG @wismir">'+esc(rcCfg().addr)+'</textarea></div><div class="f"><label>Pesan bawah (boleh beberapa baris)</label><textarea id="rcf" rows="3">'+esc(rcCfg().foot)+'</textarea></div><button class="btn" data-a="rcSave">Simpan teks struk</button>')+
   '<div class="sub">Ekspor</div>'+ex+'<div class="sub">Cadangan data tablet</div><button class="btn sec" data-a="backup">Unduh cadangan (JSON)</button><button class="btn sec" data-a="restore">Pulihkan dari cadangan</button>'+
   '<div class="note">Mulai baru (hapus riwayat uji coba) sekarang ada di dashboard: Settings › POS tablets &amp; devices.</div>';
 }
