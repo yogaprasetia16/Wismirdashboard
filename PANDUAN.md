@@ -745,3 +745,14 @@ Setelan metode pembayaran tidak lagi per tablet: semuanya diatur di dashboard, l
 5. Toko yang **belum** diatur di dashboard tetap memakai setelan lama di tablet (Owner → Data). Begitu sebuah toko diatur di dashboard, kotak pilihan di Owner → Data untuk toko itu diganti keterangan "diatur dari dashboard".
 6. Rekap shift: total jenis tambahan masuk kolom baru **lain** di tab POS Shift dan tampil di rekap shift tablet dan dashboard.
 7. Teks QRIS disimpan di tab **Payment** di Google Sheet (kolom data). Jangan bagikan Sheet-nya ke orang lain.
+
+## 50. Kirim foto antar toko (perlu Code.gs DASHBOARD versi 33)
+
+Untuk bertanya cepat ke toko lain ("ada stok yang ini?") dengan foto. Foto selalu terkirim ke **semua toko**.
+
+1. Di tablet, buka menu **Request**, ketuk tombol hitam **Kirim foto** di kanan atas.
+2. Ketuk **Ambil foto** (kamera) atau **Dari galeri**, tulis catatan singkat kalau perlu, lalu **Kirim**. Foto otomatis dikecilkan.
+3. Di toko lain (kira-kira 1 menit kemudian) foto muncul di bagian **Foto antar toko** dengan tanda merah **Baru**, dan angka di menu Request bertambah. Ketuk foto untuk melihatnya besar.
+4. Tombol X merah (ketuk dua kali) menghapus foto untuk semua toko.
+5. **Semua foto hilang otomatis tiap malam** (sekitar jam 00.00-01.00 WIB). Fotonya ada di folder Google Drive **"Foto antar toko WISMIR"**; yang dihapus masuk Sampah Drive dan hilang permanen setelah 30 hari. Di Sheet hanya ada catatan dan kode file (tab **POS Foto**), bukan fotonya.
+6. Pertama kali foto dikirim, Google mungkin meminta izin Drive dan jadwal hapus otomatis dibuat sendiri. Kalau Code.gs belum versi 33, foto menunggu di tablet dan terkirim setelah Code.gs diperbarui.

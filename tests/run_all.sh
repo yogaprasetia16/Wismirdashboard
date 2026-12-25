@@ -18,6 +18,7 @@ start; run "dashboard Production › Supplier recap + paid" node supplier.js
 start; run "store types, online stock source, products per store" node stores.js
 start; run "POS: sales sent right away in the background" node pos_live.js
 start; run "POS › Audit + Request: catalog photos, status per store and size, Request page" node pos_audit.js
+start; run "POS Request › Kirim foto: Drive + POS Foto, other stores see it, delete, nightly clean-up (Code.gs v33)" node pos_photo.js
 start; run "POS header, Shift cards, Owner page, Request page" node pos_header.js
 start; run "POS payment methods per tablet + QRIS dynamic QR + pop ups close only with X" node pos_qris.js
 start; run "QRIS column in the shift recap, only where QRIS is active" node shift_qris.js
