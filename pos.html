@@ -643,7 +643,7 @@ setInterval(syncBtnUi,300);
 /* ---------- ui helpers ---------- */
 let tt;function toast(m,ms){const e=$('#toast');e.textContent=m;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),ms||2300)}
 function openSheet(html,focus,wide){delete $('#sheet').dataset.tone;$('#sheet').classList.remove('pay20');$('#sheet').classList.toggle('wide',!!wide);$('#sheet').innerHTML='<button class="xbtn" data-a="x" aria-label="Tutup" title="Tutup">'+svg('x')+'</button>'+html;$('#bg').classList.add('open');$('#sheet').scrollTop=0;if(focus!==false)setTimeout(()=>{const f=$('#sheet [data-focus]');if(f)f.focus()},60)}
-function closeSheet(){$('#bg').classList.remove('open');$('#sheet').classList.remove('wide','pay20');$('#sheet').innerHTML='';MV=null;SC=null;PAY=null;if(needRender){needRender=false;setTimeout(render,0)}}
+function closeSheet(){if(window.__phCancel)window.__phCancel();$('#bg').classList.remove('open');$('#sheet').classList.remove('wide','pay20');$('#sheet').innerHTML='';MV=null;SC=null;PAY=null;if(needRender){needRender=false;setTimeout(render,0)}}
 function err(m){const e=$('#err');if(e)e.textContent=m||'';if(m)snd('err')}
 /* ---------- printer thermal (ESC/POS) + laci uang ----------
    mode 'system' : dialog cetak Android (seperti sebelumnya, laci tidak bisa dibuka)
@@ -1584,27 +1584,37 @@ function phPrune(){const n=(S.xph||[]).length;S.xph=PHN();return S.xph.length!==
 function phApply(rows){let ch=false;const del=new Set((S.phq||[]).filter(q=>q.op==='del').map(q=>q.id));
  rows.forEach(r=>{const id=s0(r.id);if(!id)return;const i=(S.xph=S.xph||[]).findIndex(x=>x.id===id);
   if(s0(r.status)==='DEL'||del.has(id)){if(i>=0){S.xph.splice(i,1);phImg.delete(id);ch=true}return}
-  const o={id:id,from:s0(r.dari),note:s0(r.catatan),t:+r.t||0,seen:i>=0?S.xph[i].seen:(s0(r.dari)===S.cfg.store?1:0)};
+  const o={id:id,from:s0(r.dari),note:s0(r.catatan),mini:s0(r.mini),t:+r.t||0,seen:i>=0?S.xph[i].seen:(s0(r.dari)===S.cfg.store?1:0)};
   if(!o.t||!phToday(o.t))return;
-  if(i<0){S.xph.push(o);ch=true}else if(S.xph[i].from!==o.from||S.xph[i].note!==o.note||S.xph[i].t!==o.t){o.seen=S.xph[i].seen;S.xph[i]=o;ch=true}});
+  if(i<0){S.xph.push(o);ch=true}else if(S.xph[i].from!==o.from||S.xph[i].note!==o.note||S.xph[i].mini!==o.mini||S.xph[i].t!==o.t){o.seen=S.xph[i].seen;S.xph[i]=o;ch=true}});
  return ch}
 const phNext=()=>(S.codeV||0)>=33&&(S.phq||[])[0]||null; // an older Code.gs would take the request for a dashboard save: wait until it is updated
 let phUp=false,phT=null;
 // Foto dikirim sendiri-sendiri (tidak memakai flag "flushing"), jadi upload foto tidak menahan sync struk dan stok.
 function phKick(ms){if(phNext()&&!phUp){clearTimeout(phT);phT=setTimeout(phStep,ms||0)}}
+const phPre=new Map(),phPreP=new Map(); // id -> 'busy' | 'done' (the picture is already in Drive, uploaded while the cashier typed the note)
 async function phStep(){const x=phNext();if(!x||phUp||!syncOn())return;phUp=true;
- try{const j=await jfetch(S.cfg.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin:S.cfg.spin,action:x.op==='del'?'fotoDel':'fotoUp',id:x.id,dari:x.from,catatan:x.note,t:x.t,data:x.op==='up'?String(x.img).split(',')[1]:undefined})});
+ try{if(phPreP.has(x.id))await phPreP.get(x.id).catch(()=>{});
+  if(x.op==='up')x.sent=phPre.get(x.id)==='done'||x.sent;
+  const j=await jfetch(S.cfg.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin:S.cfg.spin,action:x.op==='del'?'fotoDel':'fotoUp',id:x.id,dari:x.from,catatan:x.note,t:x.t,mini:x.mini||undefined,data:x.op==='up'&&!x.sent?String(x.img).split(',')[1]:undefined})});
+  if(j&&j.nofile){x.sent=false;phUp=false;phKick();return} // the early upload did not land: send the picture itself
   if(!j.ok&&!j.gone)throw new Error(j.error||'Ditolak server');
-  S.phq=(S.phq||[]).filter(q=>q!==x);phTry=0;save();phUp=false;if(tab==='rq')softRender();phKick()}
+  S.phq=(S.phq||[]).filter(q=>q!==x);phTry=0;phPre.delete(x.id);save();phUp=false;if(tab==='rq')softRender();phKick()}
  catch(e){phUp=false;phTry++;phKick(Math.min(30000,2000*Math.pow(2,phTry-1)))}}
+// Upload awal (Code.gs v35): begitu foto diambil, filenya langsung dikirim ke Drive tanpa baris Sheet (tidak tampil di toko lain); "Kirim" tinggal menulis baris + foto mini.
+function phPreUp(id,img){if((S.codeV||0)<35||!syncOn())return;phPre.set(id,'busy');
+ const pr=jfetch(S.cfg.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin:S.cfg.spin,action:'fotoFile',id:id,data:String(img).split(',')[1]})})
+  .then(j=>{if(j&&j.ok)phPre.set(id,'done');else phPre.delete(id)}).catch(()=>phPre.delete(id)).finally(()=>phPreP.delete(id));phPreP.set(id,pr)}
+window.__phCancel=()=>{if(PH&&PH.id)phCancel()};
+function phCancel(){if(PH&&PH.id&&phPre.has(PH.id)){(S.phq=S.phq||[]).push({id:PH.id,op:'del',t:Date.now()});save();phKick(1500)}PH=null}
 let phTry=0,phPolling=false;
 // Cek foto baru tiap 8 detik (Code.gs v34, tanpa kunci skrip, hanya tab POS Foto yang kecil) dan unduh fotonya di belakang layar,
 // jadi foto sudah siap saat halaman Request dibuka. Code.gs lama: tetap lewat sync biasa tiap 1 menit.
 async function phPoll(){if(phPolling||document.hidden||!syncOn()||(S.codeV||0)<34||resetting)return;phPolling=true;
- try{const j=await jfetch(S.cfg.url+'?pin='+encodeURIComponent(S.cfg.spin)+'&fotos=1');
-  if(j&&j.ok&&Array.isArray(j.rows)){let ch=phApply(j.rows);if(phPrune())ch=true;if(ch){save();if(tab==='rq')softRender();else{$('#menu').innerHTML=menuHtml();setBadge()}}phLoad()}}
+ try{const j=await jfetch(S.cfg.url+'?pin='+encodeURIComponent(S.cfg.spin)+'&fotos=1&since='+phSince);
+  if(j&&j.ok&&Array.isArray(j.rows)){if(j.now)phSince=Math.max(0,+j.now-10000);let ch=phApply(j.rows);if(phPrune())ch=true;if(ch){save();if(tab==='rq')softRender();else{$('#menu').innerHTML=menuHtml();setBadge()}}phLoad()}}
  catch(e){}finally{phPolling=false}}
-setInterval(phPoll,8000);
+let phTick=0,phSince=0;setInterval(()=>{phTick++;if(tab==='rq'||phTick%3===0)phPoll()},3000); // 3 s while the Request page is open, 9 s elsewhere
 async function phLoad(){if(phLoading||document.hidden&&tab!=='rq')return;const x=PHN().find(q=>!phImg.has(q.id)&&!q.gone&&!phFail.has(q.id));if(!x){return}
  phLoading=true;
  try{const j=await jfetch(S.cfg.url+'?pin='+encodeURIComponent(S.cfg.spin)+'&foto='+encodeURIComponent(x.id));
@@ -1616,7 +1626,7 @@ const phFail=new Set();
 const phAgo=t=>{const m=Math.max(0,Math.round((Date.now()-t)/6e4));return m<1?'baru saja':m<60?m+' menit lalu':Math.floor(m/60)+' jam lalu'};
 const PH_BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 function phCard(x){const mine=x.from===S.cfg.store,fr=!mine&&phNew.has(x.id),queued=(S.phq||[]).some(q=>q.id===x.id&&q.op==='up');
- return '<div class="ph-c'+(fr?' fresh':'')+'"><div class="rq-ph" data-a="phZoom" data-id="'+esc(x.id)+'" role="button" tabindex="0" aria-label="Perbesar foto"><img data-ph="'+esc(x.id)+'" src="'+(phImg.get(x.id)||PH_BLANK)+'" alt="">'+(fr?'<span class="rq-new">Baru</span>':'')+'<button class="rq-del" data-a="phDel" data-id="'+esc(x.id)+'" aria-label="Hapus foto">'+svg('x')+'</button></div><div class="rq-cb"><div class="ph-r"><b>'+esc(x.from)+'</b> · '+phAgo(x.t)+(queued?' · belum terkirim':'')+'</div>'+(x.note?'<div class="ph-n">'+esc(x.note)+'</div>':'')+'<div class="ph-gone">Hilang otomatis malam ini</div></div></div>'}
+ return '<div class="ph-c'+(fr?' fresh':'')+'"><div class="rq-ph" data-a="phZoom" data-id="'+esc(x.id)+'" role="button" tabindex="0" aria-label="Perbesar foto"><img data-ph="'+esc(x.id)+'" src="'+(phImg.get(x.id)||x.mini||PH_BLANK)+'" alt="">'+(fr?'<span class="rq-new">Baru</span>':'')+'<button class="rq-del" data-a="phDel" data-id="'+esc(x.id)+'" aria-label="Hapus foto">'+svg('x')+'</button></div><div class="rq-cb"><div class="ph-r"><b>'+esc(x.from)+'</b> · '+phAgo(x.t)+(queued?' · belum terkirim':'')+'</div>'+(x.note?'<div class="ph-n">'+esc(x.note)+'</div>':'')+'<div class="ph-gone">Hilang otomatis malam ini</div></div></div>'}
 function phSection(){const L=PHN().sort((a,b)=>b.t-a.t);if(!L.length)return '';
  return '<section class="au-grp"><div class="au-gh"><b>Foto antar toko</b><span>'+L.length+' foto</span></div><div class="au-rgrid">'+L.map(phCard).join('')+'</div></section>'}
 function phSheet(){const old=syncOn()&&S.codeV&&S.codeV<33;
@@ -1626,21 +1636,22 @@ function phSheet(){const old=syncOn()&&S.codeV&&S.codeV<33;
  '<div class="f"><label>Catatan (boleh kosong)</label><input id="phNote" maxlength="80" placeholder="Contoh: ada stok yang ini? ukuran L" value="'+esc(PH.note||'')+'"></div>'+
  (old?'<div class="note">Apps Script (Code.gs) belum versi 33, jadi foto menunggu di tablet ini sampai Code.gs diperbarui.</div>':'')+
  '<button class="btn go" data-a="phSend"'+(PH.img?'':' disabled style="opacity:.4"')+'>Kirim</button><div class="ph-ok">'+(PH.img?'Foto sudah dikecilkan, sekitar '+PH.kb+' KB. ':'')+'Foto hilang otomatis tiap malam.</div>',false)}
-A.phNew=()=>{if(!syncOn()){toast('Sambungkan Google Sheets dulu (Owner › Data)');return}PH={img:'',note:'',kb:0};phSheet()};
+A.phNew=()=>{if(!syncOn()){toast('Sambungkan Google Sheets dulu (Owner › Data)');return}PH={id:'',img:'',mini:'',note:'',kb:0};phSheet()};
 A.phCam=()=>{PH.note=($('#phNote')||{}).value||'';$('#phCam').value='';$('#phCam').click()};
 A.phGal=()=>{PH.note=($('#phNote')||{}).value||'';$('#phGal').value='';$('#phGal').click()};
-function phShrink(file,cb){const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);const d=c.toDataURL('image/jpeg',.8);cb(d,Math.round(d.length*.75/1024))};im.onerror=()=>toast('Foto tidak bisa dibuka');im.src=u}
-document.addEventListener('change',e=>{if(e.target.id!=='phCam'&&e.target.id!=='phGal')return;const f=e.target.files&&e.target.files[0];if(!f||!PH)return;phShrink(f,(d,kb)=>{PH.img=d;PH.kb=kb;phSheet()})});
+function phMini(im){let w=320,q=.6;for(let n=0;n<6;n++){const k=Math.min(1,w/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',q);if(d.length<=40000)return d;w=Math.round(w*.8);q=Math.max(.4,q-.05)}return ''} // one Sheet cell holds at most 50,000 characters
+function phShrink(file,cb){const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',.8),m=phMini(im);URL.revokeObjectURL(u);cb(d,Math.round(d.length*.75/1024),m)};im.onerror=()=>toast('Foto tidak bisa dibuka');im.src=u}
+document.addEventListener('change',e=>{if(e.target.id!=='phCam'&&e.target.id!=='phGal')return;const f=e.target.files&&e.target.files[0];if(!f||!PH)return;phShrink(f,(d,kb,m)=>{if(PH.id&&phPre.has(PH.id)){(S.phq=S.phq||[]).push({id:PH.id,op:'del',t:Date.now()});phKick(1500)}PH.id='F'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);PH.img=d;PH.kb=kb;PH.mini=m;phPreUp(PH.id,d);phSheet()})});
 A.phSend=()=>{PH.note=(($('#phNote')||{}).value||'').trim();if(!PH.img)return;
- const id='F'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),t=Date.now();
- S.xph=PHN().concat([{id:id,from:S.cfg.store,note:PH.note,t:t,seen:1}]);phImg.set(id,PH.img);
- (S.phq=S.phq||[]).push({id:id,op:'up',from:S.cfg.store,note:PH.note,t:t,img:PH.img});
+ const id=PH.id,t=Date.now();
+ S.xph=PHN().concat([{id:id,from:S.cfg.store,note:PH.note,mini:PH.mini||'',t:t,seen:1}]);phImg.set(id,PH.img);
+ (S.phq=S.phq||[]).push({id:id,op:'up',from:S.cfg.store,note:PH.note,t:t,img:PH.img,mini:PH.mini||'',sent:phPre.get(id)==='done'});
  PH=null;save();closeSheet();render();toast('Foto dikirim ke semua toko');phKick()};
 A.phDel=el=>twoTap(el,'Hapus?',()=>{const id=el.dataset.id,q=S.phq=S.phq||[],k=q.findIndex(x=>x.id===id&&x.op==='up');
- if(k>=0)q.splice(k,1);else q.push({id:id,op:'del',t:Date.now()});
+ if(k>=0){const it=q.splice(k,1)[0];if(it.sent||phPre.get(id)==='done')q.push({id:id,op:'del',t:Date.now()})}else q.push({id:id,op:'del',t:Date.now()});
  S.xph=(S.xph||[]).filter(x=>x.id!==id);phImg.delete(id);save();render();toast('Foto dihapus');phKick()});
 A.phZoom=el=>{const id=el.dataset.id,x=PHN().find(q=>q.id===id);if(!x)return;let o=$('#rqzoom');if(!o){o=document.createElement('div');o.id='rqzoom';o.className='au-pop';o.hidden=true;document.body.appendChild(o)}
- o.innerHTML='<div class="rq-zc"><img data-ph="'+esc(id)+'" src="'+(phImg.get(id)||PH_BLANK)+'" alt=""><div class="rq-zt"><b>'+esc(x.from)+'</b><span>'+esc(x.note||'')+'</span></div></div><button class="rq-zx" data-a="rqZoomClose" aria-label="Tutup">'+svg('x')+'</button>';o.hidden=false};
+ o.innerHTML='<div class="rq-zc"><img data-ph="'+esc(id)+'" src="'+(phImg.get(id)||x.mini||PH_BLANK)+'" alt=""><div class="rq-zt"><b>'+esc(x.from)+'</b><span>'+esc(x.note||'')+'</span></div></div><button class="rq-zx" data-a="rqZoomClose" aria-label="Tutup">'+svg('x')+'</button>';o.hidden=false};
 
 A.rqDel=el=>twoTap(el,'Batalkan?',()=>{const r=S.audit.find(x=>x.id===el.dataset.id);if(!r)return;
  r.z=Object.assign({},r.z);delete r.z['q:'+el.dataset.z];r.t=Date.now();r.by=auBy();

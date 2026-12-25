@@ -50,7 +50,7 @@ async function tablet(br,store){
  await until(async()=>rows(await dump(),'POS Foto').some(r=>r.id===id&&r.fid),15000,'row in Sheet');
  const r1=rows(await dump(),'POS Foto').find(x=>x.id===id);
  ok(r1.dari==='Toko A'&&r1.catatan==='Kulot coklat ada stok L?'&&!r1.status,'Sheet row has store, note, no status: '+JSON.stringify(r1));
- ok(JSON.stringify(r1).length<400,'the Sheet row holds only the note and the Drive id, no picture data');
+ ok(JSON.stringify(r1).length<45500&&(r1.mini||'').startsWith('data:image/jpeg;base64,')&&r1.mini.length<=45000,'the Sheet row holds the note, the Drive id and a small preview (under the 50,000-character cell limit), not the picture');
  const files=(await drive()).filter(f=>f.name===id+'.jpg'&&!f.trashed);
  ok(files.length===1,'the photo file is in the Drive folder');
  ok((await A.evaluate(()=>window.__wismir.S.phq.length))===0,'upload finished: nothing left waiting on the tablet');
@@ -106,6 +106,24 @@ async function tablet(br,store){
  const t0=Date.now();
  await until(()=>P.evaluate(n=>window.__wismir.phImgs()>n,n0),25000,'B background photo');
  ok(true,'B got the new photo and its picture in the background, without opening Request: '+Math.round((Date.now()-t0)/1000)+' s');
+ // v35: the file goes to Drive while the cashier is still typing; nobody sees it until Kirim; cancelling throws it away
+ const before=(await drive()).filter(f=>f.name.endsWith('.jpg')&&!f.trashed).length;
+ const rows0=rows(await dump(),'POS Foto').filter(r=>!r.status).length;
+ await A.click('[data-a=phNew]');await A.setInputFiles('#phGal',{name:'f.png',mimeType:'image/png',buffer:PNG});await until(()=>A.$eval('.ph-box img',e=>!!e.src),5000,'prev6');
+ await until(async()=>(await drive()).filter(f=>f.name.endsWith('.jpg')&&!f.trashed).length===before+1,10000,'early upload');
+ ok(true,'early upload: the picture is in Drive before Kirim is pressed');
+ ok(rows0===rows(await dump(),'POS Foto').filter(r=>!r.status).length,'no Sheet row yet, so other stores cannot see it');
+ await A.click('#sheet .xbtn');
+ await until(async()=>(await drive()).filter(f=>f.name.endsWith('.jpg')&&!f.trashed).length===before,10000,'cancel');
+ ok(true,'cancelled (X): the early file is deleted from Drive and no row appeared');
+ await A.click('[data-a=phNew]');await A.setInputFiles('#phGal',{name:'g.png',mimeType:'image/png',buffer:PNG});await until(()=>A.$eval('.ph-box img',e=>!!e.src),5000,'prev7');
+ await until(async()=>(await drive()).filter(f=>f.name.endsWith('.jpg')&&!f.trashed).length===before+1,10000,'early upload 2');
+ await A.setInputFiles('#phGal',{name:'h.png',mimeType:'image/png',buffer:PNG});
+ await until(async()=>{const l=(await drive()).filter(f=>f.name.endsWith('.jpg')&&!f.trashed).length;return l===before+1},10000,'retake');
+ ok(true,'retake: the first early file is replaced by the second (only one extra file)');
+ await A.fill('#phNote','pre');await A.click('[data-a=phSend]');
+ await until(async()=>rows(await dump(),'POS Foto').some(r=>r.catatan==='pre'&&r.fid&&r.mini),10000,'row after Kirim');
+ ok((await drive()).filter(f=>f.name.endsWith('.jpg')&&!f.trashed).length===before+1,'Kirim after an early upload writes the row without a second file');
  // an old Code.gs (< 33): the photo waits on the tablet and nothing is sent
  await A.evaluate(()=>{window.__wismir.S.codeV=32});
  await A.evaluate(()=>{window.__wismir.S.phq.push({id:'Fwait1',op:'up',from:'Toko A',note:'',t:Date.now(),img:'data:image/jpeg;base64,AAAA'})});
