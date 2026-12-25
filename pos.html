@@ -217,6 +217,12 @@ h2{font-size:17px;font-weight:700;margin:0;letter-spacing:-.01em}
 .rq-f{font-size:13px;font-weight:700;min-width:0;line-height:1.2}.rq-f em{display:block;font-style:normal;font-weight:500;font-size:11px;color:var(--mute)}.rq-f.none{font-weight:500;color:var(--mute);font-size:12px}
 @media (max-width:900px){.rq-pg .au-rgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:640px){.rq-pg .au-rgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rq-cb{padding:8px 9px 10px}}
+
+.ph-send{display:inline-flex;align-items:center;gap:8px;background:var(--dark);color:#fff;border:0;border-radius:99px;padding:11px 18px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}.ph-send svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ph-c{background:var(--card);border:2px solid var(--dark);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;min-width:0}.ph-c.fresh{border-color:var(--red)}
+.ph-c .rq-ph{cursor:zoom-in}.ph-r{font-size:12.5px;color:var(--mute);line-height:1.3}.ph-r b{color:var(--ink)}.ph-n{font-size:13.5px;line-height:1.3}.ph-gone{font-size:11.5px;color:var(--mute)}
+.ph-box{border:2px dashed var(--line);border-radius:18px;background:var(--sec);aspect-ratio:4/3;max-height:34vh;display:grid;place-items:center;overflow:hidden;margin-bottom:10px}.ph-box img{width:100%;height:100%;object-fit:contain}.ph-box span{color:var(--mute);font-size:14px}
+.ph-btns{display:flex;gap:10px;margin-bottom:12px}.ph-btns .btn{margin:0}.ph-all{font-size:14px;color:var(--mute);margin:0 0 12px 6px}.ph-all b{color:var(--ink)}.ph-ok{font-size:12px;color:var(--mute);text-align:center;margin:8px 0 0}
 #rqBtn.on{background:var(--amber);border-color:var(--amber);color:#16181b}#rqBtn{position:relative;background:var(--dark);border-color:var(--dark);color:#fff}.navrow{display:flex;align-items:center;gap:10px;margin:0 8px;min-width:0}#rqBtn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .rqn{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;border-radius:10px;background:var(--red);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 5px}
 .au-fd svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -295,6 +301,7 @@ h2{font-size:17px;font-weight:700;margin:0;letter-spacing:-.01em}
 </div>
 <div class="sheet-bg" id="bg"><div class="sheet" id="sheet"></div></div>
 <div id="toast"></div>
+<input type="file" id="phCam" accept="image/*" capture="environment" hidden><input type="file" id="phGal" accept="image/*" hidden>
 <input type="file" id="rst" accept=".json,application/json" hidden>
 
 <script>
@@ -349,6 +356,7 @@ const IC={
  power:'<path d="M12 3v8"/><path d="M6.6 6.6a8 8 0 1 0 10.8 0"/>',
  down:'<path d="M6 9l6 6 6-6"/>',
  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+ cam:'<path d="M4 8h3l1.6-2h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.4"/>',
  req:'<path d="M4 10v4h3l7 4V6L7 10H4z"/><path d="M17.5 9a4 4 0 0 1 0 6"/><path d="M7 14l1 5h2.5l-1-4.5"/>',
  arrowIn:'<path d="M12 4v10M8 10l4 4 4-4"/><path d="M5 19h14"/>',
  qr:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM19 14v2M14 19h2M18 18h2v2h-3"/>',
@@ -518,12 +526,12 @@ function kick(ms){if(!syncOn())return;clearTimeout(ft);ft=setTimeout(flush,ms==n
 const sendable=()=>S.outbox.filter(x=>x.s!=='POS Audit'||(S.codeV||0)>=21);
 async function flush(){
  if(!syncOn()||flushing||resetting)return;
- if(!sendable().length)return pull();
+ if(!sendable().length){if(phNext())return phStep();return pull()}
  flushing=true;const batch=sendable().slice(0,200),rows={};batch.forEach(x=>(rows[x.s]=rows[x.s]||[]).push(x.r));
  try{
   const j=await jfetch(S.cfg.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin:S.cfg.spin,action:'upsert',epoch:S.epoch,rows:rows})});if(j&&j.staleEpoch){flushing=false;pull();return} /* Code.gs v30: the Sheet was restored / reset: learn that first, old unsent data is not pushed over it */ if(!j.ok)throw new Error(j.error||'Ditolak server');
   S.outbox=S.outbox.filter(x=>batch.indexOf(x)<0);tries=0;syncErr='';S.lastSync=Date.now();save();
-  flushing=false;if(sendable().length)kick(0);else pull();
+  flushing=false;if(sendable().length||phNext())kick(0);else pull();
  }catch(e){flushing=false;tries++;syncErr=(e&&e.message)||'Tidak ada koneksi';kick(Math.min(60000,2000*Math.pow(2,tries-1)));syncUi()}
 }
 async function pull(){
@@ -561,6 +569,7 @@ async function pull(){
    });
   });
   if(reSync&&S.shift){syncShiftMoves(S.shift.id);kick()}
+  if(j.data&&Array.isArray(j.data['POS Foto'])&&phApply(j.data['POS Foto']))ch=true;if(phPrune())ch=true;
   if(applyMaster(j.data||{}))ch=true;
   if(ch){S.shifts.sort((a,b)=>a.closedAt-b.closedAt);S.txs.sort((a,b)=>a.t-b.t)}
   const cv=+j.v||0,up=cv>=21&&(S.codeV||0)<21;S.codeV=cv;
@@ -609,7 +618,7 @@ function applyMaster(d){
 function devLabel(){const u=navigator.userAgent||'';if(/iPhone/.test(u))return 'iPhone';if(/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))return 'iPad';const m=u.match(/;\s*([^;)]+?)\s+Build/);if(/Android/.test(u))return m?m[1]:'Android tablet';if(/Windows/.test(u))return 'Windows PC';if(/Macintosh/.test(u))return 'Mac';return 'Device'}
 function wipeHistory(keepOpen){
  const sh=keepOpen&&S.shift?S.shift.id:null;
- S.moves=[];S.shifts=[];S.prices={};S.holds=[];S.audit=[];
+ S.moves=[];S.shifts=[];S.prices={};S.holds=[];S.audit=[];S.xph=[];
  S.base={};S.cut='';
  S.txs=sh?S.txs.filter(t=>t.shiftId===sh):[];
  S.attendance=sh?S.attendance.filter(a=>a.shiftId===sh):[];
@@ -830,7 +839,7 @@ function renderChrome(){
  $('#stlbl').textContent=st;$('.stp i').style.background=S.shift?'var(--green)':'var(--amber)';
  const ss=shiftStats();
  $('#kpis').innerHTML=[['cash','Penjualan shift',ss?rp(ss.total):'—'],['rcpt','Transaksi',ss?String(ss.n):'—'],['wallet','Kas di laci',ss?rp(ss.expected):'—']].map(k=>'<div class="kpi"><div class="ic">'+svg(k[0])+'</div><div><div class="kv">'+(showKpi?k[2]:'••••')+'</div><div class="lbl">'+k[1]+'</div></div></div>').join('');
- {if(tab!=='rq')rqNew.clear();}
+ {if(tab!=='rq'){rqNew.clear();phNew.clear()}}
  // Owner 2026-11-29: no sales figures (Penjualan shift / Transaksi / Kas di laci) and no eye button in the header on any tab
  $('#kpis').style.display='none';
  $('#curTab').textContent=(TABS.find(t=>t[0]===tab)||[0,''])[1];$('#menu').innerHTML=menuHtml();$('#menuBtn').classList.toggle('on',tab==='home');{const ob=$('#ownBtn');ob.innerHTML=svg(ownerOK?'unlock':'lock');ob.classList.toggle('on',tab==='owner');ob.classList.toggle('act',ownerOK);ob.title=ob.ariaLabel=ownerOK?'Owner (mode owner aktif)':'Owner'}
@@ -1541,7 +1550,7 @@ A.auReq=el=>{if(!auK)return;const a=auK.split('-'),f=CAT[+a[0]].foto[+a[1]];auRe
 function rqAll(){const L=auStores(),by={};
  S.audit.forEach(r=>{const zs=Object.keys(r.z||{}).filter(k=>k.slice(0,2)==='q:'&&+r.z[k]).map(k=>k.slice(2));if(zs.length)(by[r.store]=by[r.store]||[]).push({r:r,zs:zs})});
  return L.filter(x=>by[x]).concat(Object.keys(by).filter(x=>L.indexOf(x)<0)).map(st=>({st:st,items:by[st].sort((a,b)=>b.r.t-a.r.t)}))}
-const rqCount=()=>rqAll().reduce((n,g)=>n+g.items.reduce((m,x)=>m+x.zs.length,0),0);
+const rqCount=()=>rqAll().reduce((n,g)=>n+g.items.reduce((m,x)=>m+x.zs.length,0),0)+phUnseen();
 const RQ_ORD=['XXS','XS','S','M','L','XL','XXL','3XL','XXXL','4XL','ALL'];
 function rqSort(r,zs){const p=(CAT||[]).find(q=>q.foto.indexOf(r.foto)>=0),ps=p?auSz(p):[];
  const k=z=>{const i=ps.indexOf(z);if(i>=0)return i;const j=RQ_ORD.indexOf(String(z).toUpperCase());return 100+(j>=0?j:50)};
@@ -1557,10 +1566,70 @@ function rqSeenSort(G){const seen=S.rqSeen||{},next={};let ch=false;
  if(ch||Object.keys(seen).length!==Object.keys(next).length){S.rqSeen=next;save()}
  G.forEach(g=>{g.items.forEach(x=>{x.fresh=x.zs.some(z=>rqNew.has(rqKey(x.r,z)))});g.items.sort((a,b)=>(b.fresh-a.fresh)||(b.r.t-a.r.t));g.fresh=g.items.some(x=>x.fresh)});
  return G.slice().sort((a,b)=>(b.fresh-a.fresh))}
-function viewRq(){auEager=12;const G=rqSeenSort(rqAll());
- return '<section class="panel rq-pg"><div class="ph"><h2>Request barang</h2><span>Dari semua toko</span></div>'+
-  (G.length?G.map(g=>'<section class="au-grp"><div class="au-gh"><b>Untuk '+esc(g.st)+'</b><span>'+g.items.reduce((m,x)=>m+x.zs.length,0)+' request</span></div><div class="au-rgrid">'+g.items.map(x=>rqItem(g.st,x)).join('')+'</div></section>').join(''):'<div class="au-empty">Belum ada request. Minta barang lewat tombol Request di halaman Audit.</div>')+'</section>'}
+function viewRq(){auEager=12;phMark();setTimeout(phLoad,0);const G=rqSeenSort(rqAll());
+ return '<section class="panel rq-pg"><div class="ph"><h2>Request barang</h2><span>Dari semua toko</span><button class="ph-send" data-a="phNew">'+svg('cam')+'Kirim foto</button></div>'+phSection()+
+  (G.length?G.map(g=>'<section class="au-grp"><div class="au-gh"><b>Untuk '+esc(g.st)+'</b><span>'+g.items.reduce((m,x)=>m+x.zs.length,0)+' request</span></div><div class="au-rgrid">'+g.items.map(x=>rqItem(g.st,x)).join('')+'</div></section>').join(''):phAny()?'':'<div class="au-empty">Belum ada request. Minta barang lewat tombol Request di halaman Audit.</div>')+'</section>'}
 A.rqOpen=()=>go('rq');
+// ===== Foto antar toko (owner 2026-12-25) =====
+// Foto dikecilkan di tablet (1280 px, JPEG 80), dikirim di belakang layar ke Drive lewat Code.gs (v33, aksi fotoUp); Sheet (tab POS Foto) hanya memuat
+// catatan. Semua toko melihatnya (pull biasa), foto besarnya diambil satu per satu (fotoGet) dan disimpan di memori saja. Hilang tiap malam.
+const phNew=new Set(),phImg=new Map();let PH=null,phLoading=false;
+const phToday=t=>ymd(t)===ymd(Date.now());
+const PHN=()=>(S.xph||[]).filter(x=>x&&phToday(x.t));
+const phAny=()=>PHN().length>0;
+const phUnseen=()=>PHN().filter(x=>x.from!==S.cfg.store&&!x.seen).length;
+function phMark(){let ch=false;PHN().forEach(x=>{if(x.from!==S.cfg.store&&!x.seen){x.seen=1;phNew.add(x.id);ch=true}});if(ch){save();$('#menu').innerHTML=menuHtml();setBadge()}}
+function phPrune(){const n=(S.xph||[]).length;S.xph=PHN();return S.xph.length!==n}
+function phApply(rows){let ch=false;const del=new Set((S.phq||[]).filter(q=>q.op==='del').map(q=>q.id));
+ rows.forEach(r=>{const id=s0(r.id);if(!id)return;const i=(S.xph=S.xph||[]).findIndex(x=>x.id===id);
+  if(s0(r.status)==='DEL'||del.has(id)){if(i>=0){S.xph.splice(i,1);phImg.delete(id);ch=true}return}
+  const o={id:id,from:s0(r.dari),note:s0(r.catatan),t:+r.t||0,seen:i>=0?S.xph[i].seen:(s0(r.dari)===S.cfg.store?1:0)};
+  if(!o.t||!phToday(o.t))return;
+  if(i<0){S.xph.push(o);ch=true}else if(S.xph[i].from!==o.from||S.xph[i].note!==o.note||S.xph[i].t!==o.t){o.seen=S.xph[i].seen;S.xph[i]=o;ch=true}});
+ return ch}
+const phNext=()=>(S.codeV||0)>=33&&(S.phq||[])[0]||null; // an older Code.gs would take the request for a dashboard save: wait until it is updated
+async function phStep(){const x=phNext();if(!x)return pull();flushing=true;
+ try{const j=await jfetch(S.cfg.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin:S.cfg.spin,action:x.op==='del'?'fotoDel':'fotoUp',id:x.id,dari:x.from,catatan:x.note,t:x.t,data:x.op==='up'?String(x.img).split(',')[1]:undefined})});
+  if(!j.ok&&!j.gone)throw new Error(j.error||'Ditolak server');
+  S.phq=(S.phq||[]).filter(q=>q!==x);tries=0;syncErr='';save();flushing=false;kick(0)}
+ catch(e){flushing=false;tries++;syncErr=(e&&e.message)||'Tidak ada koneksi';kick(Math.min(60000,2000*Math.pow(2,tries-1)));syncUi()}}
+async function phLoad(){if(phLoading||tab!=='rq')return;const x=PHN().find(q=>!phImg.has(q.id)&&!q.gone&&!phFail.has(q.id));if(!x){return}
+ phLoading=true;
+ try{const j=await jfetch(S.cfg.url+'?pin='+encodeURIComponent(S.cfg.spin)+'&foto='+encodeURIComponent(x.id));
+  if(j&&j.ok){phImg.set(x.id,'data:image/jpeg;base64,'+j.data);document.querySelectorAll('img[data-ph="'+x.id+'"]').forEach(im=>im.src=phImg.get(x.id))}
+  else if(j&&j.gone){S.xph=(S.xph||[]).filter(q=>q.id!==x.id);save();phLoading=false;render();return}
+  else phFail.add(x.id)}catch(e){phFail.add(x.id);setTimeout(()=>phFail.delete(x.id),20000)}
+ phLoading=false;phLoad()}
+const phFail=new Set();
+const phAgo=t=>{const m=Math.max(0,Math.round((Date.now()-t)/6e4));return m<1?'baru saja':m<60?m+' menit lalu':Math.floor(m/60)+' jam lalu'};
+const PH_BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+function phCard(x){const mine=x.from===S.cfg.store,fr=!mine&&phNew.has(x.id),queued=(S.phq||[]).some(q=>q.id===x.id&&q.op==='up');
+ return '<div class="ph-c'+(fr?' fresh':'')+'"><div class="rq-ph" data-a="phZoom" data-id="'+esc(x.id)+'" role="button" tabindex="0" aria-label="Perbesar foto"><img data-ph="'+esc(x.id)+'" src="'+(phImg.get(x.id)||PH_BLANK)+'" alt="">'+(fr?'<span class="rq-new">Baru</span>':'')+'<button class="rq-del" data-a="phDel" data-id="'+esc(x.id)+'" aria-label="Hapus foto">'+svg('x')+'</button></div><div class="rq-cb"><div class="ph-r"><b>'+esc(x.from)+'</b> · '+phAgo(x.t)+(queued?' · belum terkirim':'')+'</div>'+(x.note?'<div class="ph-n">'+esc(x.note)+'</div>':'')+'<div class="ph-gone">Hilang otomatis malam ini</div></div></div>'}
+function phSection(){const L=PHN().sort((a,b)=>b.t-a.t);if(!L.length)return '';
+ return '<section class="au-grp"><div class="au-gh"><b>Foto antar toko</b><span>'+L.length+' foto</span></div><div class="au-rgrid">'+L.map(phCard).join('')+'</div></section>'}
+function phSheet(){const old=syncOn()&&S.codeV&&S.codeV<33;
+ openSheet('<h3>Kirim foto ke semua toko</h3><div class="ph-box">'+(PH.img?'<img src="'+PH.img+'" alt="">':'<span>Belum ada foto</span>')+'</div>'+
+ '<div class="ph-btns"><button class="btn" data-a="phCam">'+(PH.img?'Foto ulang':'Ambil foto')+'</button><button class="btn sec" data-a="phGal">Dari galeri</button></div>'+
+ '<div class="ph-all">Dikirim ke <b>semua toko</b></div>'+
+ '<div class="f"><label>Catatan (boleh kosong)</label><input id="phNote" maxlength="80" placeholder="Contoh: ada stok yang ini? ukuran L" value="'+esc(PH.note||'')+'"></div>'+
+ (old?'<div class="note">Apps Script (Code.gs) belum versi 33, jadi foto menunggu di tablet ini sampai Code.gs diperbarui.</div>':'')+
+ '<button class="btn go" data-a="phSend"'+(PH.img?'':' disabled style="opacity:.4"')+'>Kirim</button><div class="ph-ok">'+(PH.img?'Foto sudah dikecilkan, sekitar '+PH.kb+' KB. ':'')+'Foto hilang otomatis tiap malam.</div>',false)}
+A.phNew=()=>{if(!syncOn()){toast('Sambungkan Google Sheets dulu (Owner › Data)');return}PH={img:'',note:'',kb:0};phSheet()};
+A.phCam=()=>{PH.note=($('#phNote')||{}).value||'';$('#phCam').value='';$('#phCam').click()};
+A.phGal=()=>{PH.note=($('#phNote')||{}).value||'';$('#phGal').value='';$('#phGal').click()};
+function phShrink(file,cb){const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);const d=c.toDataURL('image/jpeg',.8);cb(d,Math.round(d.length*.75/1024))};im.onerror=()=>toast('Foto tidak bisa dibuka');im.src=u}
+document.addEventListener('change',e=>{if(e.target.id!=='phCam'&&e.target.id!=='phGal')return;const f=e.target.files&&e.target.files[0];if(!f||!PH)return;phShrink(f,(d,kb)=>{PH.img=d;PH.kb=kb;phSheet()})});
+A.phSend=()=>{PH.note=(($('#phNote')||{}).value||'').trim();if(!PH.img)return;
+ const id='F'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),t=Date.now();
+ S.xph=PHN().concat([{id:id,from:S.cfg.store,note:PH.note,t:t,seen:1}]);phImg.set(id,PH.img);
+ (S.phq=S.phq||[]).push({id:id,op:'up',from:S.cfg.store,note:PH.note,t:t,img:PH.img});
+ PH=null;save();closeSheet();render();toast('Foto dikirim ke semua toko');kick(0)};
+A.phDel=el=>twoTap(el,'Hapus?',()=>{const id=el.dataset.id,q=S.phq=S.phq||[],k=q.findIndex(x=>x.id===id&&x.op==='up');
+ if(k>=0)q.splice(k,1);else q.push({id:id,op:'del',t:Date.now()});
+ S.xph=(S.xph||[]).filter(x=>x.id!==id);phImg.delete(id);save();render();toast('Foto dihapus');kick(0)});
+A.phZoom=el=>{const id=el.dataset.id,x=PHN().find(q=>q.id===id);if(!x)return;let o=$('#rqzoom');if(!o){o=document.createElement('div');o.id='rqzoom';o.className='au-pop';o.hidden=true;document.body.appendChild(o)}
+ o.innerHTML='<div class="rq-zc"><img data-ph="'+esc(id)+'" src="'+(phImg.get(id)||PH_BLANK)+'" alt=""><div class="rq-zt"><b>'+esc(x.from)+'</b><span>'+esc(x.note||'')+'</span></div></div><button class="rq-zx" data-a="rqZoomClose" aria-label="Tutup">'+svg('x')+'</button>';o.hidden=false};
+
 A.rqDel=el=>twoTap(el,'Batalkan?',()=>{const r=S.audit.find(x=>x.id===el.dataset.id);if(!r)return;
  r.z=Object.assign({},r.z);delete r.z['q:'+el.dataset.z];r.t=Date.now();r.by=auBy();
  enqueue('POS Audit',r);save();kick(1500);render();toast('Request dibatalkan')});
@@ -1639,7 +1708,7 @@ buildNav();render();fsUi();
 if(typeof navigator!=='undefined'&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 kick(800);
 prRetry(300); // printer: connect to the saved one as soon as the POS opens
-window.__wismir={get S(){return S},pull:()=>pull(),stock:l=>stockMap(l),prune:()=>pruneOld(),fill:()=>fillShiftValues(),shift:id=>shiftSheet(id),qris:{check:qrisCheck,dynamic:qrisDynamic}};
+window.__wismir={get S(){return S},pull:()=>pull(),flush:()=>flush(),stock:l=>stockMap(l),prune:()=>pruneOld(),fill:()=>fillShiftValues(),shift:id=>shiftSheet(id),qris:{check:qrisCheck,dynamic:qrisDynamic}};
 })();
 </script>
 </body>
