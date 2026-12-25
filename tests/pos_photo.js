@@ -69,6 +69,9 @@ async function tablet(br,store){
  ok(await P.isVisible('.rq-zc img')&&(await P.textContent('.rq-zt')).includes('Toko A'),'tap the photo: big view with the sender');
  await P.click('[data-a=rqZoomClose]');
 
+ // v34: tablets check for photos every 8 s without waiting for the 1-minute sync (lockless `?fotos=1`), and fetch the picture in the background
+ const fl=await (await fetch(URL_+'?pin=9999&fotos=1')).json();
+ ok(fl.ok&&fl.rows.some(r=>r.id===id),'v34: ?fotos=1 lists the photo rows (no script lock, only the small tab)');
  // fotoGet cannot read an arbitrary Drive file
  const bad=await (await fetch(URL_+'?pin=9999&foto=ss-main')).json();
  ok(bad.ok===false&&bad.gone,'a photo id that is not in the tab gives nothing');
@@ -97,6 +100,12 @@ async function tablet(br,store){
  ok(left.length===1&&left[0].id===id2,'the old row is gone from the tab, today\'s stays');
  ok((await (await fetch(B+'/triggers')).json()).some(t=>t.fn==='fotoBersih'&&t.hour===0),'the nightly clean-up trigger exists (about midnight)');
 
+ // v34 speed: B sits on another page; A sends; B gets the metadata AND the picture by itself within ~20 s (poll every 8 s), no manual pull
+ await P.click('#menu [data-t=rc]');const n0=await P.evaluate(()=>window.__wismir.phImgs());
+ await A.click('[data-a=phNew]');await A.setInputFiles('#phGal',{name:'d.png',mimeType:'image/png',buffer:PNG});await until(()=>A.$eval('.ph-box img',e=>!!e.src),5000,'prev4');await A.click('[data-a=phSend]');
+ const t0=Date.now();
+ await until(()=>P.evaluate(n=>window.__wismir.phImgs()>n,n0),25000,'B background photo');
+ ok(true,'B got the new photo and its picture in the background, without opening Request: '+Math.round((Date.now()-t0)/1000)+' s');
  // an old Code.gs (< 33): the photo waits on the tablet and nothing is sent
  await A.evaluate(()=>{window.__wismir.S.codeV=32});
  await A.evaluate(()=>{window.__wismir.S.phq.push({id:'Fwait1',op:'up',from:'Toko A',note:'',t:Date.now(),img:'data:image/jpeg;base64,AAAA'})});

@@ -525,13 +525,14 @@ function kick(ms){if(!syncOn())return;clearTimeout(ft);ft=setTimeout(flush,ms==n
 // Audit rows wait on the tablet until the Sheet's Code.gs knows the tab 'POS Audit' (v21): an older script would drop them.
 const sendable=()=>S.outbox.filter(x=>x.s!=='POS Audit'||(S.codeV||0)>=21);
 async function flush(){
+ phKick();
  if(!syncOn()||flushing||resetting)return;
- if(!sendable().length){if(phNext())return phStep();return pull()}
+ if(!sendable().length)return pull();
  flushing=true;const batch=sendable().slice(0,200),rows={};batch.forEach(x=>(rows[x.s]=rows[x.s]||[]).push(x.r));
  try{
   const j=await jfetch(S.cfg.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin:S.cfg.spin,action:'upsert',epoch:S.epoch,rows:rows})});if(j&&j.staleEpoch){flushing=false;pull();return} /* Code.gs v30: the Sheet was restored / reset: learn that first, old unsent data is not pushed over it */ if(!j.ok)throw new Error(j.error||'Ditolak server');
   S.outbox=S.outbox.filter(x=>batch.indexOf(x)<0);tries=0;syncErr='';S.lastSync=Date.now();save();
-  flushing=false;if(sendable().length||phNext())kick(0);else pull();
+  flushing=false;if(sendable().length)kick(0);else pull();
  }catch(e){flushing=false;tries++;syncErr=(e&&e.message)||'Tidak ada koneksi';kick(Math.min(60000,2000*Math.pow(2,tries-1)));syncUi()}
 }
 async function pull(){
@@ -1588,12 +1589,23 @@ function phApply(rows){let ch=false;const del=new Set((S.phq||[]).filter(q=>q.op
   if(i<0){S.xph.push(o);ch=true}else if(S.xph[i].from!==o.from||S.xph[i].note!==o.note||S.xph[i].t!==o.t){o.seen=S.xph[i].seen;S.xph[i]=o;ch=true}});
  return ch}
 const phNext=()=>(S.codeV||0)>=33&&(S.phq||[])[0]||null; // an older Code.gs would take the request for a dashboard save: wait until it is updated
-async function phStep(){const x=phNext();if(!x)return pull();flushing=true;
+let phUp=false,phT=null;
+// Foto dikirim sendiri-sendiri (tidak memakai flag "flushing"), jadi upload foto tidak menahan sync struk dan stok.
+function phKick(ms){if(phNext()&&!phUp){clearTimeout(phT);phT=setTimeout(phStep,ms||0)}}
+async function phStep(){const x=phNext();if(!x||phUp||!syncOn())return;phUp=true;
  try{const j=await jfetch(S.cfg.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin:S.cfg.spin,action:x.op==='del'?'fotoDel':'fotoUp',id:x.id,dari:x.from,catatan:x.note,t:x.t,data:x.op==='up'?String(x.img).split(',')[1]:undefined})});
   if(!j.ok&&!j.gone)throw new Error(j.error||'Ditolak server');
-  S.phq=(S.phq||[]).filter(q=>q!==x);tries=0;syncErr='';save();flushing=false;kick(0)}
- catch(e){flushing=false;tries++;syncErr=(e&&e.message)||'Tidak ada koneksi';kick(Math.min(60000,2000*Math.pow(2,tries-1)));syncUi()}}
-async function phLoad(){if(phLoading||tab!=='rq')return;const x=PHN().find(q=>!phImg.has(q.id)&&!q.gone&&!phFail.has(q.id));if(!x){return}
+  S.phq=(S.phq||[]).filter(q=>q!==x);phTry=0;save();phUp=false;if(tab==='rq')softRender();phKick()}
+ catch(e){phUp=false;phTry++;phKick(Math.min(30000,2000*Math.pow(2,phTry-1)))}}
+let phTry=0,phPolling=false;
+// Cek foto baru tiap 8 detik (Code.gs v34, tanpa kunci skrip, hanya tab POS Foto yang kecil) dan unduh fotonya di belakang layar,
+// jadi foto sudah siap saat halaman Request dibuka. Code.gs lama: tetap lewat sync biasa tiap 1 menit.
+async function phPoll(){if(phPolling||document.hidden||!syncOn()||(S.codeV||0)<34||resetting)return;phPolling=true;
+ try{const j=await jfetch(S.cfg.url+'?pin='+encodeURIComponent(S.cfg.spin)+'&fotos=1');
+  if(j&&j.ok&&Array.isArray(j.rows)){let ch=phApply(j.rows);if(phPrune())ch=true;if(ch){save();if(tab==='rq')softRender();else{$('#menu').innerHTML=menuHtml();setBadge()}}phLoad()}}
+ catch(e){}finally{phPolling=false}}
+setInterval(phPoll,8000);
+async function phLoad(){if(phLoading||document.hidden&&tab!=='rq')return;const x=PHN().find(q=>!phImg.has(q.id)&&!q.gone&&!phFail.has(q.id));if(!x){return}
  phLoading=true;
  try{const j=await jfetch(S.cfg.url+'?pin='+encodeURIComponent(S.cfg.spin)+'&foto='+encodeURIComponent(x.id));
   if(j&&j.ok){phImg.set(x.id,'data:image/jpeg;base64,'+j.data);document.querySelectorAll('img[data-ph="'+x.id+'"]').forEach(im=>im.src=phImg.get(x.id))}
@@ -1623,10 +1635,10 @@ A.phSend=()=>{PH.note=(($('#phNote')||{}).value||'').trim();if(!PH.img)return;
  const id='F'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),t=Date.now();
  S.xph=PHN().concat([{id:id,from:S.cfg.store,note:PH.note,t:t,seen:1}]);phImg.set(id,PH.img);
  (S.phq=S.phq||[]).push({id:id,op:'up',from:S.cfg.store,note:PH.note,t:t,img:PH.img});
- PH=null;save();closeSheet();render();toast('Foto dikirim ke semua toko');kick(0)};
+ PH=null;save();closeSheet();render();toast('Foto dikirim ke semua toko');phKick()};
 A.phDel=el=>twoTap(el,'Hapus?',()=>{const id=el.dataset.id,q=S.phq=S.phq||[],k=q.findIndex(x=>x.id===id&&x.op==='up');
  if(k>=0)q.splice(k,1);else q.push({id:id,op:'del',t:Date.now()});
- S.xph=(S.xph||[]).filter(x=>x.id!==id);phImg.delete(id);save();render();toast('Foto dihapus');kick(0)});
+ S.xph=(S.xph||[]).filter(x=>x.id!==id);phImg.delete(id);save();render();toast('Foto dihapus');phKick()});
 A.phZoom=el=>{const id=el.dataset.id,x=PHN().find(q=>q.id===id);if(!x)return;let o=$('#rqzoom');if(!o){o=document.createElement('div');o.id='rqzoom';o.className='au-pop';o.hidden=true;document.body.appendChild(o)}
  o.innerHTML='<div class="rq-zc"><img data-ph="'+esc(id)+'" src="'+(phImg.get(id)||PH_BLANK)+'" alt=""><div class="rq-zt"><b>'+esc(x.from)+'</b><span>'+esc(x.note||'')+'</span></div></div><button class="rq-zx" data-a="rqZoomClose" aria-label="Tutup">'+svg('x')+'</button>';o.hidden=false};
 
@@ -1708,7 +1720,7 @@ buildNav();render();fsUi();
 if(typeof navigator!=='undefined'&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 kick(800);
 prRetry(300); // printer: connect to the saved one as soon as the POS opens
-window.__wismir={get S(){return S},pull:()=>pull(),flush:()=>flush(),stock:l=>stockMap(l),prune:()=>pruneOld(),fill:()=>fillShiftValues(),shift:id=>shiftSheet(id),qris:{check:qrisCheck,dynamic:qrisDynamic}};
+window.__wismir={get S(){return S},pull:()=>pull(),flush:()=>flush(),phImgs:()=>phImg.size,stock:l=>stockMap(l),prune:()=>pruneOld(),fill:()=>fillShiftValues(),shift:id=>shiftSheet(id),qris:{check:qrisCheck,dynamic:qrisDynamic}};
 })();
 </script>
 </body>
