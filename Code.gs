@@ -110,10 +110,19 @@ function authCheck(p) {
   return pinCheck(p.pin);
 }
 // Dipanggil di dalam kunci skrip: catat terakhir dipakai (paling sering sekali per jam, supaya tidak menulis terus).
-function touchDev(tok) {
+function touchDev(tok, store) {
   if (!tok) return;
   const d = devs(), h = hashTok(tok), x = d[h], now = Date.now();
-  if (x && now - (x.last || 0) > 3600e3) { x.last = now; devsSave(d); }
+  if (!x) return;
+  let ch = now - (x.last || 0) > 3600e3;
+  // Tablet POS yang pindah toko / mendaftar sebelum toko dipilih: nama "POS <toko> · <label>" ikut toko sekarang.
+  store = String(store || '').trim().slice(0, 30);
+  if (store && /^POS( |$)/.test(x.n || '')) {
+    const i = String(x.n).indexOf(' · '), lab = i >= 0 ? String(x.n).slice(i) : '';
+    const nn = ('POS ' + store + lab).slice(0, 60);
+    if (nn !== x.n) { x.n = nn; ch = true; }
+  }
+  if (ch) { x.last = now; devsSave(d); }
 }
 function devRegister(pin, name) {
   const e = pinCheck(pin);
@@ -602,7 +611,7 @@ function doGet(e) {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(25000)) return out({ ok: false, error: 'Sheet sedang menyimpan, coba lagi sebentar' });
   try {
-    touchDev(p.tok);
+    touchDev(p.tok, p.dst);
     const data = {};
     if (p.pos) {
       // POS: ambil perubahan sejak sync terakhir
@@ -653,7 +662,7 @@ function doPost(e) {
     if (body.action === 'register') return out(devRegister(body.pin, body.name)); // v28: daftarkan perangkat, kembalikan token
     const bad = authCheck(body);
     if (bad) return out(bad);
-    touchDev(body.tok);
+    touchDev(body.tok, body.dst);
 
     // v29 (owner 2026-12-20): daftar perangkat di dashboard (Settings > POS tablets & devices)
     if (body.action === 'devList') return out({ ok: true, devs: devList(), v: CODE_VERSION });
