@@ -214,20 +214,35 @@ function fotoFolder() {
   return f;
 }
 function fotoRow(id) { return readSheet('POS Foto').filter(function (r) { return String(r.id) === id; })[0] || null; }
+// v35: file foto bisa diunggah LEBIH AWAL (fotoFile, selagi kasir mengetik catatan); baru saat Kirim, fotoUp menulis barisnya (cepat) dan
+// foto kecil (mini) ikut di baris itu. File yang tidak pernah dikirim tidak punya baris, jadi tidak tampil di toko lain, dan dibuang oleh fotoDel / fotoBersih.
+function fotoFileFor(id, data) {
+  const folder = fotoFolder(), ex = folder.getFilesByName(id + '.jpg');
+  if (ex.hasNext()) return ex.next().getId();
+  if (!data) return '';
+  return folder.createFile(Utilities.newBlob(Utilities.base64Decode(data), 'image/jpeg', id + '.jpg')).getId();
+}
+function fotoOkId(id) { return /^[A-Za-z0-9_-]{4,40}$/.test(id); }
+function fotoFile(b) {
+  const id = String(b.id || ''), data = String(b.data || '');
+  if (!fotoOkId(id)) return { ok: false, error: 'Kode foto tidak valid.' };
+  if (!data || data.length > FOTO_MAX) return { ok: false, error: 'Foto kosong atau terlalu besar.' };
+  fotoFileFor(id, data);
+  return { ok: true, now: Date.now() };
+}
 function fotoUp(b) {
   const id = String(b.id || '');
-  if (!/^[A-Za-z0-9_-]{4,40}$/.test(id)) return { ok: false, error: 'Kode foto tidak valid.' };
+  if (!fotoOkId(id)) return { ok: false, error: 'Kode foto tidak valid.' };
   const data = String(b.data || '');
-  if (!data || data.length > FOTO_MAX) return { ok: false, error: 'Foto kosong atau terlalu besar.' };
+  if (data.length > FOTO_MAX) return { ok: false, error: 'Foto terlalu besar.' };
   const old = fotoRow(id);
   if (old && old.status === 'DEL') return { ok: true, now: Date.now() };       // sudah dihapus: jangan dihidupkan lagi
-  let fid = old && old.fid ? String(old.fid) : '';
-  if (!fid) {
-    const folder = fotoFolder(), ex = folder.getFilesByName(id + '.jpg');       // kirim ulang setelah koneksi putus: pakai file yang sama
-    fid = ex.hasNext() ? ex.next().getId() : folder.createFile(Utilities.newBlob(Utilities.base64Decode(data), 'image/jpeg', id + '.jpg')).getId();
-  }
-  const lk = LockService.getScriptLock(); lk.waitLock(30000);   // v34: kunci hanya untuk menulis baris (file Drive sudah selesai di atas)
-  try { upsert('POS Foto', [{ id: id, dari: String(b.dari || '').slice(0, 60), catatan: String(b.catatan || '').slice(0, 120), t: Number(b.t) || Date.now(), status: '', fid: fid }]); } finally { lk.releaseLock(); }
+  let fid = old && old.fid ? String(old.fid) : fotoFileFor(id, data);           // kirim ulang setelah koneksi putus / file sudah diunggah lebih awal: pakai file yang sama
+  if (!fid) return { ok: false, nofile: true, error: 'File foto belum ada di Drive.' };
+  let mini = String(b.mini || '');
+  if (mini.indexOf('data:image/jpeg;base64,') !== 0 || mini.length > 45000) mini = ''; // satu kotak Sheet maksimal 50.000 karakter
+  const lk = LockService.getScriptLock(); lk.waitLock(30000);   // kunci hanya untuk menulis baris (file Drive sudah selesai di atas)
+  try { upsert('POS Foto', [{ id: id, dari: String(b.dari || '').slice(0, 60), catatan: String(b.catatan || '').slice(0, 120), t: Number(b.t) || Date.now(), status: '', fid: fid, mini: mini }]); } finally { lk.releaseLock(); }
   fotoJadwal();
   return { ok: true, now: Date.now() };
 }
@@ -240,7 +255,8 @@ function fotoGet(id) {
 function fotoDel(id) {
   const r = fotoRow(id);
   if (r && r.fid) { try { DriveApp.getFileById(String(r.fid)).setTrashed(true); } catch (e) {} }
-  upsert('POS Foto', [{ id: id, dari: r ? r.dari : '', catatan: '', t: r ? Number(r.t) || 0 : Date.now(), status: 'DEL', fid: '' }]);
+  else if (fotoOkId(id)) { const ex = fotoFolder().getFilesByName(id + '.jpg'); while (ex.hasNext()) ex.next().setTrashed(true); } // diunggah lebih awal tapi batal dikirim
+  upsert('POS Foto', [{ id: id, dari: r ? r.dari : '', catatan: '', t: r ? Number(r.t) || 0 : Date.now(), status: 'DEL', fid: '', mini: '' }]);
   return { ok: true, now: Date.now() };
 }
 // Tiap malam (sekitar 00.00-01.00 WIB): semua foto sebelum hari ini dibuang dari Drive (masuk Sampah Drive, hilang permanen setelah 30 hari) dan barisnya dari tab.
@@ -418,7 +434,7 @@ function setup() {
 // v31 (owner 2026-12-21): jam kirim rekap penjualan harian bisa diatur dari dashboard (Settings > Data): aksi rekapGet / rekapSet / rekapTest.
 // v30 (owner 2026-12-20): cadangan Sheet harian ke folder Drive + Restore dari dashboard (Settings). Restore menaikkan nomor data (restoreId + posEpoch):
 // dashboard dan tablet yang melihat nomor baru membuang data lokal lama dan memuat ulang dari Sheet.
-const CODE_VERSION = 34;
+const CODE_VERSION = 35;
 
 function dashVer() { return PropertiesService.getScriptProperties().getProperty('dashVer') || '0'; }
 // Penanda "Mulai baru" POS: berubah saat riwayat POS dikosongkan, supaya semua tablet ikut membersihkan datanya.
@@ -433,7 +449,7 @@ function out(obj) {
 // 'metode' = metode pembayaran yang aktif di tablet toko itu saat shift ditutup (mis. "Tunai,Transfer,QRIS"),
 // supaya dashboard hanya menampilkan kolom metode yang aktif di toko tersebut.
 // v32 (owner 2026-12-23): POS Shift 'lain' = JSON total per jenis pembayaran tambahan buatan owner (mis. {"Shopee":150000}), di luar tunai/transfer/edc/qris.
-const POS_MORE = { 'POS Stok': ['nilai'], 'POS Shift': ['qris', 'metode', 'lain'] };
+const POS_MORE = { 'POS Stok': ['nilai'], 'POS Shift': ['qris', 'metode', 'lain'], 'POS Foto': ['mini'] }; // v35: POS Foto 'mini' = foto kecil (data URL JPEG ~320 px) yang ikut terkirim bersama catatan
 function colsFor(name) { return HEADERS[name] || POS[name].concat([UPD]).concat(POS_MORE[name] || []); }
 function isNum(name, col) { return col === UPD || (NUM[name] || []).indexOf(col) >= 0; }
 
@@ -581,7 +597,7 @@ function doGet(e) {
   if (bad) return out(bad);
   // Baca setelah penyimpanan yang sedang berjalan selesai (penyimpanan memegang kunci yang sama), jadi tidak pernah
   // membaca tab yang baru setengah ditulis (penyebab data "hilang-timbul" di HP, 2026-11-12).
-  if (p.fotos) return out({ ok: true, v: CODE_VERSION, rows: readSheet('POS Foto') }); // v34: daftar foto hari ini (tab kecil), tanpa kunci: tablet cek tiap beberapa detik
+  if (p.fotos) return out({ ok: true, v: CODE_VERSION, now: Date.now(), rows: readSheet('POS Foto', Number(p.since) || 0) }); // v34: daftar foto hari ini (tab kecil), tanpa kunci: tablet cek tiap beberapa detik
   if (p.foto) { try { return out(fotoGet(String(p.foto))); } catch (e) { return out({ ok: false, error: String(e.message || e) }); } } // v33: tanpa kunci skrip, supaya tidak menunggu sync lain
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(25000)) return out({ ok: false, error: 'Sheet sedang menyimpan, coba lagi sebentar' });
@@ -627,8 +643,8 @@ function doGet(e) {
 
 function doPost(e) {
   // v34: upload foto menyimpan file ke Drive DI LUAR kunci skrip (lambat), hanya baris Sheet-nya yang memakai kunci: sync struk dan stok tidak menunggu.
-  if (e.postData && e.postData.contents.indexOf('"fotoUp"') > 0) {
-    try { const b0 = JSON.parse(e.postData.contents); if (b0.action === 'fotoUp') { const bad0 = authCheck(b0); return out(bad0 || fotoUp(b0)); } } catch (err) { return out({ ok: false, error: 'Foto gagal disimpan: ' + String(err.message || err) }); }
+  if (e.postData && (e.postData.contents.indexOf('"fotoUp"') > 0 || e.postData.contents.indexOf('"fotoFile"') > 0)) {
+    try { const b0 = JSON.parse(e.postData.contents); if (b0.action === 'fotoFile') { const bad1 = authCheck(b0); return out(bad1 || fotoFile(b0)); } if (b0.action === 'fotoUp') { const bad0 = authCheck(b0); return out(bad0 || fotoUp(b0)); } } catch (err) { return out({ ok: false, error: 'Foto gagal disimpan: ' + String(err.message || err) }); }
   }
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
