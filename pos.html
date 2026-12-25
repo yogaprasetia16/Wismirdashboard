@@ -117,6 +117,8 @@ h2{font-size:17px;font-weight:700;margin:0;letter-spacing:-.01em}
 .xbtn{position:sticky;top:0;display:grid;place-items:center;width:44px;height:44px;margin:-9px 0 -34px auto;border-radius:50%;border:0;background:var(--red);color:#fff;cursor:pointer;z-index:3;box-shadow:0 4px 12px rgba(200,68,47,.35)}.xbtn svg{width:22px;height:22px;stroke-width:2.6}.xbtn:active{transform:scale(.94)}
 /* wide sheet (price entry on tablets): keypad left, quantity + add button right, so the button never drops below */
 @media (min-width:700px){.sheet.wide{max-width:780px}.pcols{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:20px;align-items:start}.pcr .f{margin-bottom:6px}.pcr .stk.big{display:flex;justify-content:space-between}.pcr .qin{flex:1 1 0;width:0;min-width:0}.pcr .tot{padding:14px 4px}}
+.sheet .stky{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom,0px));z-index:3;background:var(--sheet);padding:10px 0 calc(20px + env(safe-area-inset-bottom,0px));margin-bottom:calc(-20px - env(safe-area-inset-bottom,0px));box-shadow:0 -10px 12px -6px var(--sheet)}
+.row2.rcr .btn{font-size:14px;padding:14px 6px;line-height:1.2}
 .sheet h3{padding-right:44px;margin:0 0 14px;font-size:20px;letter-spacing:-.02em}
 .f{margin-bottom:10px}.f label{display:block;font-size:12.5px;color:var(--mute);margin:0 0 4px 6px}
 .f textarea{width:100%;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px;font-family:inherit;font-size:inherit;line-height:1.45;color:var(--ink);resize:vertical;min-height:84px}
@@ -1139,7 +1141,7 @@ A.doClose=()=>{
  Object.keys(agg).forEach(pid=>{const mv={id:uid('M'),t:now,pid:pid,from:SRC(sh.store),to:'Sale',qty:agg[pid],by:'Sistem',note:'Penjualan shift '+sh.id,status:'ok',kind:'sale',ref:sh.id};S.moves.push(mv);enqueue('POS Stok',mv)});
  S.shift=null;S.cart=[];save();closeSheet();snd('ok');toast(syncOn()?'Shift ditutup · data dikirim ke Google Sheets':'Shift ditutup');render(true);kick(0);
 };
-function rcSheet(id){const t=S.txs.find(x=>x.id===id);if(!t)return;PRN={t:t};openSheet('<h3>Struk</h3>'+(t.void?'<div class="pill red" style="display:inline-block;margin-bottom:10px">Dibatalkan (void)</div>':'')+receipt(t)+'<div class="row2"><button class="btn sec" data-a="print">Cetak</button>'+'</div>'+(t.void?'':'<div class="row2"><button class="btn" data-a="rcPay" data-id="'+id+'">Ubah pembayaran</button><button class="btn del" data-a="rcVoid" data-id="'+id+'">Batalkan struk</button></div>'),false)}
+function rcSheet(id){const t=S.txs.find(x=>x.id===id);if(!t)return;PRN={t:t};openSheet('<h3>Struk</h3>'+(t.void?'<div class="pill red" style="display:inline-block;margin-bottom:10px">Dibatalkan (void)</div>':'')+receipt(t)+'<div class="row2 stky rcr"><button class="btn sec" data-a="print">Cetak struk</button>'+(t.void?'':'<button class="btn" data-a="rcPay" data-id="'+id+'">Ubah pembayaran</button><button class="btn del" data-a="rcVoid" data-id="'+id+'">Batalkan struk</button>')+'</div>',false)}
 A.viewTx=el=>rcSheet(el.dataset.id);
 A.shiftView=el=>{const id=el.dataset.id;gate(()=>shiftSheet(id))};
 A.xsheet=()=>closeSheet();
@@ -1250,7 +1252,7 @@ A.confirmPay=()=>{
  S.cart.forEach(c=>{const h=S.prices[c.pid]||(S.prices[c.pid]={});const e=h[c.price]||(h[c.price]={n:0,t:0});e.n++;e.t=now});
  S.cart=[];save();
  snd('ok');
- openSheet('<h3>Transaksi berhasil</h3>'+(t.change?'<div class="tot" style="padding-top:0"><span>Kembalian</span><b class="pos">'+rp(t.change)+'</b></div>':'')+receipt(t)+'<div class="row2"><button class="btn sec" data-a="print">Cetak struk</button><button class="btn go" data-a="x">Selesai</button></div>',false);
+ openSheet('<h3>Transaksi berhasil</h3>'+(t.change?'<div class="tot" style="padding-top:0"><span>Kembalian</span><b class="pos">'+rp(t.change)+'</b></div>':'')+receipt(t)+'<div class="row2 stky"><button class="btn sec" data-a="print">Cetak struk</button><button class="btn go" data-a="x">Selesai</button></div>',false);
  PRN={t:t};PAY=null;renderGrid();renderCart();renderChrome();kick(1500);
  const pc=PRC();if(pc.mode!=='system'){if(pc.auto)printTx(t,{kick:hasCash(t)});else if(hasCash(t))kickDrawer()}
 };
