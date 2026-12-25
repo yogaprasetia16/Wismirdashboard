@@ -516,10 +516,10 @@ function rawJ(u,o){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),wi
 // Kunci perangkat (Code.gs v28, owner 2026-12-19): PIN Google Sheets dimasukkan sekali; tablet ini lalu dapat kunci acak panjang dari skrip Sheet,
 // PIN dihapus dari tablet dan yang dikirim hanya kunci itu (tidak pernah di alamat web). Code.gs lama tidak memberi kunci: PIN tetap dipakai seperti dulu.
 // Tablet yang dicabut dari menu WISMIR di Sheet berhenti sync sampai PIN dimasukkan lagi di Owner › Data.
-let regBusy=null,regNo=false;
-function regDev(){if(S.cfg.tok||S.cfg.revoked||regNo||!S.cfg.url||!S.cfg.spin)return Promise.resolve();if(regBusy)return regBusy;
- regBusy=rawJ(S.cfg.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin:S.cfg.spin,action:'register',name:'POS '+(S.cfg.store||'')+' · '+devLabel()})}).then(j=>{if(j&&j.tok){S.cfg.tok=j.tok;S.cfg.spin='';save()}else regNo=true}).catch(()=>{}).finally(()=>{regBusy=null});return regBusy}
-function jfetch(u,o){return regDev().then(()=>{if(S.cfg.tok){u=u.replace(/([?&])pin=[^&]*/,'$1tok='+encodeURIComponent(S.cfg.tok));if(o&&typeof o.body==='string')o=Object.assign({},o,{body:o.body.replace(/^\{"pin":"(?:[^"\\]|\\.)*"/,'{"tok":'+JSON.stringify(S.cfg.tok))})}return rawJ(u,o)}).then(j=>{if(j&&j.unreg&&S.cfg.tok){S.cfg.tok='';S.cfg.revoked=1;save()}return j})}
+let regBusy=null,regNo=false,regT=0;
+function regDev(){if(regNo&&Date.now()-regT>300000)regNo=false;if(S.cfg.tok||S.cfg.revoked||regNo||!S.cfg.url||!S.cfg.spin)return Promise.resolve();if(regBusy)return regBusy;
+ regBusy=rawJ(S.cfg.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin:S.cfg.spin,action:'register',name:'POS '+(S.cfg.store||'')+' · '+devLabel()})}).then(j=>{if(j&&j.tok){S.cfg.tok=j.tok;S.cfg.spin='';save()}else{regNo=true;regT=Date.now()}}).catch(()=>{}).finally(()=>{regBusy=null});return regBusy}
+function jfetch(u,o){return regDev().then(()=>{if(S.cfg.tok){const st=S.cfg.store||'';u=u.replace(/([?&])pin=[^&]*/,'$1tok='+encodeURIComponent(S.cfg.tok)+(st&&!/[?&]dst=/.test(u)?'&dst='+encodeURIComponent(st):''));if(o&&typeof o.body==='string')o=Object.assign({},o,{body:o.body.replace(/^\{"pin":"(?:[^"\\]|\\.)*"/,'{"tok":'+JSON.stringify(S.cfg.tok)+(st?',"dst":'+JSON.stringify(st):''))})}return rawJ(u,o)}).then(j=>{if(j&&j.unreg&&S.cfg.tok){S.cfg.tok='';S.cfg.revoked=1;save()}return j})}
 // hadir shift yang sedang berjalan ke Sheet (upsert per id, aman diulang)
 function sendAbsen(){const sh=S.shift;if(!sh||!syncOn())return;S.attendance.filter(a=>a.shiftId===sh.id).forEach(a=>enqueue('POS Absen',a));kick(1500)}
 function enqueue(sheet,rec){if(!rec||!rec.id)return;S.outbox=S.outbox.filter(x=>!(x.s===sheet&&x.id===rec.id));S.outbox.push({s:sheet,id:rec.id,r:SER[sheet](rec)})}
