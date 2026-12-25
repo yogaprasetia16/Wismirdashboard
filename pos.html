@@ -1720,7 +1720,25 @@ buildNav();render();fsUi();
 if(typeof navigator!=='undefined'&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 kick(800);
 prRetry(300); // printer: connect to the saved one as soon as the POS opens
-window.__wismir={get S(){return S},pull:()=>pull(),flush:()=>flush(),phImgs:()=>phImg.size,stock:l=>stockMap(l),prune:()=>pruneOld(),fill:()=>fillShiftValues(),shift:id=>shiftSheet(id),qris:{check:qrisCheck,dynamic:qrisDynamic}};
+// ===== Pembaruan aplikasi otomatis (owner 2026-12-25: foto baru baru muncul setelah refresh berkali-kali) =====
+// Tablet sering dibiarkan terbuka berhari-hari, jadi halaman lama terus berjalan walau versi baru sudah tayang. Tiap 5 menit dan saat layar menyala lagi,
+// halaman membandingkan kodenya sendiri dengan pos.html di jaringan (alamat dengan ?tok= tidak lewat service worker) dan memuat ulang kalau beda,
+// tapi hanya saat tablet sedang tidak dipakai: tanpa pop up, tanpa keranjang, tanpa kolom isian. Data aman (tersimpan di tablet), shift tetap berjalan.
+const codeOf=d=>[...d.scripts].filter(s=>!s.src).map(s=>s.textContent).sort((a,b)=>b.length-a.length)[0]||'';
+const hash32=s=>{let h=0;for(let i=0;i<s.length;i++)h=(Math.imul(h,31)+s.charCodeAt(i))|0;return s.length+':'+h};
+const appIdle=()=>!$('#bg').classList.contains('open')&&!S.cart.length&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))&&Date.now()-lastAct>30000&&!flushing&&!pulling&&!PH;
+let updBusy=false;
+async function updCheck(force){if(updBusy||!navigator.onLine)return false;updBusy=true;
+ try{const r=await fetch('pos.html?tok=v&_='+Date.now(),{cache:'no-store'});if(!r.ok)return false;
+  const net=new DOMParser().parseFromString(await r.text(),'text/html');
+  if(hash32(codeOf(net))===hash32(codeOf(document)))return false;
+  const last=+sessionStorage.getItem('wismir_upd')||0;if(Date.now()-last<10*60000)return false; // a stale copy would otherwise reload again and again
+  if(!force&&!appIdle())return false;
+  sessionStorage.setItem('wismir_upd',String(Date.now()));save();location.reload();return true}
+ catch(e){return false}finally{updBusy=false}}
+setInterval(()=>{if(!document.hidden)updCheck()},5*60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(updCheck,3000)});
+window.__wismir={updCheck:updCheck,get S(){return S},pull:()=>pull(),flush:()=>flush(),phImgs:()=>phImg.size,stock:l=>stockMap(l),prune:()=>pruneOld(),fill:()=>fillShiftValues(),shift:id=>shiftSheet(id),qris:{check:qrisCheck,dynamic:qrisDynamic}};
 })();
 </script>
 </body>
