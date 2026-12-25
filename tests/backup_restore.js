@@ -14,7 +14,7 @@ const kasir=(id,shift,t)=>({id,tanggal:'2026-12-20',jam:'10:00',toko:'Toko A',sh
  // ---- Code.gs ----
  let r=await post({action:'bkList'});ok(r.ok&&r.items.length===0&&/drive\.google\.com/.test(r.folder),'bkList: empty folder is created, link returned');
  await post({action:'upsert',rows:{'POS Kasir':[kasir('R1','SH1',1000)]}});
- const g0=await fetch(U+'?pin=9999').then(r=>r.json());ok(g0.v===33&&g0.rid==='','doGet: version 33 and no restore id yet');
+ const g0=await fetch(U+'?pin=9999').then(r=>r.json());ok(g0.v===34&&g0.rid==='','doGet: version 34 and no restore id yet');
  r=await post({action:'bkNow'});ok(r.ok&&/^\d{4}-\d\d-\d\d$/.test(r.day),'bkNow makes a copy');
  r=await post({action:'bkList'});ok(r.items.length===1&&r.items[0].kind==='harian'&&/^WISMIR · harian · /.test(r.items[0].name),'the copy is listed as "harian"');
  let id1=r.items[0].id;

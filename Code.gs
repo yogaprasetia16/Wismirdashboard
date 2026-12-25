@@ -226,7 +226,8 @@ function fotoUp(b) {
     const folder = fotoFolder(), ex = folder.getFilesByName(id + '.jpg');       // kirim ulang setelah koneksi putus: pakai file yang sama
     fid = ex.hasNext() ? ex.next().getId() : folder.createFile(Utilities.newBlob(Utilities.base64Decode(data), 'image/jpeg', id + '.jpg')).getId();
   }
-  upsert('POS Foto', [{ id: id, dari: String(b.dari || '').slice(0, 60), catatan: String(b.catatan || '').slice(0, 120), t: Number(b.t) || Date.now(), status: '', fid: fid }]);
+  const lk = LockService.getScriptLock(); lk.waitLock(30000);   // v34: kunci hanya untuk menulis baris (file Drive sudah selesai di atas)
+  try { upsert('POS Foto', [{ id: id, dari: String(b.dari || '').slice(0, 60), catatan: String(b.catatan || '').slice(0, 120), t: Number(b.t) || Date.now(), status: '', fid: fid }]); } finally { lk.releaseLock(); }
   fotoJadwal();
   return { ok: true, now: Date.now() };
 }
@@ -417,7 +418,7 @@ function setup() {
 // v31 (owner 2026-12-21): jam kirim rekap penjualan harian bisa diatur dari dashboard (Settings > Data): aksi rekapGet / rekapSet / rekapTest.
 // v30 (owner 2026-12-20): cadangan Sheet harian ke folder Drive + Restore dari dashboard (Settings). Restore menaikkan nomor data (restoreId + posEpoch):
 // dashboard dan tablet yang melihat nomor baru membuang data lokal lama dan memuat ulang dari Sheet.
-const CODE_VERSION = 33;
+const CODE_VERSION = 34;
 
 function dashVer() { return PropertiesService.getScriptProperties().getProperty('dashVer') || '0'; }
 // Penanda "Mulai baru" POS: berubah saat riwayat POS dikosongkan, supaya semua tablet ikut membersihkan datanya.
@@ -580,6 +581,7 @@ function doGet(e) {
   if (bad) return out(bad);
   // Baca setelah penyimpanan yang sedang berjalan selesai (penyimpanan memegang kunci yang sama), jadi tidak pernah
   // membaca tab yang baru setengah ditulis (penyebab data "hilang-timbul" di HP, 2026-11-12).
+  if (p.fotos) return out({ ok: true, v: CODE_VERSION, rows: readSheet('POS Foto') }); // v34: daftar foto hari ini (tab kecil), tanpa kunci: tablet cek tiap beberapa detik
   if (p.foto) { try { return out(fotoGet(String(p.foto))); } catch (e) { return out({ ok: false, error: String(e.message || e) }); } } // v33: tanpa kunci skrip, supaya tidak menunggu sync lain
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(25000)) return out({ ok: false, error: 'Sheet sedang menyimpan, coba lagi sebentar' });
@@ -624,6 +626,10 @@ function doGet(e) {
 }
 
 function doPost(e) {
+  // v34: upload foto menyimpan file ke Drive DI LUAR kunci skrip (lambat), hanya baris Sheet-nya yang memakai kunci: sync struk dan stok tidak menunggu.
+  if (e.postData && e.postData.contents.indexOf('"fotoUp"') > 0) {
+    try { const b0 = JSON.parse(e.postData.contents); if (b0.action === 'fotoUp') { const bad0 = authCheck(b0); return out(bad0 || fotoUp(b0)); } } catch (err) { return out({ ok: false, error: 'Foto gagal disimpan: ' + String(err.message || err) }); }
+  }
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
@@ -673,7 +679,6 @@ function doPost(e) {
     }
 
     // v33: foto antar toko
-    if (body.action === 'fotoUp') { try { return out(fotoUp(body)); } catch (e) { return out({ ok: false, error: 'Foto gagal disimpan: ' + String(e.message || e) }); } }
     if (body.action === 'fotoDel') { try { return out(fotoDel(String(body.id || ''))); } catch (e) { return out({ ok: false, error: String(e.message || e) }); } }
 
     if (body.action === 'resetPos') {
