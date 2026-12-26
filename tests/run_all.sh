@@ -11,7 +11,7 @@ run "dashboard smoke (no browser)" node smoke.js ../dashboard.html
 start; run "POS + dashboard sync (e2e)" node e2e.js
 start; run "dashboard multi-device conflict" node conflict.js
 start; run "dashboard PIN lock" node lock.js
-start; run "dashboard Sync button animation" node dash_ui.js
+start; run "dashboard Sync (tap the logo) animation" node dash_ui.js
 start; run "new dashboard + old Code.gs (no data loss)" node compat.js
 start; run "dashboard import products from a spreadsheet" node dash_import.js
 start; run "dashboard Production › Supplier recap + paid" node supplier.js
@@ -30,6 +30,7 @@ start; run "POS Audit: sharp photos (full picture ready before shown, neighbours
 start; run "Operational › Audit: read-only recap of the tablets' audit" node dash_audit.js
 start; run "Device keys + PIN lock (Code.gs v28)" node device_lock.js
 start; run "Settings: registered devices + Start fresh with PIN and backup (Code.gs v29)" node dash_devices.js
+start; run "Operational › Stock › History: period filter, Without sales default, edit a move" node dash_hist_edit.js
 start; run "Backups + Restore (Code.gs v30)" node backup_restore.js
 start; run "Code.gs v16: tablets pull only changed rows" node pull_since.js
 start; run "POS: a request that never answers does not stop sending" node pos_hang.js
