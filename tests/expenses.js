@@ -17,8 +17,8 @@ const PASTE=['Tanggal\tKategori\tJumlah\tCatatan',
  await D.goto(B+'/dashboard.html');await D.evaluate(()=>{tab='set';render()});await D.fill('#cu',URL_);await D.fill('#cp','9999');await D.evaluate(()=>saveCfg());
  await until(()=>D.evaluate(()=>S.cfg.pulled===1),10000,'dash');
  await D.evaluate(()=>{tab='tx';fv='tx';txf='Expense';render()});
- ok((await D.textContent('#app')).includes('No expenses yet')&&await D.isVisible('text=Import expenses'),'empty Expense tab with "Import expenses"');
- await D.click('text=Import expenses');await D.fill('#etext',PASTE);
+ ok((await D.textContent('#app')).includes('No expenses yet')&&await D.isVisible('[aria-label="Import expenses"]'),'empty Expense tab with "Import expenses"');
+ await D.click('[aria-label="Import expenses"]');await D.fill('#etext',PASTE);
  const pv=txt(await D.textContent('#eprev'));
  ok(pv.includes('7 expenses')&&pv.includes('Rp 12.590.000')&&pv.includes('1 rows skipped')&&pv.includes('Porter')&&pv.includes('Store rent'),'preview: 7 expenses, total, categories, 1 bad row: '+pv);
  await D.click('#ego');await D.waitForTimeout(200);
@@ -41,7 +41,7 @@ const PASTE=['Tanggal\tKategori\tJumlah\tCatatan',
  await D.fill('#sheet [data-k=jumlah]','260000');await D.click('#ok');
  ok(txt(await D.textContent('#eyTot'))==='Rp 6.060.000','edit saved (Rp 6.060.000)');
  // re-import replaces, the edited row too (same id): no double counting
- await D.click('text=Import expenses');await D.fill('#etext',PASTE);
+ await D.click('[aria-label="Import expenses"]');await D.fill('#etext',PASTE);
  ok(txt(await D.textContent('#eprev')).includes('7 rows replace'),'re-import: all 7 rows replace the earlier ones');
  await D.click('#ego');await D.waitForTimeout(200);
  ok(await D.evaluate(()=>S.tx.filter(t=>t.jenis==='Expense').length===7)&&txt(await D.textContent('#eyTot'))==='Rp 6.050.000','re-import does not double count (still 7, the imported amount is back)');
@@ -52,7 +52,7 @@ const PASTE=['Tanggal\tKategori\tJumlah\tCatatan',
  const k=(await dump()).Keuangan.v,h=k[0];
  ok(k.slice(1).filter(r=>r[h.indexOf('jenis')]==='Expense').length===7&&k.slice(1).some(r=>r[h.indexOf('tanggal')]==='2026-01-15'&&r[h.indexOf('kategori')]==='Supplies'),'expenses saved in the Keuangan tab with yyyy-mm-dd dates');
  // manual expense with a new category
- await D.click('#cta');await D.fill('#sheet [data-k=kategori]','internet');await D.fill('#sheet [data-k=jumlah]','100000');await D.click('#ok');
+ await D.click('#txAdd');await D.fill('#sheet [data-k=kategori]','internet');await D.fill('#sheet [data-k=jumlah]','100000');await D.click('#ok');
  ok(await D.evaluate(()=>S.tx.some(t=>t.kategori==='Internet')),'a typed category is saved capitalised (Internet)');
  await D.evaluate(()=>{EY='2026';render()});await D.screenshot({path:'expenses.png',fullPage:true});
  ok(errs.length===0,'no page errors '+errs.join(';'));

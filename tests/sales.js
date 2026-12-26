@@ -23,7 +23,7 @@ const PASTE=['date\tStore\tSKU\tSold\tTotal pendapatan',
  await D.evaluate(()=>{tab='ops';ops='stock';addProduct();const q=k=>document.querySelector('#sheet [data-k='+k+']');q('nama').value='Gamis Alpha';q('sku').value='AA01';document.querySelector('#ok').click()});
  await D.evaluate(()=>{tab='tx';fv='sales';render()});
  ok(!(await D.isVisible('#cta')),'no "+" button on the Sales view');
- await D.click('text=Import sales history');await D.fill('#stext',PASTE);
+ await D.click('[aria-label="Import sales history"]');await D.fill('#stext',PASTE);
  const pv=await D.textContent('#sprev');
  ok(pv.includes('6 rows')&&pv.includes('November 2024')&&pv.includes('November 2025')&&pv.includes('1 rows skipped'),'preview: 6 rows (duplicates added up), period, 1 bad row skipped: '+pv.replace(/\s+/g,' '));
  ok(pv.includes('bb02')&&pv.includes('cc03')&&!pv.includes('aa01,'),'preview lists SKUs not in the product list');
@@ -44,7 +44,7 @@ const PASTE=['date\tStore\tSKU\tSold\tTotal pendapatan',
  ok(det.length===3&&det.some(x=>x.startsWith('Toko X|Gamis Alpha')&&x.includes('|12|Rp 1.800.000')),'month details per store and product: '+det.join(' / '));
  await D.click('#sheet #no');
  // re-import corrected Nov 2025 for Toko X: replaces, no double counting
- await D.evaluate(()=>{tab='tx';fv='sales';render()});await D.click('text=Import sales history');
+ await D.evaluate(()=>{tab='tx';fv='sales';render()});await D.click('[aria-label="Import sales history"]');
  await D.fill('#stext','date\tStore\tSKU\tSold\tTotal pendapatan\n30/11/2025\tToko X\taa01\t21\t3.100.000');
  ok((await D.textContent('#sprev')).includes('1 rows replace'),'preview says the row replaces an earlier import');
  await D.click('#sgo');await D.waitForTimeout(150);

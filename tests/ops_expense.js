@@ -37,7 +37,7 @@ const txt=s=>s.replace(/\s/g,' ');
  await D.fill('#sheet [data-k=tanggal]',prev);await D.fill('#sheet [data-k=kategori]','Supplies');await D.fill('#sheet [data-k=jumlah]','45000');await D.fill('#sheet [data-k=catatan]','hanger');await D.click('#ok');
  const e=await D.evaluate(id=>{const x=S.tx.find(t=>t.id===id);return [x.tanggal,x.kategori,x.jumlah,x.catatan].join('|')},id);
  ok(e===prev+'|Supplies|45000|hanger','date, category, amount and note all changed: '+e);
- ok(txt(await D.textContent('#app')).includes('1 expenses'),'moved to last month, so this month shows 1');
+ ok(txt(await D.textContent('#app')).includes('1 expense'),'moved to last month, so this month shows 1');
  await D.selectOption('#app .f select',prev.slice(0,7));
  ok(txt(await D.textContent('#app')).includes('hanger'),'month picker shows last month');
  // delete (two taps)
