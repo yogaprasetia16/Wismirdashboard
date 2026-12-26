@@ -52,15 +52,19 @@ html[data-theme=dark] .lm{background:#5a3520}
 #top button.on{background:var(--dark);color:#fff}
 .bd{background:var(--amber);color:var(--dark);border-radius:99px;font-size:11px;font-weight:700;padding:1px 7px;margin-left:7px}
 .hr2{margin-left:auto;display:flex;align-items:center;gap:10px}
-.sync{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:9px 15px;font-size:13px;font-weight:600;cursor:pointer}
-.sync i{width:8px;height:8px;border-radius:50%;background:var(--acc);flex:none;box-sizing:border-box}
-.sync{color:var(--ink);font-family:inherit}
-/* while syncing the dot becomes a spinning ring; red dot = last sync failed */
+/* owner 2026-12-26: no Sync button; tapping the logo / "wismir" syncs. While syncing the logo's line is drawn again and again; red dot = last sync failed */
+.sync{cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;position:relative}
+.sync .lm{position:relative}
+.sync .lmd{display:none;position:absolute;left:30px;top:-3px;width:11px;height:11px;border-radius:50%;background:var(--red);border:2px solid var(--bg1);box-sizing:border-box}
+.sync.bad .lmd{display:block}
 .sync.busy{cursor:progress}
-.sync.busy i{width:13px;height:13px;margin:-2.5px;background:none;border:2px solid var(--acc);border-right-color:transparent;animation:spin .7s linear infinite}
-.sync.bad i{background:var(--red)}
-@keyframes spin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.sync.busy i{animation:none;border-right-color:var(--acc);opacity:.5}}
+.sync.busy .lmd{display:block;left:28px;top:-6px;width:16px;height:16px;background:var(--bg1);border:2.5px solid var(--acc);border-right-color:transparent;animation:lmspin .7s linear infinite}
+@keyframes lmspin{to{transform:rotate(360deg)}}
+.sync.busy .lml{stroke-dasharray:100;animation:lmdraw 1.1s ease-in-out infinite}
+.sync.busy .lmf{animation:lmfill 1.1s ease-in-out infinite}
+@keyframes lmdraw{0%{stroke-dashoffset:100}65%,100%{stroke-dashoffset:0}}
+@keyframes lmfill{0%,25%{opacity:0}65%,85%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.sync.busy .lml,.sync.busy .lmf{animation:none}.sync.busy .lm{opacity:.6}.sync.busy .lmd{animation:none;border-right-color:var(--acc);opacity:.6}}
 .av{width:40px;height:40px;border-radius:50%;background:var(--acc);color:var(--onacc);display:grid;place-items:center;font-weight:700}
 .top2{display:flex;align-items:center;gap:28px;margin:22px 0 22px;flex-wrap:wrap}
 h1{font-size:38px;line-height:1.05;font-weight:700;letter-spacing:-.035em;margin:0}
@@ -92,6 +96,7 @@ h2{font-size:17px;font-weight:700;margin:0;letter-spacing:-.01em}
 .hl{font-size:12.5px;color:var(--hmute);margin-top:12px}
 .hbig{font-size:34px;font-weight:700;letter-spacing:-.035em;line-height:1.1;margin:2px 0 8px}
 .hs{font-size:13px;color:var(--hsoft)}
+.dsep{display:flex;align-items:center;gap:10px;padding:16px 4px 8px;font-size:13px;font-weight:700;color:var(--ink)}.dsep:first-child{padding-top:6px}.dsep span{background:var(--seg);border-radius:99px;padding:5px 13px;white-space:nowrap}.dsep i{flex:1;height:1px;background:var(--line)}.dsep em{font-style:normal;font-weight:500;color:var(--mute);font-size:12px;white-space:nowrap}
 .sub{font-size:11.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:20px 2px 10px}
 .g2{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}.g2.sdst{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.g2>*{min-width:0}.g2 .it .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .it{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:0;cursor:pointer}
@@ -309,7 +314,7 @@ html[data-theme=dark]{--aok:#6db587;--alow:#e8b85a;--aout:#e2705a;--alowt:#1a151
 <div id="spl" aria-hidden="true"><div class="m"><svg viewBox="0 0 24 24"><defs><linearGradient id="splg" gradientUnits="userSpaceOnUse" x1="0" y1="6" x2="0" y2="21"><stop offset="0" stop-color="#ee6a2c" stop-opacity=".9"/><stop offset="1" stop-color="#ee6a2c" stop-opacity=".08"/></linearGradient></defs><g class="wp"><path class="ar" d="M4 16l5-6 4 4 7-8V21H4z"/><path class="ln" d="M4 16l5-6 4 4 7-8"/></g></svg></div><b>wismir</b></div>
 <nav id="side"></nav>
 <div class="wrap">
-<header class="hd"><div class="logo"><span class="lm"><svg viewBox="0 0 24 24"><defs><linearGradient id="lmg" gradientUnits="userSpaceOnUse" x1="0" y1="6" x2="0" y2="21"><stop offset="0" stop-color="#ee6a2c" stop-opacity=".9"/><stop offset="1" stop-color="#ee6a2c" stop-opacity=".08"/></linearGradient></defs><path d="M4 16l5-6 4 4 7-8V21H4z" fill="url(#lmg)" stroke="none"/><path d="M4 16l5-6 4 4 7-8" stroke="#ee6a2c" stroke-width="2.2"/></svg></span>wismir</div><div id="top"></div><div class="hr2"><button class="sync" id="sync" aria-live="polite"><i></i><span id="syncLbl">Sync</span></button><span class="av">Y</span></div></header>
+<header class="hd"><div class="logo sync" id="sync" role="button" tabindex="0" aria-live="polite" aria-label="Sync with Google Sheets"><span class="lm"><svg viewBox="0 0 24 24"><defs><linearGradient id="lmg" gradientUnits="userSpaceOnUse" x1="0" y1="6" x2="0" y2="21"><stop offset="0" stop-color="#ee6a2c" stop-opacity=".9"/><stop offset="1" stop-color="#ee6a2c" stop-opacity=".08"/></linearGradient></defs><path class="lmf" d="M4 16l5-6 4 4 7-8V21H4z" fill="url(#lmg)" stroke="none"/><path class="lml" pathLength="100" d="M4 16l5-6 4 4 7-8" stroke="#ee6a2c" stroke-width="2.2"/></svg></span><i class="lmd"></i><span id="syncLbl">wismir</span></div><div id="top"></div><div class="hr2"><span class="av">Y</span></div></header>
 <div class="top2"><h1 id="hi"></h1><div id="kpis"></div><button class="impb lg" id="mlist" title="Manual sales" aria-label="Manual sales" onclick="saleList()"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></button><button class="cta" id="cta"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span></span></button></div>
 <main id="app"></main>
 </div>
@@ -339,7 +344,7 @@ for(const k in SHEET)S[k]=(S[k]||[]).map(normRow);
 S.tx.forEach(t=>{t.jenis=t.jenis==='Masuk'?'Income':t.jenis==='Keluar'?'Expense':t.jenis});
 let RST='all',fv='report',SY='',SSt='all',EY='',ECat='all',OM='',PY='',MY='',SPY='',PRY='',FM='',pop=null,tf='all',tab='home',ops='stock',pt='purch',mk='camp',kw='',wv='cat',txf='Income',status='',stv='list';
 // stock history filters
-const HF={per:'30d',from:'',to:'',loc:'all',cat:'all',brand:'all',type:'all',q:'',n:200};
+const HF={per:'7d',mon:'',from:'',to:'',loc:'all',cat:'all',brand:'all',type:'nosale',q:'',n:200};
 const IC={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
 tx:'<path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.2"/>',
 prod:'<path d="M3 21V10l6 4v-4l6 4V6h6v15z"/>',
@@ -395,7 +400,7 @@ let syncN=0,syncT0=0,syncOk=true;
 function syncUi(on){
   if(on){if(!syncN++)syncT0=Date.now()}else syncN=Math.max(0,syncN-1);
   const b=$('#sync');if(!b)return;
-  const show=busy=>{b.classList.toggle('busy',busy);b.classList.toggle('bad',!busy&&!syncOk);b.setAttribute('aria-busy',String(busy));$('#syncLbl').textContent=busy?'Syncing…':'Sync';b.title=busy?'Syncing with Google Sheets':(syncOk?'Sync with Google Sheets':'Last sync failed: '+status)};
+  const show=busy=>{b.classList.toggle('busy',busy);b.classList.toggle('bad',!busy&&!syncOk);b.setAttribute('aria-busy',String(busy));b.title=b.ariaLabel=busy?'Syncing with Google Sheets':(syncOk?'Sync with Google Sheets':'Last sync failed: '+status)};
   if(syncN){show(true);return}
   setTimeout(()=>{if(!syncN)show(false)},Math.max(0,600-(Date.now()-syncT0)));
 }
@@ -517,7 +522,10 @@ const LOCNAME={'Sale':'Sold','Rusak/Hilang':'Damaged / lost','Koreksi opname':'S
 const locName=v=>LOCNAME[v]||v;
 function perRange(){const T=today(),d=n=>{const x=new Date();x.setDate(x.getDate()-n);return ymd(x)},m0=T.slice(0,7)+'-01';
   const lm=(()=>{const x=new Date();x.setDate(1);x.setMonth(x.getMonth()-1);return ymd(x)})();
-  return {today:[T,T],'7d':[d(6),T],'30d':[d(29),T],month:[m0,T],last:[lm,(()=>{const x=new Date(m0+'T00:00');x.setDate(0);return ymd(x)})()],all:['',''],custom:[HF.from,HF.to]}[HF.per]||['','']}
+  const pm=HF.mon||histMonths()[0],pe=(()=>{const x=new Date(pm+'-01T00:00');x.setMonth(x.getMonth()+1);x.setDate(0);return ymd(x)})();
+  return {today:[T,T],'7d':[d(6),T],month:[m0,T],pick:[pm+'-01',pe],custom:[HF.from,HF.to]}[HF.per]||['','']}
+// months that have stock moves (newest first) + this month, for "Choose month"
+function histMonths(){const s=new Set([today().slice(0,7)]);P('stok').forEach(x=>{const d=nd(x.tanggal);if(d&&d.length>=7)s.add(d.slice(0,7))});return [...s].sort().reverse()}
 function histRows(){
   const [a,b]=perRange(),pm={};S.products.forEach(p=>pm[p.id]=p);
   const q=HF.q.trim().toLowerCase();
@@ -527,37 +535,37 @@ function histRows(){
     if(HF.loc!=='all'&&x.dari!==HF.loc&&x.ke!==HF.loc)return false;
     if(HF.cat!=='all'&&String(p.kategori||'')!==HF.cat)return false;
     if(HF.brand!=='all'&&String(p.brand||'')!==HF.brand)return false;
-    if(HF.type!=='all'&&mvKind(x)!==HF.type)return false;
+    if(HF.type==='nosale'){if(mvKind(x)==='sale')return false}else if(HF.type!=='all'&&mvKind(x)!==HF.type)return false;
     if(q&&!(String(x.produk||p.nama||'')+' '+String(p.sku||'')).toLowerCase().includes(q))return false;
     return true;
-  }).sort((x,y)=>(+y.t||0)-(+x.t||0)||String(y.tanggal).localeCompare(String(x.tanggal)));
+  }).sort((x,y)=>nd(y.tanggal).localeCompare(nd(x.tanggal))||String(y.jam||'').localeCompare(String(x.jam||''))||(+y.t||0)-(+x.t||0));
 }
 function hList(){
   const r=histRows(),live=r.filter(x=>x.status!=='void'),pm={};S.products.forEach(p=>pm[p.id]=p);
   // in/out from the point of view of the chosen location (or of the business as a whole)
   const sign=x=>HF.loc!=='all'?(x.ke===HF.loc?1:-1):(['in'].includes(mvKind(x))||(mvKind(x)==='opname'&&x.dari==='Koreksi opname')?1:['tf'].includes(mvKind(x))?0:-1);
   let pin=0,pout=0;live.forEach(x=>{const v=+x.qty||0,sg=sign(x);if(sg>0)pin+=v;else if(sg<0)pout+=v});
-  let last='',html='';
-  r.slice(0,HF.n).forEach(x=>{const d=nd(x.tanggal);if(d!==last){last=d;html+=`<div class="sub" style="margin:14px 2px 6px">${d===today()?'Today':fmtD(d)}</div>`}
+  let last='',html='';const shown=r.slice(0,HF.n),cnt={};r.forEach(x=>{const d=nd(x.tanggal);cnt[d]=(cnt[d]||0)+(x.status==='void'?0:1)});
+  shown.forEach(x=>{const d=nd(x.tanggal);if(d!==last){last=d;const dt=new Date(d+'T00:00'),dd=Math.round((new Date(today()+'T00:00')-dt)/864e5),nm=dd===0?'Today':dd===1?'Yesterday':dt.toLocaleDateString('en-GB',{weekday:'long'});html+=`<div class="dsep"><span>${nm} · ${dt.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</span><i></i><em>${cnt[d]} move${cnt[d]===1?'':'s'}</em></div>`}
     const p=pm[x.pid]||{},k=mvKind(x),sg=sign(x),v=x.status==='void';
-    html+=`<div class="row${v?' fut':''}" style="cursor:default"><div class="grow"><div class="t">${esc(x.produk||p.nama||'(deleted product)')}${p.sku?' <span class="lbl">· '+esc(p.sku)+'</span>':''}</div><div class="lbl">${esc(x.jam||'')} · ${esc(locName(x.dari))} → ${esc(locName(x.ke))}${x.oleh?' · '+esc(x.oleh):''}${x.catatan?' · '+esc(x.catatan):''}${v?' · cancelled':''}</div></div><div style="text-align:right"><span class="pill${k==='sale'||k==='loss'||k==='out'?' warn':''}">${MVT[k]}</span><div><b class="${v?'':sg>0?'pos':sg<0?'neg':''}" style="${v?'text-decoration:line-through':''}">${sg>0?'+':sg<0?'−':''}${+x.qty||0}</b></div></div></div>`});
+    const ed=histEditable(x);html+=`<div class="row${v?' fut':''}" style="cursor:${ed?'pointer':'default'}"${ed?` onclick="histEdit('${esc(x.id)}')" title="Tap to edit"`:''}><div class="grow"><div class="t">${esc(x.produk||p.nama||'(deleted product)')}${p.sku?' <span class="lbl">· '+esc(p.sku)+'</span>':''}</div><div class="lbl">${esc(x.jam||'')} · ${esc(locName(x.dari))} → ${esc(locName(x.ke))}${x.oleh?' · '+esc(x.oleh):''}${x.catatan?' · '+esc(x.catatan):''}${v?' · cancelled':''}</div></div><div style="text-align:right"><span class="pill${k==='sale'||k==='loss'||k==='out'?' warn':''}">${MVT[k]}</span><div><b class="${v?'':sg>0?'pos':sg<0?'neg':''}" style="${v?'text-decoration:line-through':''}">${sg>0?'+':sg<0?'−':''}${+x.qty||0}</b></div></div></div>`});
   return `<div class="lbl" style="margin:0 4px 6px">${live.length} move${live.length===1?'':'s'} · in ${pin} pcs · out ${pout} pcs${HF.loc==='all'?' (transfers between locations not counted)':''}</div><div class="card">${html||empty(P('stok').length?'No stock moves match these filters.':(S.cfg.url?'No stock history yet. Moves recorded on the store tablet (POS) appear here.':'Connect Google Sheets in Settings to see stock history from the store tablet (POS).'))}</div>`+
     (r.length>HF.n?`<button class="btn sec" onclick="HF.n+=200;updH()">Show more (${r.length-HF.n} left)</button>`:'')+
     `<div class="lbl" style="padding:8px 6px 0">Sales of a shift that is still open appear when the shift is closed.</div>`;
 }
 function updH(){const e=$('#hlist');if(e)e.innerHTML=hList()}
-function setHF(k,v){HF[k]=v;HF.n=200;if(k==='per'){const c=$('#hcustom');if(c)c.style.display=v==='custom'?'':'none'}updH()}
+function setHF(k,v){HF[k]=v;HF.n=200;if(k==='per'){const c=$('#hcustom'),m=$('#hmonth');if(c)c.style.display=v==='custom'?'':'none';if(m)m.style.display=v==='pick'?'':'none'}updH()}
 function vHist(){
   const sel=(k,label,opts)=>`<div class="f"><label>${label}</label><select onchange="setHF('${k}',this.value)">${opts.map(o=>`<option value="${esc(o[0])}"${HF[k]===o[0]?' selected':''}>${esc(o[1])}</option>`).join('')}</select></div>`;
   const vals=k=>usedVals(k).map(v=>[v,v]);
   return `<div class="hfil">`+
-    sel('per','Period',[['today','Today'],['7d','Last 7 days'],['30d','Last 30 days'],['month','This month'],['last','Last month'],['all','All time'],['custom','Custom dates']])+
+    sel('per','Period',[['today','Today'],['7d','Last 7 days'],['month','This month'],['pick','Choose month'],['custom','Custom']])+
     sel('loc','Store / warehouse',[['all','All locations'],...posLocs().map(l=>[l,l])])+
-    sel('type','Type',[['all','All types'],...Object.entries(MVT)])+
+    sel('type','Type',[['all','All types'],['nosale','Without sales'],...Object.entries(MVT)])+
     sel('cat','Category',[['all','All categories'],...vals('kategori')])+
     sel('brand','Brand',[['all','All brands'],...vals('brand')])+
     `<div class="f"><label>Product or SKU</label><input type="search" value="${esc(HF.q)}" placeholder="Search…" oninput="setHF('q',this.value)"></div>`+
-    `</div><div class="hfil" id="hcustom" style="${HF.per==='custom'?'':'display:none'}"><div class="f"><label>From</label><input type="date" value="${esc(HF.from)}" onchange="setHF('from',this.value)"></div><div class="f"><label>To</label><input type="date" value="${esc(HF.to)}" onchange="setHF('to',this.value)"></div></div>`+
+    `</div><div class="hfil" id="hmonth" style="${HF.per==='pick'?'':'display:none'}"><div class="f"><label>Month</label><select onchange="setHF('mon',this.value)">${histMonths().map(m=>`<option value="${m}"${(HF.mon||histMonths()[0])===m?' selected':''}>${esc(MONL(m))}</option>`).join('')}</select></div></div><div class="hfil" id="hcustom" style="${HF.per==='custom'?'':'display:none'}"><div class="f"><label>From</label><input type="date" value="${esc(HF.from)}" onchange="setHF('from',this.value)"></div><div class="f"><label>To</label><input type="date" value="${esc(HF.to)}" onchange="setHF('to',this.value)"></div></div>`+
     `<div id="hlist">${hList()}</div>`;
 }
 // One product list for Dashboard and POS: store/warehouse stock comes from POS moves, online stock is typed here
@@ -602,7 +610,7 @@ function initNav(){['#side','#bot'].forEach(id=>$(id).innerHTML='<i class="ind">
 function topNav(){const b={task:dueTasks().length,ops:lowStock().length};return TABS.map(t=>`<button data-t="${t[0]}">${t[1]}${b[t[0]]?`<span class="bd">${b[t[0]]}</span>`:''}</button>`).join('')}
 ['#side','#bot','#top'].forEach(id=>$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t==='theme')return toggleTheme();tab=b.dataset.t;render();scrollTo(0,0);const a=$('#app');a.classList.remove('sw');void a.offsetWidth;a.classList.add('sw');clearTimeout(a._sw);a._sw=setTimeout(()=>a.classList.remove('sw'),450)}); // owner 2026-12-24: the slide-up is only for the tab switch; left on, every redraw after a sync replayed it
 $('#cta').onclick=()=>{const f=tab==='ops'?{stock:addProduct,staff:addStaff,store:addStore,exp:addExpense}[ops]:({task:addTask,tx:addExpense,prod:pt==='purch'?addPurch:pt==='manu'?addProd:null,mkt:addMkt,home:addSale}[tab]||addTx);if(f)f()};
-$('#sync').onclick=()=>{if(!syncN)pullSheets()};
+$('#sync').onclick=()=>{if(!syncN)pullSheets()};$('#sync').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!syncN)pullSheets()}};
 const monthTx=()=>allTx().filter(t=>String(t.tanggal).startsWith(today().slice(0,7)));
 function sums(l){let i=0,o=0;l.forEach(t=>t.jenis==='Income'?i+=+t.jumlah:o+=+t.jumlah);return{i,o}}
 let locked=false;
@@ -1927,6 +1935,38 @@ function opRow(x,date){const id='op-'+date+'-'+x.p.id+'-'+x.l.toLowerCase().repl
   return{...x,id,sys,cur,diff:x.count-sys,had:!!own}}
 const opMove=(r,d,src)=>({id:r.id,tanggal:d,jam:'23:59',produk:r.p.nama,dari:r.diff>0?'Koreksi opname':r.l,ke:r.diff>0?r.l:'Koreksi opname',qty:Math.abs(r.diff),oleh:'Dashboard',catatan:'Opname ('+src+'): system '+r.sys+', counted '+r.count,status:r.diff?'ok':'void',jenis:'',ref:'',pid:r.p.id,t:String(new Date(d+'T23:59:00').getTime())});
 const upsertStok=async mv=>{const j=await jfetch(S.cfg.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin:S.cfg.pin,action:'upsert',rows:{'POS Stok':mv}})});if(!j.ok)throw new Error(j.error||'failed');if(j.locked)throw new Error('That month is closed (books closed), its stock cannot be changed')};
+// Operational › Stock › History: tap a manual move to edit product + quantity (same rule as the POS: anyone, no PIN; opname = the counted stock).
+// Not editable: sales (the tablet recalculates them from the receipts), month roll-ups (TB-), cancelled rows. A closed month is refused by Code.gs.
+const histEditable=x=>x.status!=='void'&&x.jenis!=='sale'&&mvKind(x)!=='sale'&&!/^(TB-|S-)/.test(String(x.id||''));
+const histIsOp=x=>mvKind(x)==='opname';
+const histOpLoc=x=>x.dari==='Koreksi opname'?x.ke:x.dari;
+// stock of pid at loc as if row x did not exist
+function histSysWithout(x,pid,loc){const n=((posStock()[pid]||{})[loc])||0;if(x.pid!==pid||x.status==='void')return n;const q=+x.qty||0;return n-((x.ke===loc?q:0)-(x.dari===loc?q:0))}
+function histEdit(id){
+  closePop();const x=P('stok').find(r=>String(r.id)===String(id));if(!x||!histEditable(x))return;$('#sheet').oninput=null;
+  if(!S.cfg.url){return}
+  const op=histIsOp(x),loc=op?histOpLoc(x):'',pm=S.products.filter(p=>!isOff(p)||p.id===x.pid);
+  const cur=op?histSysWithout(x,x.pid,loc)+(x.ke===loc?+x.qty:-x.qty):+x.qty;
+  $('#sheet').innerHTML=`<h3>Edit stock move</h3><div class="lbl" style="margin:-8px 6px 12px">${esc(locName(x.dari))} → ${esc(locName(x.ke))} · ${esc(nd(x.tanggal))} ${esc(x.jam||'')}${x.oleh?' · '+esc(x.oleh):''}. The store tablets get the change within a minute.</div>
+  <div class="f"><label>Product</label><select id="hep">${pm.map(p=>`<option value="${esc(p.id)}"${p.id===x.pid?' selected':''}>${esc(pname(p))}</option>`).join('')}</select></div>
+  <div class="f"><label>${op?'Counted stock (pcs)':'Quantity (pcs)'}</label><input id="heq" type="number" inputmode="numeric" step="1" value="${cur}"></div>
+  <div class="lbl" id="hehint" style="margin:0 6px 8px"></div>
+  <div id="err" class="lbl neg" style="margin:2px 6px 8px"></div><button class="btn" id="hego">Save changes</button><button class="btn sec" id="no" style="margin-top:8px">Cancel</button>`;
+  $('#no').onclick=close;
+  const hint=()=>{const e=$('#hehint');if(!e||!op)return;const sys=histSysWithout(x,$('#hep').value,loc),d=Math.round(+$('#heq').value)-sys;e.innerHTML=`Stock in the system at ${esc(loc)} (without this count): <b>${sys}</b> · Difference: <b class="${d<0?'neg':d>0?'pos':''}">${d>0?'+':''}${d}</b>`};
+  $('#hep').onchange=hint;$('#heq').oninput=hint;hint();
+  $('#hego').onclick=async()=>{const raw=$('#heq').value.trim(),q=Math.round(+raw);
+    if(raw===''||isNaN(q)||(!op&&q<=0)){err(op?'Type the counted stock (a number).':'Type a quantity above 0.');return}
+    const b=$('#hego');b.disabled=true;b.textContent='Loading the latest stock…';
+    try{await pullSheets();const cur=P('stok').find(r=>String(r.id)===String(id));if(!cur||!histEditable(cur)){close();return setStatus('That move was changed or cancelled on a tablet. Nothing was saved.')}
+      const pid=$('#hep').value,p=S.products.find(z=>z.id===pid)||{},stamp=' · edited '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '+new Date().toTimeString().slice(0,5),row=Object.assign({},cur);delete row._upd;
+      row.pid=pid;row.produk=p.nama||row.produk;
+      if(op){const sys=histSysWithout(cur,pid,loc),d=q-sys;row.catatan='Opname (edit): system '+sys+', counted '+q+stamp;if(d===0)row.status='void';else{row.qty=Math.abs(d);row.dari=d>0?'Koreksi opname':loc;row.ke=d>0?loc:'Koreksi opname'}}
+      else{row.qty=q;row.catatan=String(cur.catatan||'').replace(/ · (diubah|edited) .*$/,'')+stamp}
+      b.textContent='Saving…';await upsertStok([row]);close();await pullSheets();setStatus('Stock move saved')}
+    catch(e){b.disabled=false;b.textContent='Try again';err('Could not save to Google Sheets ('+(e.message||e)+'). Nothing was changed.')}};
+  $('#bg').classList.add('open');setTimeout(()=>{const f=$('#heq');if(f){f.focus();f.select()}},50);
+}
 // Operational › Stock › Products (owner 2026-11-13): tap a stock number to type the counted stock of that product at that
 // location; saved as an opname of today (same row id as Import stock count, so a second count today replaces the first).
 function cellCount(pid,loc){

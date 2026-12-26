@@ -72,9 +72,9 @@ ok(await D.evaluate(()=>{addProduct();const k=[...document.querySelectorAll('#sh
  ok((await D.textContent('#hlist')).includes('No stock moves match'),'filter by category');
  await D.selectOption('.hfil select >> nth=3','all');await D.fill('.hfil input[type=search]','gms-nvy');
  ok((await D.textContent('#hlist')).startsWith('2 moves'),'search by SKU');
- await D.selectOption('.hfil select >> nth=0','last');ok((await D.textContent('#hlist')).includes('No stock moves match'),'period filter (last month: nothing)');
+ await D.selectOption('.hfil select >> nth=0','pick');await D.evaluate(()=>{const x=new Date();x.setDate(1);x.setMonth(x.getMonth()-3);setHF('mon',x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0'))});ok((await D.textContent('#hlist')).includes('No stock moves match'),'period filter (a month long ago: nothing)');
  await D.screenshot({path:'history.png'});
- await D.evaluate(()=>{stv='list';HF.per='30d';HF.q='';HF.loc='all';render()});
+ await D.evaluate(()=>{stv='list';HF.per='7d';HF.type='all';HF.q='';HF.loc='all';render()});
  await D.screenshot({path:'dash-stock2.png'});
  const hid=await D.evaluate(id=>{editProduct(id);const b=document.querySelector('#rm'),lab=b.textContent;b.click();b.click();return lab+'|'+document.querySelector('#bg').className+'|'+S.products.find(p=>p.id===id).aktif},pid);
  ok(hid.startsWith('Hide from cashier|')&&!hid.includes('open')&&hid.endsWith('|Inactive'),'product with POS history: bottom button hides it from the cashier instead of deleting: '+hid);
