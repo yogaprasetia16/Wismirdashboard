@@ -19,7 +19,7 @@ const PASTE=['date\tStore\tSKU\tSold\tTotal pendapatan',
  await until(()=>D.evaluate(()=>S.cfg.pulled===1),10000,'dash');
  for(const [n,k,sku,c] of [['Gamis Alpha','Gamis','AA01','60000'],['Hijab Beta','Hijab','BB02','20000']])await D.evaluate(([n,k,sku,c])=>{tab='ops';ops='stock';addProduct();const q=x=>document.querySelector('#sheet [data-k='+x+']');q('nama').value=n;q('kategori').value=k;q('sku').value=sku;q('cogs').value=c;document.querySelector('#ok').click()},[n,k,sku,c]);
  const ids=await D.evaluate(()=>Object.fromEntries(S.products.map(p=>[p.nama,p.id])));
- await D.evaluate(()=>{tab='tx';fv='sales';render()});await D.click('text=Import sales history');await D.fill('#stext',PASTE);await D.click('#sgo');
+ await D.evaluate(()=>{tab='tx';fv='sales';render()});await D.click('[aria-label="Import sales history"]');await D.fill('#stext',PASTE);await D.click('#sgo');
  // stock for valuation: 7 Gamis + 3 Hijab in Toko X
  await fetch(URL_,{method:'POST',body:JSON.stringify({pin:'9999',action:'upsert',rows:{'POS Stok':[{id:'M1',tanggal:'2026-11-01',produk:'Gamis Alpha',dari:'Supplier',ke:'Toko X',qty:7,status:'ok',pid:ids['Gamis Alpha'],t:'1'},{id:'M2',tanggal:'2026-11-01',produk:'Hijab Beta',dari:'Supplier',ke:'Toko X',qty:3,status:'ok',pid:ids['Hijab Beta'],t:'2'}]}})});
  await D.evaluate(()=>{S.stores.push({id:'st1',name:'Toko X',type:'Physical store'});save()});

@@ -55,16 +55,13 @@ html[data-theme=dark] .lm{background:#5a3520}
 /* owner 2026-12-26: no Sync button; tapping the logo / "wismir" syncs. While syncing the logo's line is drawn again and again; red dot = last sync failed */
 .sync{cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;position:relative}
 .sync .lm{position:relative}
-.sync .lmd{display:none;position:absolute;left:30px;top:-3px;width:11px;height:11px;border-radius:50%;background:var(--red);border:2px solid var(--bg1);box-sizing:border-box}
-.sync.bad .lmd{display:block}
+.sync.bad:not(.busy) .lml{stroke:#a3958a}.sync.bad:not(.busy) .lmf{opacity:.15}
 .sync.busy{cursor:progress}
-.sync.busy .lmd{display:block;left:28px;top:-6px;width:16px;height:16px;background:var(--bg1);border:2.5px solid var(--acc);border-right-color:transparent;animation:lmspin .7s linear infinite}
-@keyframes lmspin{to{transform:rotate(360deg)}}
 .sync.busy .lml{stroke-dasharray:100;animation:lmdraw 1.1s ease-in-out infinite}
 .sync.busy .lmf{animation:lmfill 1.1s ease-in-out infinite}
 @keyframes lmdraw{0%{stroke-dashoffset:100}65%,100%{stroke-dashoffset:0}}
 @keyframes lmfill{0%,25%{opacity:0}65%,85%{opacity:1}100%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.sync.busy .lml,.sync.busy .lmf{animation:none}.sync.busy .lm{opacity:.6}.sync.busy .lmd{animation:none;border-right-color:var(--acc);opacity:.6}}
+@media (prefers-reduced-motion:reduce){.sync.busy .lml,.sync.busy .lmf{animation:none}.sync.busy .lm{opacity:.6}}
 .av{width:40px;height:40px;border-radius:50%;background:var(--acc);color:var(--onacc);display:grid;place-items:center;font-weight:700}
 .top2{display:flex;align-items:center;gap:28px;margin:22px 0 22px;flex-wrap:wrap}
 h1{font-size:38px;line-height:1.05;font-weight:700;letter-spacing:-.035em;margin:0}
@@ -312,13 +309,91 @@ html[data-theme=dark]{--aok:#6db587;--alow:#e8b85a;--aout:#e2705a;--alowt:#1a151
 .audz{display:inline-flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
 @media (max-width:600px){.audl{grid-template-columns:minmax(0,1fr)}.audk{grid-template-columns:repeat(3,minmax(0,1fr))}.audk b{font-size:20px}.audk .audlu{grid-column:1/-1}}
 .rcrow{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}.rcf{flex:1 1 280px;min-width:0}.rcp{flex:0 0 230px;max-width:100%;background:#fff;color:#111;border:1px solid #e3d9c8;border-radius:12px;padding:14px 12px;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;margin:0 auto}.rcp .c{text-align:center}.rcp .rhr{border-top:1px dashed #999;margin:7px 0}.rcp .rl{display:flex;justify-content:space-between;gap:8px}
-.pychips{display:flex;flex-wrap:wrap;gap:8px}.pyx{border:0;background:none;color:var(--mute);font:inherit;font-size:13px;cursor:pointer;padding:4px 2px}.pyx.ask{color:var(--red);font-weight:600}.pytog{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;color:var(--mute);cursor:pointer}.pytog.sm{padding:5px 11px;font-size:13px}.pytog.on{background:var(--dark);color:#fff;border-color:var(--dark)}.pystore{padding:12px 0;border-top:1px solid var(--line)}.pystore:first-of-type{border-top:0}.pystore .t{margin-bottom:8px}.pysub{margin-top:8px}.pysub .pychips{margin-top:4px}.pyrow{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.pyrow:first-child{border-top:0}.pybtns{display:flex;gap:8px;flex-wrap:wrap}.pybtns .btn{width:auto;margin:0}.pyok{color:#2f7d4f;font-size:14px}.pyfound .btn{width:auto;display:inline-block}.pyfile{display:inline-grid;place-items:center;cursor:pointer}.pyc{padding:0;margin-bottom:10px;overflow:hidden}.pyh{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:14px 16px;font:inherit;color:var(--ink)}.pyic{width:38px;height:38px;border-radius:12px;background:var(--seg);display:grid;place-items:center;font-size:18px}.pybody{padding:0 16px 16px}.pygrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.pyadd{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}</style>
+.pychips{display:flex;flex-wrap:wrap;gap:8px}.pyx{border:0;background:none;color:var(--mute);font:inherit;font-size:13px;cursor:pointer;padding:4px 2px}.pyx.ask{color:var(--red);font-weight:600}.pytog{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;color:var(--mute);cursor:pointer}.pytog.sm{padding:5px 11px;font-size:13px}.pytog.on{background:var(--dark);color:#fff;border-color:var(--dark)}.pystore{padding:12px 0;border-top:1px solid var(--line)}.pystore:first-of-type{border-top:0}.pystore .t{margin-bottom:8px}.pysub{margin-top:8px}.pysub .pychips{margin-top:4px}.pyrow{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.pyrow:first-child{border-top:0}.pybtns{display:flex;gap:8px;flex-wrap:wrap}.pybtns .btn{width:auto;margin:0}.pyok{color:#2f7d4f;font-size:14px}.pyfound .btn{width:auto;display:inline-block}.pyfile{display:inline-grid;place-items:center;cursor:pointer}.pyc{padding:0;margin-bottom:10px;overflow:hidden}.pyh{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:14px 16px;font:inherit;color:var(--ink)}.pyic{width:38px;height:38px;border-radius:12px;background:var(--seg);display:grid;place-items:center;font-size:18px}.pybody{padding:0 16px 16px}.pygrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.pyadd{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+/* ==== UI tidy-up (preview 2026-12-26) ==== */
+.lx2{display:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#hi{font-size:30px}.top2{margin:20px 0}
+html:not([data-tab=home]):not([data-tab=task]) .top2{display:none}
+html:not([data-tab=home]):not([data-tab=task]) #app{margin-top:20px}
+.h1s{color:var(--mute)}
+.sub{font-size:14px;font-weight:700;letter-spacing:-.005em;text-transform:none;color:var(--ink)}
+.lbl{font-size:13px}.live{font-size:13px}
+.bars div{font-size:12px}.bars .bv{font-size:12px}.pill{font-size:12px}.tpk{font-size:11.5px}
+.stab{font-size:13.5px;font-variant-numeric:tabular-nums}.stab th{font-size:12.5px}
+.ynp,.gp,.gp0{font-size:11.5px}.yv,.mrp,.mrt span{font-size:12px}.rvl{font-size:11.5px}.spark span{font-size:11.5px}
+.kv,.hbig,.kn,.row b,.hst b{font-variant-numeric:tabular-nums}
+.rcol{display:grid;gap:16px;align-content:start}.rcol .it+.it{margin-top:10px}.rcol .panel>.it{margin-bottom:0}.ong{display:grid;gap:10px}.ong .it+.it{margin-top:0}
+.rcol .empty{padding:14px 8px}
+.kpr3{display:flex;flex-wrap:wrap;gap:12px 40px;padding:16px 18px}
+.rhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}.rhead .seg{margin:0!important}
+.seg.ico button{width:38px;height:36px}.seg.ico svg{width:18px;height:18px}.dvt.ico button{width:38px;height:36px}.dvt.ico button svg{width:18px;height:18px}
+.addd,.impb{width:36px;height:36px}.addd.lg,.impb.lg{width:42px;height:42px}
+.segrow{gap:12px}.segrow .bha .f select,.rfil select{padding-top:9px;padding-bottom:9px}
+.pyic svg{width:20px;height:20px;stroke-width:1.9}
+.scard{padding:16px 18px}.scard>.pdt:first-child{margin-top:0}
+.set2{display:grid;gap:0 14px;grid-template-columns:minmax(0,1fr);align-items:start}
+.pdx.nt{border-color:var(--line);background:var(--sec);color:var(--ink)}
+.nbd{position:absolute;top:3px;right:50%;margin-right:-19px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--acc);color:var(--onacc);font-size:10.5px;font-weight:700;line-height:16px;text-align:center}
+#bot button.on .nbd{background:var(--card);color:var(--ink)}
+.nbd[hidden]{display:none}.sheet:not(:has(#wpg)) #ok{position:sticky;bottom:12px;z-index:2;box-shadow:0 8px 0 10px var(--sheet)}.sheet #no,.sheet #rm{position:relative;z-index:3}
+.mrp{line-height:1.25}.mrp small{display:block;font-size:11.5px;font-weight:500;color:var(--mute)}.pybtns{align-items:center}.pybtns .btn{margin:0!important}
+@media (min-width:700px){
+ .sheet-bg{align-items:center;padding:24px}.sheet{border-radius:28px;padding:24px;max-height:88vh;box-shadow:0 24px 70px rgba(0,0,0,.3)}
+}
+@media (min-width:1000px){.set2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media (max-width:600px){
+ .wrap{padding-left:14px;padding-right:14px;padding-top:14px}.panel{padding:16px;border-radius:26px}
+ #hi{font-size:26px;flex:1 1 100%}.top2{gap:12px;margin:16px 0}
+ #kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .kpi,.kpi[data-k]{gap:9px;margin:0;padding:10px;background:var(--panel);border:1px solid var(--pborder);border-radius:18px}
+ .kpi .ic{width:32px;height:32px}.kpi .ic svg{width:16px;height:16px}.kpi .kv{line-height:1.15}.kpi .lbl{line-height:1.2;white-space:nowrap}
+ .lx{display:none}.lx2{display:inline}
+ .lf{display:none}.rs{font-size:0}.rs::after{content:attr(data-s);font-size:13.5px}
+ .seg.ico{max-width:100%}.seg.ico button,.dvt.ico button{flex:0 1 42px;width:42px;min-width:0;height:40px}
+ .segrow>.bha:has(select){flex:1 1 200px}.segrow>.bha .f{flex:1;min-width:0}
+ .segrow{gap:10px}.kpr3{gap:12px 24px;padding:14px 16px}
+ .card{padding-left:14px;padding-right:14px}.pyc{padding:0}
+ .stab.mt th:first-child,.stab.mt td:first-child{min-width:0}.stab.mt th,.stab.mt td{padding-left:4px;padding-right:4px}
+ .ptab th:first-child,.ptab td:first-child{position:sticky;left:-14px;z-index:1;background:var(--card);padding-left:14px;margin-left:-14px;min-width:132px;max-width:150px;box-shadow:1px 0 0 var(--line)}
+ .ptab td{padding-top:12px;padding-bottom:12px}
+ .pytog{padding:8px 11px}.live{font-size:12.5px}
+ .segrow .seg.ico button{flex-basis:36px;width:36px}.segrow{gap:8px}.segrow .bha{gap:8px}
+ .kpr3{display:grid;grid-template-columns:auto auto auto;gap:10px;justify-content:space-between}.kpr3 .kv{font-size:16px}
+ .fintop>.card.fcard{min-height:0}.seg.sc+.f{flex:1;min-width:110px!important}
+ .rplot .rvl:not(.key){display:none}.viz .xl{font-size:11px}
+ .ptab th{white-space:normal}.ptab .t{white-space:normal}.ptab th:not(:first-child),.ptab td:not(:first-child){padding-left:4px;padding-right:4px}
+}
+@media (max-width:600px){.ptab{margin-left:-14px;width:calc(100% + 14px)}.ptab th:first-child,.ptab td:first-child{margin-left:0;left:-14px}}
+.rcol,.ong{grid-template-columns:minmax(0,1fr)}.rcol .t,.rcol .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:359px){.kpi .ic{display:none}.stab.mt{font-size:12px}.rs::after{font-size:12px}.stab.mt th{font-size:11px}.stab.mt th,.stab.mt td{padding-left:2px;padding-right:2px}.kpr3 .kv{font-size:14.5px}
+ .ptab th:first-child,.ptab td:first-child{min-width:104px;max-width:110px}#rChart .xl>div:nth-child(odd):not(:last-child):not(:has(b)){visibility:hidden}.rfil select,.segrow .bha .f select,.seg.sc+.f select{padding-left:10px;padding-right:26px;background-position:right 9px center}.th{width:34px;height:34px}}
+html{scrollbar-gutter:stable}
+.panel{-webkit-backdrop-filter:none;backdrop-filter:none}
+#top{position:relative}#top button{position:relative;z-index:1;transition:color .25s}#top button.on{background:none}#top .ind{background:var(--dark)}
+nav button{transition:color .25s}
+nav.ready .ind,nav.ready~.wrap #top .ind{transition:transform .36s cubic-bezier(.3,.7,.2,1),width .36s cubic-bezier(.3,.7,.2,1),height .36s}
+#app.sw>*{animation:swp .3s cubic-bezier(.2,.7,.2,1)}@keyframes swp{from{opacity:0;transform:translateY(10px)}}
+.seg{position:relative}.seg button{position:relative;z-index:1;transition:color .2s}.seg.gl button.on{background:none;box-shadow:none}.sind{position:absolute;z-index:0;border-radius:99px;background:var(--segon);box-shadow:0 1px 3px rgba(60,40,20,.14)}
+@media (prefers-reduced-motion:reduce){#app.sw>*{animation:none}#top .ind,nav .ind,#top button,nav button,.seg button{transition:none!important}}
+@media (max-width:699px),(min-width:900px) and (max-width:1199px){.hst{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;justify-content:stretch}.hst>div{display:grid;grid-template-columns:minmax(36px,1fr) auto;gap:3px 6px;align-items:center}.hst span{grid-column:1/-1;font-size:12px;line-height:1.2}.hst b{font-size:12px}.hst u i{min-width:36px;padding-right:6px}}
+@media (max-width:699px){.hero{padding:18px 16px}.hrt{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px}.htd{flex:0 1 auto}.hst{flex:1 0 auto;max-width:100%}.hbig,.hero .hbig{font-size:clamp(20px,5.4vw,30px)!important;margin-bottom:0}}
+@media (min-width:700px) and (max-width:1199px){.lx{display:none}.lx2{display:inline}.top2{gap:20px}#kpis{gap:18px;flex-wrap:nowrap}.kpi{gap:9px}.kpi .lbl{white-space:nowrap}}
+@media (min-width:700px) and (max-width:899px){#hi{font-size:26px}.kpi .ic{display:none}}
+@media (max-width:380px){.kpi .ic{display:none}}
+@media (min-width:900px) and (max-width:1099px){#top{gap:0}#top button{padding:10px 11px;font-size:13.5px}}
+.hero{padding:26px 32px 30px}
+@media (min-width:900px) and (max-width:1199px){.hero{padding:24px 24px 28px;gap:16px}.hrt{padding-left:18px}}
+@media (max-width:699px){.hero{padding:22px 24px 28px}}
+@media (max-width:389px){.hero{padding:22px 21px 26px}.hrt{column-gap:9px}}
+@media (max-width:349px){.hero{padding:20px 18px 24px}.bars{gap:3px;font-size:10px}}
+</style>
 </head>
 <body>
 <div id="spl" aria-hidden="true"><div class="m"><svg viewBox="0 0 24 24"><defs><linearGradient id="splg" gradientUnits="userSpaceOnUse" x1="0" y1="6" x2="0" y2="21"><stop offset="0" stop-color="#ee6a2c" stop-opacity=".9"/><stop offset="1" stop-color="#ee6a2c" stop-opacity=".08"/></linearGradient></defs><g class="wp"><path class="ar" d="M4 16l5-6 4 4 7-8V21H4z"/><path class="ln" d="M4 16l5-6 4 4 7-8"/></g></svg></div><b>wismir</b></div>
 <nav id="side"></nav>
 <div class="wrap">
-<header class="hd"><div class="logo sync" id="sync" role="button" tabindex="0" aria-live="polite" aria-label="Sync with Google Sheets"><span class="lm"><svg viewBox="0 0 24 24"><defs><linearGradient id="lmg" gradientUnits="userSpaceOnUse" x1="0" y1="6" x2="0" y2="21"><stop offset="0" stop-color="#ee6a2c" stop-opacity=".9"/><stop offset="1" stop-color="#ee6a2c" stop-opacity=".08"/></linearGradient></defs><path class="lmf" d="M4 16l5-6 4 4 7-8V21H4z" fill="url(#lmg)" stroke="none"/><path class="lml" pathLength="100" d="M4 16l5-6 4 4 7-8" stroke="#ee6a2c" stroke-width="2.2"/></svg></span><i class="lmd"></i><span id="syncLbl">wismir</span></div><div id="top"></div><div class="hr2"><span class="av">Y</span></div></header>
+<header class="hd"><div class="logo sync" id="sync" role="button" tabindex="0" aria-live="polite" aria-label="Sync with Google Sheets"><span class="lm"><svg viewBox="0 0 24 24"><defs><linearGradient id="lmg" gradientUnits="userSpaceOnUse" x1="0" y1="6" x2="0" y2="21"><stop offset="0" stop-color="#ee6a2c" stop-opacity=".9"/><stop offset="1" stop-color="#ee6a2c" stop-opacity=".08"/></linearGradient></defs><path class="lmf" d="M4 16l5-6 4 4 7-8V21H4z" fill="url(#lmg)" stroke="none"/><path class="lml" pathLength="100" d="M4 16l5-6 4 4 7-8" stroke="#ee6a2c" stroke-width="2.2"/></svg></span><span id="syncLbl">wismir</span></div><div id="top"></div><div class="hr2"><span class="av">Y</span></div></header>
 <div class="top2"><h1 id="hi"></h1><div id="kpis"></div><button class="impb lg" id="mlist" title="Manual sales" aria-label="Manual sales" onclick="saleList()"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></button><button class="cta" id="cta"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span></span></button></div>
 <main id="app"></main>
 </div>
@@ -509,7 +584,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function refresh(){const ae=document.activeElement;if(locked||!S.cfg.url||!S.cfg.pulled||$('#bg').classList.contains('open')||(ae&&ae.tagName==='INPUT'))return;if(Date.now()-(refresh.t||0)<20000)return;refresh.t=Date.now();pullSheets()}
 setInterval(()=>{if(document.visibilityState!=='hidden')refresh()},120000);
 function setStatus(t){status=t;const e=$('#st');if(e)e.textContent=t;
-  // anything that is not progress or success counts as a failed sync (red dot on the Sync button)
+  // anything that is not progress or success counts as a failed sync (grey line in the logo)
   if(!/…$/.test(t))syncOk=!/^(Failed|Could not|Your latest changes are not sent|Add your Google Sheets URL)/.test(t)}
 
 const TABS=[['home','Overview'],['task','Reminders'],['tx','Finance'],['prod','Production'],['mkt','Marketing'],['ops','Operational'],['set','Settings']];
@@ -608,7 +683,7 @@ function moveTo(n,b){const i=n.querySelector('.ind');if(!b||!i)return;const w=b.
   bar.addEventListener('touchstart',e=>{hov=at(e);moved=false;x0=e.touches[0].clientX},{passive:true});
   bar.addEventListener('touchmove',e=>{if(Math.abs(e.touches[0].clientX-x0)>8)moved=true;if(!moved)return;e.preventDefault();const b=at(e);if(b&&b!==hov){hov=b;moveTo(bar,b);bar.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}},{passive:false});
   bar.addEventListener('touchend',()=>{if(moved&&hov&&hov.dataset.t!==tab){tab=hov.dataset.t;render();scrollTo(0,0)}else if(moved)render();hov=null})})();
-function moveInd(){document.querySelectorAll('nav').forEach(n=>{const b=n.querySelector('button.on'),i=n.querySelector('.ind');if(!b||!i)return;const w=b.offsetWidth,h=b.offsetHeight,d=n.id==='bot'?Math.min(w,h):0;/* phone bar: always a circle, even when the buttons are narrower than tall */i.style.width=(d||w)+'px';i.style.height=(d||h)+'px';i.style.transform=`translate(${b.offsetLeft+(d?(w-d)/2:0)}px,${b.offsetTop+(d?(h-d)/2:0)}px)`})}
+function moveInd(){document.querySelectorAll('nav,#top').forEach(n=>{const b=n.querySelector('button.on'),i=n.querySelector('.ind');if(!b||!i)return;const w=b.offsetWidth,h=b.offsetHeight,d=n.id==='bot'?Math.min(w,h):0;/* phone bar: always a circle, even when the buttons are narrower than tall */i.style.width=(d||w)+'px';i.style.height=(d||h)+'px';i.style.transform=`translate(${b.offsetLeft+(d?(w-d)/2:0)}px,${b.offsetTop+(d?(h-d)/2:0)}px)`})}
 addEventListener('resize',moveInd);
 function initNav(){['#side','#bot'].forEach(id=>$(id).innerHTML='<i class="ind"></i>'+icons());applyTheme()}
 function topNav(){const b={task:dueTasks().length,ops:lowStock().length};return TABS.map(t=>`<button data-t="${t[0]}">${t[1]}${b[t[0]]?`<span class="bd">${b[t[0]]}</span>`:''}</button>`).join('')}
@@ -622,21 +697,37 @@ let prevTab=null,heroAnim=false,finAnim=false,repAnim=false,prevView='';
 // counts every [data-cu] number up from 0 (data-fmt="m" = short "jt"/"M" format)
 function countUp(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;document.querySelectorAll('[data-cu]').forEach(e=>{if(e.dataset.cu==='')return;
   const v=+e.dataset.cu,F=e.dataset.fmt,f=F==='m'?fM:F==='pcs'?x=>Math.round(x).toLocaleString('id-ID')+' pcs':F==='jt'?x=>jt(x):F==='int'?x=>String(Math.round(x)):x=>rp(Math.round(x)),t0=performance.now(),d=900;e.dataset.cu='';const step=t=>{const k=Math.min(1,(t-t0)/d),x=1-Math.pow(1-k,3);e.textContent=f(v*x);if(k<1&&e.isConnected)requestAnimationFrame(step)};requestAnimationFrame(step)})}
+// Smooth tabs: the black / cream pill glides to the chosen tab and the new content fades in. Only when the view changes, never on a redraw after a sync.
+let viewKey='',GL=null; // GL = the switch being animated: a redraw in the middle (Website starts loading its list) continues it from the same moment
+const segKey=g=>[...g.querySelectorAll('button')].map(b=>b.title||b.textContent).join('|');
+function segSnap(){const m={};document.querySelectorAll('#app .seg').forEach(g=>{const b=g.querySelector('button.on');if(b)m[segKey(g)]={x:b.offsetLeft,w:b.offsetWidth}});document.querySelectorAll('#app .segrow .bha>*').forEach(e=>m['b:'+(e.title||e.className)]=1);m.h=($('#app .h1s')||{}).textContent;return m}
+function segGlide(m,at){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('#app .seg').forEach(g=>{const b=g.querySelector('button.on'),o=b&&m[segKey(g)];if(!o||!b.animate||(o.x===b.offsetLeft&&o.w===b.offsetWidth))return;
+    const i=document.createElement('i');i.className='sind';i.style.cssText=`left:${b.offsetLeft}px;top:${b.offsetTop}px;width:${b.offsetWidth}px;height:${b.offsetHeight}px`;g.classList.add('gl');g.prepend(i);
+    const end=()=>{i.remove();g.classList.remove('gl')},a=i.animate([{transform:`translateX(${o.x-b.offsetLeft}px)`,width:o.w+'px'},{transform:'none',width:b.offsetWidth+'px'}],{duration:320,easing:'cubic-bezier(.3,.7,.2,1)'});a.currentTime=at;a.onfinish=end;a.oncancel=end});
+  const fade=(e,k,d)=>{if(e.animate)e.animate([{opacity:0,transform:k},{opacity:1,transform:'none'}],{duration:d,easing:'cubic-bezier(.2,.7,.2,1)'}).currentTime=at};
+  document.querySelectorAll('#app .segrow .seg').forEach(g=>{if(!m[segKey(g)])fade(g,'translateX(-10px)',300)});
+  document.querySelectorAll('#app .segrow .bha>*').forEach(e=>{if(!m['b:'+(e.title||e.className)])fade(e,'scale(.8)',300)});
+  {const e=$('#app .h1s');if(e&&e.textContent!==m.h)fade(e,'none',300)}
+  document.querySelectorAll('#app .panel>*:not(h1):not(.seg):not(.segrow):not(.rhead)').forEach(e=>{if(!e.querySelector('h1'))fade(e,'translateY(8px)',280)})}
 function render(){
   if(locked)return;
   heroAnim=tab==='home'&&prevTab!=='home';prevTab=tab;const vw=tab+'/'+fv;finAnim=vw==='tx/fin'&&prevView!==vw;repAnim=vw==='tx/report'&&prevView!==vw;prevView=vw; // Financial: animate on opening (owner 2026-11-15)
   // animate the Overview chart only when the page is opened
-  $('#top').innerHTML=topNav();
+  const vk=[tab,fv,txf,ops,stv,mk,wv,sv,pt].join('|'),sub=vk!==viewKey&&viewKey.split('|')[0]===tab;if(sub)GL={m:segSnap(),t0:Date.now()};else if(vk!==viewKey||GL&&Date.now()-GL.t0>300)GL=null;viewKey=vk;
+  {const t=$('#top'),h=topNav();if(t._h!==h){const i=t.querySelector&&t.querySelector('.ind'),st=i&&i.getAttribute?i.getAttribute('style')||'':'';t._h=h;t.innerHTML='<i class="ind" style="'+st+'"></i>'+h}}document.documentElement.dataset.tab=tab;
+  {const b=$('#bot [data-t=task]'),n=dueTasks().length;if(b){let e=b.querySelector('.nbd');if(!e&&n){e=document.createElement('span');e.className='nbd';b.appendChild(e)}if(e){e.textContent=n>99?'99+':n;e.hidden=!n}}}
   document.querySelectorAll('nav button,#top button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));moveInd();
-  $('#cta').style.display=tab==='set'||(tab==='tx'&&(fv!=='tx'||txf!=='Expense'))||tab==='ops'||tab==='prod'||tab==='task'||(tab==='mkt'&&(mk==='web'||mk==='kon'))?'none':''; $('#mlist').style.display=tab==='home'&&S.cfg.url?'':'none'; // owner 2026-11-24: list of manual sales (edit / delete) beside New transaction // Reminders: each division has its own + (owner 2026-11-15) // Operational: + in the tab row (2026-11-15) // Production: each column has its own + (owner 2026-11-15: no header button there)
+  $('#cta').style.display=tab==='set'||tab==='tx'||tab==='ops'||tab==='prod'||tab==='task'||tab==='mkt'?'none':''; $('#mlist').style.display=tab==='home'&&S.cfg.url?'':'none'; // owner 2026-11-24: list of manual sales (edit / delete) beside New transaction // Reminders: each division has its own + (owner 2026-11-15) // Operational: + in the tab row (2026-11-15) // Production: each column has its own + (owner 2026-11-15: no header button there)
   $('#cta span').textContent={task:'New reminder',tx:'New expense',prod:pt==='purch'?'New purchase':'New order',mkt:'New campaign',ops:{stock:'New product',staff:'New staff',store:'New store',exp:'New expense'}[ops]}[tab]||'New transaction';
   const h=new Date().getHours();
-  $('#hi').innerHTML=(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+',<br>Yoga';
+  $('#hi').innerHTML=(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+', Yoga';
   const {i,o}=sums(monthTx());
   const ot=openTasks(),od=ot.filter(t=>t.tempo&&t.tempo<today()).length,td=ot.filter(t=>t.tempo===today()).length,nd=ot.filter(t=>!t.tempo).length;
-  $('#kpis').innerHTML=[[IC.late,od?`<span class="neg">${od}</span>`:od,'Overdue reminders','','late'],[IC.cal,td,'Reminders today','','today'],[IC.nod,nd,'Reminders without date','','nod']].map(k=>`<div class="kpi" data-k="${k[4]}" role="button" tabindex="0"><span class="ic"><svg viewBox="0 0 24 24">${k[0]}</svg></span><div><div class="kv">${k[1]}${k[3]}</div><div class="lbl">${k[2]}</div></div></div>`).join('');
+  $('#kpis').innerHTML=[[IC.late,od?`<span class="neg">${od}</span>`:od,'Overdue<span class="lx"> reminders</span>','','late'],[IC.cal,td,'<span class="lx">Reminders t</span><span class="lx2">T</span>oday','','today'],[IC.nod,nd,'<span class="lx">Reminders without</span><span class="lx2">No</span> date','','nod']].map(k=>`<div class="kpi" data-k="${k[4]}" role="button" tabindex="0"><span class="ic"><svg viewBox="0 0 24 24">${k[0]}</svg></span><div><div class="kv">${k[1]}${k[3]}</div><div class="lbl">${k[2]}</div></div></div>`).join('');
   $('#app').innerHTML=(S.cfg.url&&S.cfg.codeOld?`<div class="card" style="padding:14px 18px;margin-bottom:16px"><b class="neg">Update Code.gs</b><div class="lbl">The Google Sheets script (Apps Script) is an older version, so some new fields are kept on this device only. Open Code.gs on GitHub, Copy raw file, paste it in Apps Script, then Deploy › Manage deployments › Edit › New version › Deploy.</div></div>`:'')+
   (tab==='home'?vHome():`<section class="panel">${{task:vTask,tx:vTx,prod:vProd,mkt:vMkt,ops:vOps,set:vSet}[tab]()}</section>`);
+  if(GL)segGlide(GL.m,Math.min(300,Date.now()-GL.t0));
   if(pop)showKpi(pop);
   if(heroAnim||finAnim||repAnim)countUp();
   // scrolling tab rows (phone): keep the active tab in view
@@ -657,19 +748,19 @@ function vHome(){
   // owner 2026-12-26: under Today's sales, today's sales per store in millions (closed shifts + receipts of open shifts); anything not tied to a store = Other
   const tk=today(),byS={};P('shift').forEach(x=>{if(nd(x.tanggal)===tk&&+x.totalPenjualan)byS[x.toko]=(byS[x.toko]||0)+(+x.totalPenjualan)});liveSales().forEach(r=>{if(r.tanggal===tk)byS[r.toko]=(byS[r.toko]||0)+r.total});
   const stN=S.stores.filter(x=>x.type!=='Warehouse').map(x=>String(x.name||'').trim()).filter(Boolean);Object.keys(byS).forEach(k=>{if(!stN.includes(k))stN.push(k)});
-  const stRows=stN.map(n=>[n,byS[n]||0]),oth=days[6].v-stRows.reduce((a,r)=>a+r[1],0);if(oth>1)stRows.push(['Other',oth]);const stShow=stRows.filter(r=>r[1]>0);const stTot=Math.max(1,stShow.reduce((x,r)=>x+r[1],0));
+  const stRows=stN.map(n=>[n,byS[n]||0]),oth=days[6].v-stRows.reduce((a,r)=>a+r[1],0);if(oth>1)stRows.push(['Other',oth]);const stShow=stRows.filter(r=>r[1]>0);const stNm=locShort(stShow.map(r=>r[0])),stTot=Math.max(1,stShow.reduce((x,r)=>x+r[1],0));
   // owner 2026-12-26: the right box = today's movements with the supplier per store/warehouse, plus (stock in) or minus (goods sent back); places with no movement today are hidden; tap = product details
   const spD=today(),mname=new Date(spD+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}),spBy={},spPm={};S.products.forEach(p=>spPm[p.id]=p);
   P('stok').forEach(m=>{if(m.status==='void'||nd(m.tanggal)!==spD)return;const inn=m.dari==='Supplier',out=m.ke==='Supplier';if(!inn&&!out)return;const loc=String(inn?m.ke:m.dari||'').trim();if(!loc||PEXT.includes(loc))return;const o=spBy[loc]||(spBy[loc]={n:0,items:{}}),k=String(m.pid||m.produk),p=spPm[m.pid]||S.products.find(x=>x.nama===m.produk)||{},it=o.items[k]||(o.items[k]={name:p.nama||m.produk||'?',sku:p.sku||'',inn:0,out:0});o.n++;it[inn?'inn':'out']+=+m.qty||0});
   const spRows=posLocs().filter(n=>spBy[n]).map(n=>{const items=Object.values(spBy[n].items).sort((a,b)=>String(a.name).localeCompare(String(b.name)));return {n,items,net:items.reduce((a,x)=>a+x.inn-x.out,0)}});window.SPR=spRows;
   const run=S.prod.filter(p=>p.status!=='Done').sort(prodSort); // owner 2026-11-14: only production still in progress
   return `<div class="cols"><section class="panel"><div class="ph"><h2>Overview</h2><span class="live"><i></i>Sales, last 7 days</span></div>
-  <div class="hero"><div><span class="htag">This week</span><div class="bars${heroAnim?' anim':''}" style="margin-top:14px">${days.map((d,i)=>`<div><b class="bv">${c1(d.v/1e6)}</b><i style="height:${d.v/mx*90}px;--d:${i*70}ms"></i>${d.l}</div>`).join('')}</div></div>
-  <div class="hrt"><div style="margin-bottom:10px"><span class="tag">Today's sales</span></div><div class="hbig" data-cu="${heroAnim?days[6].v:''}">${rp(days[6].v)}</div><div class="hs hst">${stShow.map(r=>`<div><span>${esc(r[0])}</span><u><i style="width:${(r[1]/stTot*100).toFixed(1)}%">${Math.round(r[1]/stTot*100)}%</i></u><b>${Math.round(r[1]).toLocaleString('id-ID')}</b></div>`).join('')||'<div><span>No sales yet today</span></div>'}</div></div></div>
-  <div class="sub">Top 4 products · last 7 days · pcs</div><div class="tp" id="top4">${top4.length?top4.map((x,i)=>`<div class="tpr${i?'':' fst'}" onclick="editProduct('${x.p.id}')"><span class="tpn">${i+1}</span><div class="tpm"><div class="tpt"><span class="t">${esc(x.p.nama)}</span>${x.p.kategori?`<span class="pill tpk">${esc(x.p.kategori)}</span>`:''}</div><div class="tpb"><i style="width:${Math.max(8,x.q/top4[0].q*100).toFixed(1)}%"><em>${x.q.toLocaleString('id-ID')}</em></i></div></div></div>`).join(''):'<div class="empty">No sales in the last 7 days yet</div>'}</div>
-  <div class="sub">Ongoing production</div><div class="g2" id="ongoing">${run.length?run.map(p=>`<div class="it" onclick="editProd('${p.id}')"><span class="th">${esc((p.name||'?')[0])}</span><div class="grow"><div class="t">${esc(p.name)}</div><div class="lbl">${p.qty} pcs${p.date?' · '+fmtD(p.date):''}</div></div><span class="pill">${rp(p.total)}</span></div>`).join(''):'<div class="empty" style="grid-column:1/-1">No production in progress</div>'}</div></section>
-  <section class="panel"><div class="ph"><h2>Stock from supplier</h2><span class="live"><i></i>${mname}</span></div>
-  ${spRows.length?spRows.map((r,i)=>`<div class="it" style="cursor:pointer" onclick="spSheet(${i})"><span class="th">${esc((r.n||'?')[0])}</span><div class="grow"><div class="t">${esc(r.n)}</div><div class="lbl">${r.items.length} product${r.items.length===1?'':'s'}</div></div><span class="pill"${r.net<0?' style="color:#c0392b"':''}>${r.net>0?'+':r.net<0?'−':''}${Math.abs(r.net).toLocaleString('id-ID')} pcs</span></div>`).join(''):empty('No movement with the supplier today.')}</section></div>`;
+  <div class="hero"><div><span class="htag">This week</span><div class="bars${heroAnim?' anim':''}" style="margin-top:14px">${days.map((d,i)=>`<div><b class="bv">${d.v?c1(d.v/1e6):'–'}</b><i style="height:${d.v/mx*90}px;--d:${i*70}ms"></i>${d.l}</div>`).join('')}</div></div>
+  <div class="hrt"><div class="htd"><div style="margin-bottom:10px"><span class="tag">Today's sales</span></div><div class="hbig" data-cu="${heroAnim?days[6].v:''}">${rp(days[6].v)}</div></div><div class="hs hst">${stShow.map((r,i)=>`<div><span title="${esc(r[0])}">${esc(stNm[i])}</span><u><i style="width:${(r[1]/stTot*100).toFixed(1)}%">${Math.round(r[1]/stTot*100)}%</i></u><b>${Math.round(r[1]).toLocaleString('id-ID')}</b></div>`).join('')||'<div><span>No sales yet today</span></div>'}</div></div></div>
+  <div class="sub">Top 4 products · last 7 days · pcs</div><div class="tp" id="top4">${top4.length?top4.map((x,i)=>`<div class="tpr${i?'':' fst'}" onclick="editProduct('${x.p.id}')"><span class="tpn">${i+1}</span><div class="tpm"><div class="tpt"><span class="t">${esc(x.p.nama)}</span>${x.p.kategori?`<span class="pill tpk">${esc(x.p.kategori)}</span>`:''}</div><div class="tpb"><i style="width:${Math.max(8,x.q/top4[0].q*100).toFixed(1)}%"><em>${x.q.toLocaleString('id-ID')}</em></i></div></div></div>`).join(''):'<div class="empty">No sales in the last 7 days yet</div>'}</div></section>
+  <div class="rcol"><section class="panel"><div class="ph"><h2>Stock from supplier</h2><span class="live"><i></i>${mname}</span></div>
+  ${spRows.length?spRows.map((r,i)=>`<div class="it" style="cursor:pointer" onclick="spSheet(${i})"><span class="th">${esc((r.n||'?')[0])}</span><div class="grow"><div class="t">${esc(r.n)}</div><div class="lbl">${r.items.length} product${r.items.length===1?'':'s'}</div></div><span class="pill"${r.net<0?' style="color:#c0392b"':''}>${r.net>0?'+':r.net<0?'−':''}${Math.abs(r.net).toLocaleString('id-ID')} pcs</span></div>`).join(''):empty('No movement with the supplier today.')}</section>
+  <section class="panel"><div class="ph"><h2>Ongoing production</h2>${run.length?`<span class="live">${run.length} order${run.length===1?'':'s'}</span>`:''}</div><div class="ong" id="ongoing">${run.length?run.map(p=>`<div class="it" onclick="editProd('${p.id}')"><span class="th">${esc((p.name||'?')[0])}</span><div class="grow"><div class="t">${esc(p.name)}</div><div class="lbl">${p.qty} pcs${p.date?' · '+fmtD(p.date):''}</div></div><span class="pill">${rp(p.total)}</span></div>`).join(''):'<div class="empty" style="grid-column:1/-1">No production in progress</div>'}</div></section></div></div>`;
 }
 
 const CATS=['Sales','Raw materials','Production/tailoring','Salaries','Rent','Advertising','Operations','Other'];
@@ -749,7 +840,7 @@ function editTx(id){const t=S.tx.find(x=>x.id===id);form(t.jenis==='Expense'?'Ed
 // ---- Sales recap (owner 2026-11-09): monthly sales per store and product.
 // Past months come from "Import sales history" (tab Penjualan: one row per month + store + SKU); months/stores
 // without imported rows use the store tablets (POS shifts for revenue, sale stock moves for pieces).
-const HMON=m=>new Date(m+'-01T00:00').toLocaleDateString('en-GB',{month:'short'});
+const HMON=m=>new Date(m+'-01T00:00').toLocaleDateString('en-GB',{month:'short'}).slice(0,3);
 function salesRows(){
   const out=S.hist.map(h=>({m:String(h.bulan),st:String(h.toko||'?'),sku:String(h.sku||''),pid:'',q:+h.qty||0,v:+h.total||0,src:'imp'}));
   const have=new Set(out.map(r=>r.m+'|'+r.st)),tot={},pv={},add=(o,k,v)=>o[k]=(o[k]||0)+v,PM=Array.isArray(S.pos.prodm)&&!S.cfg.codeOld?S.pos.prodm:null;
@@ -780,12 +871,11 @@ function vSales(){
   const yr=rs.filter(r=>r.m.startsWith(SY)),ym=new Set(yr.map(r=>r.m.slice(5))),pr=rs.filter(r=>r.m.startsWith(py)&&ym.has(r.m.slice(5))),ch=(a,b)=>b?Math.round((a-b)/b*100):null;
   const tv=sum(yr,'v'),pv=sum(pr,'v'),c=ch(tv,pv);
   const head=`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px"><div class="seg sc" style="margin:0">${years.map(y=>`<button class="${y===SY?'on':''}" onclick="SY='${y}';render()">${y}</button>`).join('')||'<button class="on">'+SY+'</button>'}</div>
-   <div class="f" style="margin:0;min-width:150px"><select onchange="SSt=this.value;render()"><option value="all">All stores</option>${stores.map(x=>`<option ${x===SSt?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
-   <button class="btn sec" style="width:auto;margin:0 0 0 auto;padding:9px 16px;font-size:13px" onclick="importSales()">Import sales history</button></div>`;
+   <div class="f" style="margin:0;min-width:150px"><select onchange="SSt=this.value;render()"><option value="all">All stores</option>${stores.map(x=>`<option ${x===SSt?'selected':''}>${esc(x)}</option>`).join('')}</select></div></div>`;
   if(!all.length)return head+`<div class="card">${empty('No sales yet. Import your monthly sales history (Date, Store, SKU, Sold, Revenue), or close a shift on the store tablet.')}</div>`;
-  const kpi=`<div class="card" style="display:flex;flex-wrap:wrap;gap:22px;padding:16px 18px"><div><div class="lbl">Revenue ${SY}</div><div class="kv" id="syTot">${rp(tv)}</div></div><div><div class="lbl">Pieces sold</div><div class="kv">${sum(yr,'q').toLocaleString('id-ID')}</div></div><div><div class="lbl">vs ${py} (same months)</div><div class="kv ${c==null?'':c>=0?'pos':'neg'}">${c==null?'–':(c>=0?'+':'')+c+'%'}</div></div></div>`;
-  const tb=`<div class="card" style="overflow-x:auto"><table class="stab"><thead><tr><th>Month</th><th>Pieces</th><th>Revenue</th><th>${py}</th><th>Change</th></tr></thead><tbody>${months.map(mm=>{const l=by(SY,mm),o=by(py,mm),v=sum(l,'v'),ov=sum(o,'v'),cc=ch(v,ov);if(!l.length&&!o.length)return '';
-    return `<tr data-sm="${SY}-${mm}" ${l.length?`onclick="salesMonth('${SY}-${mm}')" style="cursor:pointer"`:''}><td>${HMON(SY+'-'+mm)} ${SY}</td><td>${l.length?sum(l,'q').toLocaleString('id-ID'):'–'}</td><td><b>${l.length?rp(v):'–'}</b></td><td>${o.length?rp(ov):'–'}</td><td class="${cc==null?'':cc>=0?'pos':'neg'}">${cc==null||!l.length?'–':(cc>=0?'+':'')+cc+'%'}</td></tr>`}).join('')}</tbody></table></div>`;
+  const kpi=`<div class="card kpr3"><div><div class="lbl">Revenue ${SY}</div><div class="kv" id="syTot">${rp(tv)}</div></div><div><div class="lbl">Pieces sold</div><div class="kv">${sum(yr,'q').toLocaleString('id-ID')}</div></div><div><div class="lbl">vs ${py} <span class="lf">(same months)</span></div><div class="kv ${c==null?'':c>=0?'pos':'neg'}">${c==null?'–':(c>=0?'+':'')+c+'%'}</div></div></div>`;
+  const tb=`<div class="card" style="overflow-x:auto"><table class="stab mt"><thead><tr><th>Month</th><th>Pieces</th><th>Revenue</th><th>${py}</th><th>Change</th></tr></thead><tbody>${months.map(mm=>{const l=by(SY,mm),o=by(py,mm),v=sum(l,'v'),ov=sum(o,'v'),cc=ch(v,ov);if(!l.length&&!o.length)return '';
+    return `<tr data-sm="${SY}-${mm}" ${l.length?`onclick="salesMonth('${SY}-${mm}')" style="cursor:pointer"`:''}><td>${HMON(SY+'-'+mm)}<span class="lf"> ${SY}</span></td><td>${l.length?sum(l,'q').toLocaleString('id-ID'):'–'}</td><td><b>${l.length?rpS(v):'–'}</b></td><td>${o.length?rpS(ov):'–'}</td><td class="${cc==null||!l.length?'mu':cc>=0?'pos':'neg'}">${cc==null||!l.length?'–':(cc>=0?'+':'')+cc+'%'}</td></tr>`}).join('')}</tbody></table></div>`;
   const ps={};yr.forEach(r=>{const k=rowProd(r),o=ps[k]||(ps[k]={q:0,v:0});o.q+=r.q;o.v+=r.v});
   const top=Object.entries(ps).sort((a,b)=>b[1].v-a[1].v||b[1].q-a[1].q).slice(0,10);
   const st={};yr.forEach(r=>{st[r.st]=(st[r.st]||0)+r.v});
@@ -843,6 +933,8 @@ function importSales(){
 // ---- Report + Financial (owner 2026-11-09, ported from the owner's "Monthly Report" page; real data since 2026-11-10):
 // sales = salesRows() (imported history + POS), cost = pieces × product COGS, categories from the product list (matched by SKU),
 // stock value = current POS stock × COGS. Cash and material value are not tracked yet.
+// phones: a table shows amounts in short form (3,2 jt) so every column fits; the full amount is one tap away
+const rpS=n=>`<span class="rs" data-s="${(n/1e6).toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})} jt">${rp(n)}</span>`;
 const c1=v=>v.toFixed(1).replace('.',','),jt=n=>'Rp '+(n/1e6).toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})+' jt',fM=n=>Math.abs(n)>=1e9?'Rp '+(n/1e9).toFixed(2).replace('.',',')+' M':jt(n),pc=v=>c1(v)+'%';
 const expSum=pre=>expList().filter(t=>String(nd(t.tanggal)).startsWith(pre)).reduce((a,t)=>a+(+t.jumlah||0),0); // expenses of a month (yyyy-mm) or a year (yyyy)
 const fchgC=(a,b)=>{if(!b)return '<span class="mu">–</span>';const d=(a-b)/b*100;return `<b class="${d>0?'neg':'pos'}">${d>=0?'▲':'▼'} ${c1(Math.abs(d))}%</b>`}; // costs: more = red
@@ -880,9 +972,9 @@ function fPeriod(all){const ms=[...new Set(all.map(r=>r.m))].sort(),last=ms[ms.l
  const ym=new Set(sel.map(r=>r.m.slice(5))),py=String(+Y-1);
  return {ms,last,isY,Y,sel,prev:isY?all.filter(r=>r.m.startsWith(py)&&ym.has(r.m.slice(5))):all.filter(r=>r.m===prevMon(FM)),
   label:isY?'Year to date · January – '+MONL(last):MONL(FM),pl:isY?'the same months of '+py:MONL(prevMon(FM))}}
-function vReport(){
+function vReport(fseg=''){
  // owner 2026-11-16: store filter beside the month filter, default All stores
- const all0=finRows();if(!all0.length)return fEmpty();
+ const all0=finRows();if(!all0.length)return fseg+fEmpty();
  const stl=[...new Set(all0.map(r=>r.st))].sort((a,b)=>a.localeCompare(b));if(RST!=='all'&&!stl.includes(RST))RST='all';
  const all=RST==='all'?all0:all0.filter(r=>r.st===RST);
  const P=fPeriod(all),sel=P.sel,rev=fSum(sel,'v'),units=fSum(sel,'q'),cost=fSum(sel,'cost'),pr=P.prev;
@@ -895,7 +987,7 @@ function vReport(){
  // owner 2026-11-16: like Yearly growth, revenue = smooth line with a gradient area, cost = bars
  const RP=ct.map((z,j)=>[+((j+.5)/n*100).toFixed(2),PH-Y(z.rev)]),rline=RP.map((p,i)=>i?`C${((RP[i-1][0]+p[0])/2).toFixed(2)},${RP[i-1][1]} ${((RP[i-1][0]+p[0])/2).toFixed(2)},${p[1]} ${p[0]},${p[1]}`:`M${p[0]},${p[1]}`).join(' ');
  const cols=ct.map((z,j)=>`<button class="col${P.isY||cmo[j]===FM?'':' off'}" onclick="FM='${cmo[j]}';render()" data-tip="<b>${MONL(cmo[j])}</b><br>Revenue ${jt(z.rev)}<br>Expense ${jt(z.ex)}" aria-label="Show ${MONL(cmo[j])}"><div class="b" style="height:${Math.max(2,Y(z.ex))}px"></div></button>`).join('');
- const dots=ct.map((z,j)=>`<div class="dot" style="left:${RP[j][0]}%;bottom:${Y(z.rev)}px"></div><div class="rvl" style="left:${RP[j][0]}%;bottom:${Y(z.rev)+8}px">${c1(z.rev/1e6)}</div>`).join('');
+ const dots=ct.map((z,j)=>`<div class="dot" style="left:${RP[j][0]}%;bottom:${Y(z.rev)}px"></div><div class="rvl${j===n-1||z.rev===Math.max(...ct.map(q=>q.rev))||(!P.isY&&cmo[j]===FM)?' key':''}" style="left:${RP[j][0]}%;bottom:${Y(z.rev)+8}px">${c1(z.rev/1e6)}</div>`).join('');
  // categories: one colour per category in the donut (top 4-5, the rest as Other), every category in the table
  const cat=fGroup(sel,'cat'),top=cat[0],shTop=rev&&top?top.rev/rev*100:0,CC=catCols(cat.length);
  // owner 2026-11-23: every category its own colour (up to 5, the rest together as "Other"), not only the top one
@@ -910,7 +1002,7 @@ function vReport(){
  REP={sel,rev,cat,CC,prods,stores,label:P.label,noc:noCogsNote(sel)};
  // owner 2026-11-15: Report fits one screen; icons, animation; details open as sheets
  const kc=(id,ic,l,v,fmt,cu,sp,ch,extra)=>`<div class="card fcard rk" id="${id}"><div class="fhead tabh"><span class="ctab">${ic.replace(/<\/?span[^>]*>/g,'')}${l}</span></div><div class="kpr"><div class="kn fbig" data-fmt="${fmt}" data-cu="${A?cu:''}">${v}</div>${sp}</div><div class="lbl">${ch} vs ${P.pl}</div>${extra||''}</div>`;
- return `<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px"><div><div class="lbl">${P.label}${RST==='all'?'':' · '+esc(RST)}</div></div>
+ return `<div class="rhead">${fseg}
  <div class="rfil"><div class="f" style="margin:0"><select id="rStoreF" onchange="RST=this.value;render()" aria-label="Filter by store"><option value="all">All stores</option>${stl.map(x=>`<option value="${esc(x)}" ${x===RST?'selected':''}>${esc(x)}</option>`).join('')}</select></div><div class="f" style="margin:0"><select onchange="FM=this.value;render()" aria-label="Filter by month">${opts.map(o=>`<option value="${o[0]}" ${o[0]===FM?'selected':''}>${o[1]}</option>`).join('')}</select></div></div></div>
  <div class="fintop rtop">${kc('rRev','<span class="fic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.4c-.5-.9-1.6-1.4-2.8-1.4-1.6 0-2.8.8-2.8 2s1.2 1.7 2.8 2 2.8.8 2.8 2-1.2 2-2.8 2c-1.3 0-2.4-.6-2.9-1.5M12 6.5V8m0 8v1.5"/></svg></span>','Total revenue',jt(rev),'jt',rev,dBars(P,A,'rev'),fchg(rev,fSum(pr,'v')),`<div class="fsub"><span class="lbl">Net profit${rev?' · '+pc((rev-cost-ex)/rev*100):''}</span><b class="${rev-cost-ex<0?'neg':''}">${jt(rev-cost-ex)}</b></div>`)}
   ${kc('rPcs','<span class="fic"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span>','Products sold',units.toLocaleString('id-ID')+' pcs','pcs',units,dBars(P,A,'q'),fchg(units,fSum(pr,'q')),brandMix(sel,units))}
@@ -1013,8 +1105,8 @@ function vFinancial(){
 }
 // Financial details as sheets (owner 2026-11-15: the Financial tab fits one screen; tap a valuation bar / "Details" / "All")
 let FIN={};
-function miniRank(l,tot,anim,click,qty){if(!l.length)return '<div class="lbl mu">No sales yet</div>';const top=l.slice(0,5),mx=Math.max(1,top[0].rev);
-  return `<div class="mrank${anim?' anim':''}">${top.map((x,i)=>`<div class="mr"${click?` data-fst="${esc(x.n)}" onclick="fStore(this.dataset.fst)" style="cursor:pointer"`:''}><span class="mrn">${i+1}</span><div class="mrb"><div class="mrt"><b>${esc(x.n)}</b><span>${fM(x.rev)}</span></div><div class="mbar"><i style="width:${(x.rev/mx*100).toFixed(1)}%;--d:${i*70}ms"></i></div></div><span class="mrp">${qty?x.q.toLocaleString('id-ID')+' pcs':tot?pc(x.rev/tot*100):'–'}</span></div>`).join('')}</div>`}
+function miniRank(l,tot,anim,click,qty){if(!l.length)return '<div class="lbl mu">No sales yet</div>';const top=l.slice(0,5),mx=Math.max(1,top[0].rev),st=top.every(x=>S.stores.some(y=>y.name===x.n)),nm=st?locShort(top.map(x=>x.n)):top.map(x=>x.n);
+  return `<div class="mrank${anim?' anim':''}">${top.map((x,i)=>`<div class="mr"${click?` data-fst="${esc(x.n)}" onclick="fStore(this.dataset.fst)" style="cursor:pointer"`:''}><span class="mrn">${i+1}</span><div class="mrb"><div class="mrt"><b title="${esc(x.n)}">${esc(nm[i])}</b></div><div class="mbar"><i style="width:${(x.rev/mx*100).toFixed(1)}%;--d:${i*70}ms"></i></div></div><span class="mrp">${qty?x.q.toLocaleString('id-ID')+' pcs':tot?pc(x.rev/tot*100):'–'}<small>${fM(x.rev)}</small></span></div>`).join('')}</div>`}
 function spSheet(i){const r=(window.SPR||[])[i];if(!r)return;closePop();$('#sheet').oninput=null;
   const f=n=>Math.abs(n).toLocaleString('id-ID');
   $('#sheet').innerHTML=`<h3>${esc(r.n)}</h3><div class="lbl" style="margin:-8px 6px 12px">Stock movement with the supplier today · plus = received, minus = sent back</div><div>${r.items.map(x=>{const n=x.inn-x.out;return `<div class="it"><div class="grow"><div class="t">${esc(x.name)}</div><div class="lbl">${esc(x.sku||'')}${x.sku&&(x.inn&&x.out)?' · ':''}${x.inn&&x.out?'in '+f(x.inn)+' · out '+f(x.out):''}</div></div><span class="pill"${n<0?' style="color:#c0392b"':''}>${n>0?'+':n<0?'−':''}${f(n)} pcs</span></div>`}).join('')}</div><button class="btn sec" id="no" style="margin-top:4px">Close</button>`;$('#no').onclick=close;$('#bg').classList.add('open')}
@@ -1052,8 +1144,7 @@ function vExpense(){
   if(ECat!=='all'&&!cats.includes(ECat))ECat='all';
   const rs=all.filter(x=>ECat==='all'||x.c===ECat),py=String(+EY-1),sum=l=>l.reduce((a,x)=>a+x.v,0);
   const head=`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px"><div class="seg sc" style="margin:0">${years.map(y=>`<button class="${y===EY?'on':''}" onclick="EY='${y}';render()">${y}</button>`).join('')||'<button class="on">'+EY+'</button>'}</div>
-   <div class="f" style="margin:0;min-width:170px"><select onchange="ECat=this.value;render()" aria-label="Category"><option value="all">All categories</option>${cats.map(c=>`<option ${c===ECat?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
-   <button class="btn sec" style="width:auto;margin:0 0 0 auto;padding:9px 16px;font-size:13px" onclick="importExpenses()">Import expenses</button></div>`;
+   <div class="f" style="margin:0;min-width:170px"><select onchange="ECat=this.value;render()" aria-label="Category"><option value="all">All categories</option>${cats.map(c=>`<option ${c===ECat?'selected':''}>${esc(c)}</option>`).join('')}</select></div></div>`;
   if(!all.length)return head+`<div class="card">${empty('No expenses yet. Press the button above to add one, or import your past expenses (Date, Category, Amount, Note).')}</div>`;
   const yr=rs.filter(x=>x.m.startsWith(EY)),ym=new Set(yr.map(x=>x.m.slice(5))),pr=rs.filter(x=>x.m.startsWith(py)&&ym.has(x.m.slice(5)));
   const tv=sum(yr),pv=sum(pr),ch=pv?Math.round((tv-pv)/pv*100):null;
@@ -1061,9 +1152,9 @@ function vExpense(){
   const by=(y,mm)=>rs.filter(x=>x.m===y+'-'+mm);
   // more spending is shown in red, less in green
   const cc=c=>c==null?'':c>0?'neg':'pos';
-  const kpi=`<div class="card" style="display:flex;flex-wrap:wrap;gap:22px;padding:16px 18px"><div><div class="lbl">Expenses ${EY}</div><div class="kv" id="eyTot">${rp(tv)}</div></div><div><div class="lbl">Entries</div><div class="kv">${yr.length.toLocaleString('id-ID')}</div></div><div><div class="lbl">vs ${py} (same months)</div><div class="kv ${cc(ch)}">${ch==null?'–':(ch>=0?'+':'')+ch+'%'}</div></div></div>`;
-  const tb=`<div class="card" style="overflow-x:auto"><table class="stab"><thead><tr><th>Month</th><th>Entries</th><th>Expenses</th><th>${py}</th><th>Change</th></tr></thead><tbody>${months.map(mm=>{const l=by(EY,mm),o=by(py,mm),v=sum(l),ov=sum(o),c=ov&&l.length?Math.round((v-ov)/ov*100):null;if(!l.length&&!o.length)return '';
-    return `<tr data-em="${EY}-${mm}" ${l.length?`onclick="expMonth('${EY}-${mm}')" style="cursor:pointer"`:''}><td>${HMON(EY+'-'+mm)} ${EY}</td><td>${l.length||'–'}</td><td><b>${l.length?rp(v):'–'}</b></td><td>${o.length?rp(ov):'–'}</td><td class="${cc(c)}">${c==null?'–':(c>=0?'+':'')+c+'%'}</td></tr>`}).join('')}</tbody></table></div>`;
+  const kpi=`<div class="card kpr3"><div><div class="lbl">Expenses ${EY}</div><div class="kv" id="eyTot">${rp(tv)}</div></div><div><div class="lbl">Entries</div><div class="kv">${yr.length.toLocaleString('id-ID')}</div></div><div><div class="lbl">vs ${py} <span class="lf">(same months)</span></div><div class="kv ${cc(ch)}">${ch==null?'–':(ch>=0?'+':'')+ch+'%'}</div></div></div>`;
+  const tb=`<div class="card" style="overflow-x:auto"><table class="stab mt"><thead><tr><th>Month</th><th>Entries</th><th>Expenses</th><th>${py}</th><th>Change</th></tr></thead><tbody>${months.map(mm=>{const l=by(EY,mm),o=by(py,mm),v=sum(l),ov=sum(o),c=ov&&l.length?Math.round((v-ov)/ov*100):null;if(!l.length&&!o.length)return '';
+    return `<tr data-em="${EY}-${mm}" ${l.length?`onclick="expMonth('${EY}-${mm}')" style="cursor:pointer"`:''}><td>${HMON(EY+'-'+mm)}<span class="lf"> ${EY}</span></td><td>${l.length||'–'}</td><td><b>${l.length?rpS(v):'–'}</b></td><td>${o.length?rpS(ov):'–'}</td><td class="${cc(c)}">${c==null?'–':(c>=0?'+':'')+c+'%'}</td></tr>`}).join('')}</tbody></table></div>`;
   const g={};yr.forEach(x=>{g[x.c]=(g[x.c]||0)+x.v});const gl=Object.entries(g).sort((a,b)=>b[1]-a[1]),mx=gl.length?gl[0][1]:1;
   return head+kpi+tb+`<div class="sub">By category · ${EY}</div><div class="card">${gl.map(([k,v])=>`<div class="row" style="cursor:pointer" onclick="ECat='${esc(k).replace(/'/g,"\\'")}';render()"><div class="grow"><div class="t">${esc(k)}</div><div class="hb" style="max-width:320px"><i style="width:${(v/mx*100).toFixed(1)}%"></i></div></div><div style="text-align:right"><b>${rp(v)}</b><div class="lbl">${tv?Math.round(v/tv*100):0}%</div></div></div>`).join('')}</div>
    <div class="lbl" style="padding:0 6px">Tap a month to see and edit its expenses, or a category to filter.</div>`;
@@ -1115,11 +1206,11 @@ function vTx(){
   const FIC={tx:'<path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/>',report:'<path d="M4 20h16M7 16v-5M12 16V7M17 16v-8"/>',fin:'<path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>'};
   const fseg=`<div class="seg ico" style="margin-bottom:10px">${[['report','Report'],['fin','Financial'],['tx','Transactions']].map(x=>`<button class="${fv===x[0]?'on':''}" title="${x[1]}" aria-label="${x[1]}" onclick="fv='${x[0]}';render()"><svg viewBox="0 0 24 24">${FIC[x[0]]}</svg></button>`).join('')}</div>`;
   // owner 2026-11-27: the view's title sits beside "Finance", smaller and lighter (it was a bold line above the filters)
-  if(fv==='report')return `<h1>Finance<span class="h1s">Monthly report</span></h1>`+fseg+vReport();
+  if(fv==='report')return `<h1>Finance<span class="h1s">Monthly report</span></h1>`+vReport(fseg);
   if(fv==='fin')return `<h1>Finance<span class="h1s">Financial</span></h1>`+fseg+vFinancial();
   // owner 2026-11-14: Income | Expense as round icons too, same size, beside the Finance tabs with a little space
   const TIC={Income:'<path d="M12 4v11M7 10l5 5 5-5M4 20h16"/>',Expense:'<path d="M12 20V9M7 14l5-5 5 5M4 4h16"/>'};
-  return `<h1>Finance<span class="h1s">Transactions · ${txf==='Expense'?'Expense':'Income'}</span></h1><div class="segrow">`+fseg+`<div class="seg ico">${['Income','Expense'].map(s=>`<button class="${txf===s?'on':''}" title="${s}" aria-label="${s}" onclick="txf='${s}';render()"><svg viewBox="0 0 24 24">${TIC[s]}</svg></button>`).join('')}</div></div>`+(txf==='Expense'?vExpense():vSales());
+  return `<h1>Finance<span class="h1s">Transactions · ${txf==='Expense'?'Expense':'Income'}</span></h1><div class="segrow">`+fseg+`<div class="seg ico">${['Income','Expense'].map(s=>`<button class="${txf===s?'on':''}" title="${s}" aria-label="${s}" onclick="txf='${s}';render()"><svg viewBox="0 0 24 24">${TIC[s]}</svg></button>`).join('')}</div><div class="bha" style="margin-left:auto">${txf==='Expense'?`<button class="impb lg" onclick="importExpenses()" title="Import expenses" aria-label="Import expenses"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg></button><button class="addd lg" id="txAdd" onclick="addExpense()" title="New expense" aria-label="New expense"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>`:`<button class="impb lg" onclick="importSales()" title="Import sales history" aria-label="Import sales history"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg></button>`}</div></div>`+(txf==='Expense'?vExpense():vSales());
 }
 
 function prodFields(p={}){return[
@@ -1149,7 +1240,7 @@ function vManu(){
   const row=p=>{const sp=skuProd(p.name);return `<div class="row" data-mid="${esc(p.id)}" onclick="editProd('${p.id}')"><div class="grow"><div class="t">${esc(manuName(p.name))} × ${(+p.qty||0).toLocaleString('id-ID')}</div><div class="lbl">${p.date?fmtD(p.date)+' · ':''}${sp?esc(sp.sku)+' · ':''}${esc(p.material)}${p.matQty?' × '+String(p.matQty).replace('.',','):''}</div></div><div style="text-align:right">${p.status==='Done'?'':'<span class="pill warn">Ongoing</span>'}<div><b>${rp(p.total)}</b></div><div class="lbl">${rp(p.unitCost)} / pc</div></div></div>`};
   return `
   ${on.length?`<div class="dayh"><span>Ongoing</span><b>${rp(sum(on))}</b></div><div class="card">${on.map(row).join('')}</div>`:''}
-  <div class="lbl" style="margin:12px 4px 4px">${l.length} orders done in ${MY} · ${pcs(l).toLocaleString('id-ID')} pcs · ${rp(sum(l))}</div>
+  <div class="lbl" style="margin:12px 4px 4px">${l.length} order${l.length===1?'':'s'} done in ${MY} · ${pcs(l).toLocaleString('id-ID')} pcs · ${rp(sum(l))}</div>
   ${l.length?Object.keys(g).sort().reverse().map(k=>`<div class="dayh"><span>${MON(k)} · ${pcs(g[k]).toLocaleString('id-ID')} pcs</span><b>${rp(sum(g[k]))}</b></div><div class="card">${g[k].map(row).join('')}</div>`).join(''):(on.length?'':`<div class="card">${empty('No production orders yet. Press the button above to add one, or import your past orders.')}</div>`)}`;
 }
 // ---- import production orders (owner 2026-11-12): Tanggal, Product (SKU or name), qtt product, material, qtt material, Cost/product.
@@ -1214,7 +1305,7 @@ function vPurch(){
   const g={};l.forEach(p=>{const k=String(p.date).slice(0,7);(g[k]=g[k]||[]).push(p)});
   const yt=l.reduce((a,p)=>a+ +p.total,0);
   return `
-  <div class="lbl" style="margin:0 4px 10px">${l.length} purchases in ${PY} · ${rp(yt)} · ${rp(mo)} this month</div>
+  <div class="lbl" style="margin:0 4px 10px">${l.length} purchase${l.length===1?'':'s'} in ${PY} · ${rp(yt)} · ${rp(mo)} this month</div>
   ${l.length?Object.keys(g).sort().reverse().map(k=>`<div class="dayh"><span>${MON(k)}</span><b>${rp(g[k].reduce((a,p)=>a+ +p.total,0))}</b></div><div class="card">${g[k].map(p=>`<div class="row" data-pid="${esc(p.id)}" onclick="editPurch('${p.id}')"><div class="grow"><div class="t">${esc(p.name)} × ${String(p.qty).replace('.',',')}</div><div class="lbl">${esc(p.category)} · ${p.date?fmtD(p.date):''}</div></div><b>${rp(p.total)}</b></div>`).join('')}</div>`).join(''):`<div class="card">${empty('No purchases yet. Press the button above to add one, or import your past purchases.')}</div>`}`;
 }
 // ---- import purchases (owner 2026-11-11): date, category (Textile / Item), name, quantity, total payment.
@@ -1349,7 +1440,7 @@ function suppSheet(m){
 
 function vCamp(){
   const sp=S.mkt.reduce((a,c)=>a+ +c.spent,0),rv=S.mkt.reduce((a,c)=>a+ +c.revenue,0);
-  return `<div class="lbl" style="margin:-6px 4px 14px">Spent ${rp(sp)} · Revenue ${rp(rv)}${sp?` · ROI ${Math.round((rv-sp)/sp*100)}%`:''}</div>
+  return `<div class="lbl" style="margin:0 4px 12px">Spent ${rp(sp)} · Revenue ${rp(rv)}${sp?` · ROI ${Math.round((rv-sp)/sp*100)}%`:''}</div>
   <div class="card">${S.mkt.length?[...S.mkt].sort((a,b)=>(b.start||'').localeCompare(a.start||'')).map(c=>{const roi=+c.spent?Math.round((+c.revenue-+c.spent)/+c.spent*100):null;return `<div class="row" onclick="editMkt('${c.id}')"><div class="grow"><div class="t">${esc(c.name)}</div><div class="lbl">${esc(c.channel)} · ${c.start?fmtD(c.start):''}${c.end?' – '+fmtD(c.end):''}</div><div class="lbl">Spent ${rp(c.spent)} of ${rp(c.budget)} · Revenue ${rp(c.revenue)}</div></div><div style="text-align:right"><span class="pill">${esc(c.status)}</span>${roi!==null?`<div class="${roi>=0?'pos':'neg'}" style="font-weight:700;margin-top:4px">${roi>=0?'+':''}${roi}%</div>`:''}</div></div>`}).join(''):empty('No campaigns yet. Press the button above to add one.')}</div>`;
 }
 
@@ -1398,7 +1489,7 @@ function webSeg(){
   const SUB={stat:'<path d="M5 19v-7M12 19V5M19 19v-10"/>',cat:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',testi:IC.testi};
   const loadFor=k=>k==='stat'?"if(!ST.loaded||Date.now()-(ST.at||0)>60000)statsLoad()":k==='testi'?"if(!TW.loaded||Date.now()-(TW.at||0)>60000)testiLoad()":"if(!WEB.loaded||Date.now()-(WEB.at||0)>60000)webLoad()";
   const sub=mk==='web'?`<div class="seg ico">${[['cat','Catalog'],['testi','Testimonials'],['stat','Visitors']].map(x=>`<button class="${wv===x[0]?'on':''}" title="${x[1]}" aria-label="${x[1]}" onclick="wv='${x[0]}';render();${loadFor(x[0])}"><svg viewBox="0 0 24 24">${SUB[x[0]]}</svg></button>`).join('')}</div>`:'';
-  return `<div class="segrow"><div class="seg ico">${[['kon','Content'],['web','Website'],['camp','Campaigns']].map(x=>`<button class="${mk===x[0]?'on':''}" title="${x[1]}" aria-label="${x[1]}" onclick="mk='${x[0]}';render();${x[0]==='web'?"if(wv==='stat'){if(!ST.loaded||Date.now()-(ST.at||0)>60000)statsLoad()}else if(wv==='testi'){if(!TW.loaded||Date.now()-(TW.at||0)>60000)testiLoad()}else if(!WEB.loaded||Date.now()-(WEB.at||0)>60000)webLoad()":''}"><svg viewBox="0 0 24 24">${IC[x[0]]}</svg></button>`).join('')}</div>${sub}${more}${moreT}${moreS}${mk==='kon'?`<div class="bha" style="margin-left:auto">${konPick()}<button class="addd lg" onclick="konEdit(null)" title="New content" aria-label="New content"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>`:''}</div>`}
+  return `<div class="segrow"><div class="seg ico">${[['kon','Content'],['web','Website'],['camp','Campaigns']].map(x=>`<button class="${mk===x[0]?'on':''}" title="${x[1]}" aria-label="${x[1]}" onclick="mk='${x[0]}';render();${x[0]==='web'?"if(wv==='stat'){if(!ST.loaded||Date.now()-(ST.at||0)>60000)statsLoad()}else if(wv==='testi'){if(!TW.loaded||Date.now()-(TW.at||0)>60000)testiLoad()}else if(!WEB.loaded||Date.now()-(WEB.at||0)>60000)webLoad()":''}"><svg viewBox="0 0 24 24">${IC[x[0]]}</svg></button>`).join('')}</div>${sub}${more}${moreT}${moreS}${mk==='kon'?`<div class="bha" style="margin-left:auto">${konPick()}<button class="addd lg" onclick="konEdit(null)" title="New content" aria-label="New content"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>`:mk==='camp'?`<div class="bha" style="margin-left:auto"><button class="addd lg" id="mktAdd" onclick="addMkt()" title="New campaign" aria-label="New campaign"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>`:''}</div>`}
 function vMkt(){return `<h1>Marketing<span class="h1s">${mk==='web'?'Website · '+({cat:'Catalog',testi:'Testimonials',stat:'Visitors'}[wv]||'Catalog'):mk==='kon'?'Content':'Campaigns'}</span></h1>`+webSeg()+(mk==='kon'?vKon():mk==='web'?(wv==='stat'?vStats():wv==='testi'?vTesti():vWeb()):vCamp())}
 // Konten (owner 2026-12-12): social media content ideas, each with the reference photo, the Gemini prompt, the text for Canva/CapCut and the caption, every part with a Copy button. Tab `Konten`.
 const KJ=['Reels','TikTok','Carousel','Photo','Story'],KS=['Idea','Ready','Posted'];
@@ -1722,13 +1813,13 @@ function runRecurring(){
 const DAYL=d=>{const x=new Date(d+'T00:00'),t=today(),y=(()=>{const z=new Date();z.setDate(z.getDate()-1);return ymd(z)})();return (d===t?'Today · ':d===y?'Yesterday · ':'')+x.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})};
 function expDays(l){const g={};l.forEach(t=>{const d=String(nd(t.tanggal));(g[d]=g[d]||[]).push(t)});
   return Object.keys(g).sort().reverse().map(d=>`<div class="dayh" data-day="${d}"><span>${DAYL(d)}</span><b>−${rp(g[d].reduce((a,t)=>a+ +t.jumlah,0))}</b></div><div class="card">${g[d].map(t=>`<div class="row" data-eid="${esc(t.id)}" onclick="editTx('${t.id}')"><div class="grow"><div class="t">${esc(ecap(t.kategori))}${String(t.id).startsWith('r-')?' <span class="mu" title="Recurring">↻</span>':String(t.id).startsWith('a-')?' <span class="mu" title="Paid yearly, spread per month">· annual</span>':''}</div>${t.catatan?`<div class="lbl">${esc(t.catatan)}</div>`:''}</div><b class="neg">−${rp(t.jumlah)}</b></div>`).join('')}</div>`).join('')}
+function expPick(){const T=today().slice(0,7),ms=[...new Set(expList().map(t=>String(nd(t.tanggal)).slice(0,7)).filter(m=>/^\d{4}-\d{2}$/.test(m)).concat([T]))].sort().reverse(),on=OM&&ms.includes(OM)?OM:T;
+  return `<div class="f" style="margin:0"><select onchange="OM=this.value;render()" aria-label="Month">${ms.map(m=>`<option value="${m}" ${m===on?'selected':''}>${MON(m)}</option>`).join('')}</select></div>`}
 function vOpsExp(){
   const l=expList(),T=today().slice(0,7),ms=[...new Set(l.map(t=>String(nd(t.tanggal)).slice(0,7)).filter(m=>/^\d{4}-\d{2}$/.test(m)).concat([T]))].sort().reverse();
   if(!OM||!ms.includes(OM))OM=T;
   const ml=l.filter(t=>String(nd(t.tanggal)).startsWith(OM)).sort((a,b)=>String(b.tanggal).localeCompare(String(a.tanggal))),tot=ml.reduce((a,t)=>a+ +t.jumlah,0);
-  return `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px"><div class="f" style="margin:0;min-width:190px"><select onchange="OM=this.value;render()" aria-label="Month">${ms.map(m=>`<option value="${m}" ${m===OM?'selected':''}>${MON(m)}</option>`).join('')}</select></div>
-   <div class="lbl">${ml.length} expenses · <b>${rp(tot)}</b></div>
-</div>
+  return `<div class="lbl" style="margin:0 4px 4px">${ml.length} expense${ml.length===1?'':'s'} · <b style="color:var(--ink)">${rp(tot)}</b></div>
   ${ml.length?expDays(ml):`<div class="card">${empty('No expenses in '+MON(OM)+' yet. Press the button above to add one.')}</div>`}
   <div class="lbl" style="padding:0 6px">Tap an expense to change or delete it. The full recap is in Finance › Transactions › Expense.</div>`;
 }
@@ -1794,7 +1885,7 @@ function vOps(){
   const eico=ops==='exp'?`<button class="impb lg" id="recBtn" onclick="recSheet()" title="Recurring" aria-label="Recurring"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-14 5.3L4 15"/><path d="M4 20v-5h5"/></svg>${bdg(nRec)}</button><button class="impb lg" id="annBtn" onclick="annSheet()" title="Annually" aria-label="Annually"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>${bdg(nAnn)}</button>`:'';
   const sseg=ops==='stock'?`<div class="seg ico">${[['list','Products'],['hist','History']].map(x=>`<button class="${stv===x[0]?'on':''}" title="${x[1]}" aria-label="${x[1]}" onclick="stv='${x[0]}';render()"><svg viewBox="0 0 24 24">${SIC[x[0]]}</svg></button>`).join('')}</div>`:'';
   const oT={stock:'Stock · '+(stv==='hist'?'History':'Products'),staff:'Staff',att:'Attendance',store:'Store',exp:'Expense',audit:'Audit'}[ops]||'Stock';
-  return `<h1>Operational<span class="h1s">${oT}</span></h1><div class="segrow"><div class="seg ico">${[['stock','Stock'],['staff','Staff'],['att','Attendance'],['store','Store'],['exp','Expense'],['audit','Audit']].map(s=>`<button class="${ops===s[0]?'on':''}" title="${s[1]}" aria-label="${s[1]}" onclick="ops='${s[0]}';render()"><svg viewBox="0 0 24 24">${OIC[s[0]]}</svg></button>`).join('')}</div>${sseg}<div class="bha" style="margin-left:auto">${ops==='audit'?audPick():ops==='att'?attPick():''}${simp}${eico}${oadd}</div></div>`+({stock:vStock,staff:vStaff,att:vAtt,store:vStore,exp:vOpsExp,audit:vAudit}[ops]||vStock)();
+  return `<h1>Operational<span class="h1s">${oT}</span></h1><div class="segrow"><div class="seg ico">${[['stock','Stock'],['staff','Staff'],['att','Attendance'],['store','Store'],['exp','Expense'],['audit','Audit']].map(s=>`<button class="${ops===s[0]?'on':''}" title="${s[1]}" aria-label="${s[1]}" onclick="ops='${s[0]}';render()"><svg viewBox="0 0 24 24">${OIC[s[0]]}</svg></button>`).join('')}</div>${sseg}<div class="bha" style="margin-left:auto">${ops==='audit'?audPick():ops==='att'?attPick():ops==='exp'?expPick():''}${simp}${eico}${oadd}</div></div>`+({stock:vStock,staff:vStaff,att:vAtt,store:vStore,exp:vOpsExp,audit:vAudit}[ops]||vStock)();
 }
 const posEmpty=what=>`<div class="card">${empty(S.cfg.url?'No '+what+' yet. It appears here once the store tablet (POS) is connected to the same Google Sheet.':'Connect Google Sheets in Settings to see '+what+' from the store tablet (POS).')}</div>`;
 // ---- Operational › Audit (owner 2026-11-27): read-only recap of the cashier tablets' Audit (POS › Audit, owner mode) ----
@@ -1813,6 +1904,8 @@ function audLoad(){if(window.__auCatData){if(!AUD)AUD=audParse(window.__auCatDat
  .catch(()=>{audErr='The wismir.id catalog could not be loaded. Check the internet connection.'}).finally(()=>{audBusy=false;if((tab==='ops'&&ops==='audit')||(tab==='mkt'&&mk==='kon'))render()})}
 const audStores=()=>S.stores.filter(s=>s.type==='Physical store').map(s=>s.name);
 // short column names: words every store name starts with are left out ("WISMIR Toko A" / "WISMIR Toko B" -> "Toko A" / "Toko B")
+// drops a first word that several names share (WISMIR Toko A, WISMIR Toko B, Gudang -> Toko A, Toko B, Gudang)
+function locShort(L){const c={};L.forEach(x=>{const w=String(x).split(/\s+/);if(w.length>2)c[w[0]]=(c[w[0]]||0)+1});const o=L.map(x=>{const w=String(x).split(/\s+/);return w.length>2&&c[w[0]]>1?w.slice(1).join(' '):String(x)});return new Set(o).size===L.length?o:L}
 function audShort(L){const W=L.map(x=>String(x).split(/\s+/));let k=0;while(L.length>1&&W.every(w=>w.length>k+1&&w[k]===W[0][k]))k++;if(k&&W.some(w=>w.slice(k).join(' ').length<=2))k--;return L.map((x,i)=>W[i].slice(k).join(' ')||x)}
 function audMap(){const m={};P('audit').forEach(r=>{let z={};try{z=JSON.parse(r.status||'{}')||{}}catch(e){}m[String(r.id)]={z:z,by:String(r.oleh||''),t:+r.t||0,w:String(r.waktu||'')}});return m}
 const audOf=(M,st,f,z)=>{const r=M[st+'|'+f];return (r&&r.z&&r.z[z])||'ok'};
@@ -1828,7 +1921,7 @@ function audLast(M,sts){const last={};Object.keys(M).forEach(id=>{const st=id.sl
  return `<div class="card audlu"><div class="lbl">Last updated</div>${sts.length===1?`<b class="audlt">${when(last[sts[0]])}</b>`:sts.map((st,i)=>`<div class="audlr"><span>${esc(nm[i])}</span><span>${when(last[st])}</span></div>`).join('')}</div>`}
 function vAudit(){
  audLoad();const all=audStores(),sts=ASt==='all'||all.indexOf(ASt)<0?all:[ASt],M=audMap();if(ASt!=='all'&&all.indexOf(ASt)<0)ASt='all';
- const head=`<div class="lbl" style="margin:0 4px 12px">Restock list from the store tablets (POS › Audit, owner mode) · view only</div>`+(audErr?`<div class="card">${empty(esc(audErr))}</div>`:'')+(S.cfg.codeOld?`<div class="card">${empty('Update Code.gs DASHBOARD to see the audit from the tablets.')}</div>`:'');
+ const head=`<div class="lbl" style="margin:0 4px 12px">Restock list from the store tablets (POS › Audit) · view only</div>`+(audErr?`<div class="card">${empty(esc(audErr))}</div>`:'')+(S.cfg.codeOld?`<div class="card">${empty('Update Code.gs DASHBOARD to see the audit from the tablets.')}</div>`:'');
  if(!AUD)return head+`<div class="card">${empty(audBusy||!audErr?'Loading the wismir.id catalog…':'No catalog on this device yet.')}</div>`;
  let nl=0,no=0;const G=AUD.map(p=>{const ix=p.foto.map((f,j)=>j).filter(j=>{const w=audWorst(M,sts,p,p.foto[j]);if(w==='out')no++;else if(w==='low')nl++;return w!=='ok'});return {p:p,ix:ix}}).filter(g=>g.ix.length);
  const kp=`<div class="audk"><div class="card"><div class="lbl">Need restock</div><b>${nl+no}</b><span class="lbl">variations</span></div><div class="card"><div class="lbl"><i class="aud out"></i>Out</div><b>${no}</b></div><div class="card"><div class="lbl"><i class="aud low"></i>Low</div><b>${nl}</b></div>${audLast(M,sts)}</div>`;
@@ -1914,7 +2007,7 @@ const cleanStore=v=>{if(v.type!=='Online store')v.sumber='';return v};
 function addStore(){form('New store',storeFields(),v=>{if(v.type==='Online store'&&!v.sumber)return err('Add a physical store or warehouse first: an online store takes its stock from one.'),false;S.stores.push({id:uid(),...cleanStore(v)});save()})}
 function editStore(id){const p=S.stores.find(x=>x.id===id);form('Edit store',storeFields(p),v=>{if(v.type==='Online store'&&!v.sumber)return err('Choose where this online store takes its stock from.'),false;Object.assign(p,cleanStore(v));save()},()=>{S.stores=S.stores.filter(x=>x.id!==id);save()})}
 function vStore(){
-  return `<div class="lbl" style="margin:0 4px 14px">${S.stores.length} stores · Physical and online stores can be chosen on the store tablet (POS); online stores sell from the stock of their \"Stock from\" store. Warehouses only hold stock. Tap a store to choose its products. Do not rename a store once it is used: stock history is kept by name.</div><div class="card">${S.stores.length?S.stores.map(p=>`<div class="row" onclick="editStore('${p.id}')"><span class="th">${esc((p.name||'?')[0])}</span><div class="grow"><div class="t">${esc(p.name)}</div><div class="lbl">${[stype(p)==='Online store'?'Stock from '+esc(p.sumber||'?'):'',(()=>{const a=storeProds(p);return a?a.length+(a.length===1?' product':' products'):'All products'})(),esc(p.address)].filter(Boolean).join(' · ')}</div></div><div style="text-align:right"><span class="pill">${esc(stype(p))}</span></div></div>`).join(''):empty('No stores yet. Press the button above to add one.')}</div>`;
+  return `<div class="lbl" style="margin:0 4px 14px">${S.stores.length} store${S.stores.length===1?'':'s'} · tap one to choose its products. Do not rename a store once it is used: its stock history is kept by name.</div><div class="card">${S.stores.length?S.stores.map(p=>`<div class="row" onclick="editStore('${p.id}')"><span class="th">${esc((p.name||'?')[0])}</span><div class="grow"><div class="t">${esc(p.name)}</div><div class="lbl">${[stype(p)==='Online store'?'Stock from '+esc(p.sumber||'?'):'',(()=>{const a=storeProds(p);return a?a.length+(a.length===1?' product':' products'):'All products'})(),esc(p.address)].filter(Boolean).join(' · ')}</div></div><div style="text-align:right"><span class="pill">${esc(stype(p))}</span></div></div>`).join(''):empty('No stores yet. Press the button above to add one.')}</div>`;
 }
 function vStock(){
   return stv==='hist'?vHist():vProducts();
@@ -2038,8 +2131,8 @@ function importCount(){
 }
 function vProducts(){
   const m=posStock(),L=posLocs(),l=[...S.products].sort((a,b)=>(isOff(a)-isOff(b))||pname(a).localeCompare(pname(b)));
-  return `<div class="card" style="overflow-x:auto">${l.length?`<table class="stab ptab"><thead><tr><th>Product</th>${L.map(x=>`<th>${esc(x)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${l.map(p=>{const s=m[p.id]||{},tot=prodTotal(p,m),off=isOff(p);return `<tr class="${off?'fut':''}" data-pid="${esc(p.id)}" onclick="editProduct('${p.id}')"><td><div class="t">${esc(p.nama)}${p.varian?' · '+esc(p.varian):''}</div><div class="lbl">${esc(p.kategori||'No category')}${p.brand?' · '+esc(p.brand):''}${p.sku?' · '+esc(p.sku):''}${off?' · Hidden from cashier':''}</div></td>${L.map(x=>`<td class="cc${(s[x]||0)<0?' neg':''}" title="Tap to count" onclick="event.stopPropagation();cellCount('${esc(p.id)}',${esc(JSON.stringify(x))})">${s[x]||0}</td>`).join('')}<td><b class="${!off&&tot<=minOf(p)?'neg':''}">${tot}</b></td></tr>`}).join('')}</tbody></table>`:empty('No products yet. Press the button above to add one.')}</div>
-  <div class="lbl" style="padding:0 6px">One product list for the dashboard and the store tablet (POS). Stock per warehouse and store comes from the POS; tap a stock number to correct it with a stock count (opname). Online stores sell from the stock of the store chosen in Operational › Store. Products hidden from the cashier stay here, dimmed.</div>`;
+  return `<div class="card" style="overflow-x:auto">${l.length?`<table class="stab ptab"><thead><tr><th>Product</th>${locShort(L).map((x,i)=>`<th title="${esc(L[i])}">${esc(x)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${l.map(p=>{const s=m[p.id]||{},tot=prodTotal(p,m),off=isOff(p);return `<tr class="${off?'fut':''}" data-pid="${esc(p.id)}" onclick="editProduct('${p.id}')"><td><div class="t">${esc(p.nama)}${p.varian?' · '+esc(p.varian):''}</div><div class="lbl">${esc(p.kategori||'No category')}${p.brand?' · '+esc(p.brand):''}${p.sku?' · '+esc(p.sku):''}${off?' · Hidden from cashier':''}</div></td>${L.map(x=>`<td class="cc${(s[x]||0)<0?' neg':''}" title="Tap to count" onclick="event.stopPropagation();cellCount('${esc(p.id)}',${esc(JSON.stringify(x))})">${s[x]||0}</td>`).join('')}<td><b class="${!off&&tot<=minOf(p)?'neg':''}">${tot}</b></td></tr>`}).join('')}</tbody></table>`:empty('No products yet. Press the button above to add one.')}</div>
+  <div class="lbl" style="padding:0 6px">Tap a product to edit it, or a stock number to correct it with a stock count. Dimmed = hidden from the cashier.</div>`;
 }
 // Category and brand are typed freely; names used before are offered as suggestions
 const usedVals=k=>[...new Set(S.products.map(p=>String(p[k]||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
@@ -2166,7 +2259,7 @@ const payTapDel=(k,lbl)=>`<button class="pyx${PAYUI.del===k?' ask':''}" onclick=
 function payHead(t,sum,icon){return `<div class="pyh" style="cursor:default"><span class="pyic">${icon}</span><span style="flex:1;text-align:left"><b>${esc(t)}</b><span class="lbl" style="display:block;margin:0">${esc(sum)}</span></span></div>`}
 function payHtml(){
   const p=payCfg(),st=payStores(),U=PAYUI,T=payTypes();
-  const IC={Cash:'💵',Transfer:'🏦',EDC:'💳',QRIS:'▦'};
+  const IC={Cash:'<svg viewBox="0 0 24 24"><rect x="3" y="6.5" width="18" height="11" rx="2.5"/><circle cx="12" cy="12" r="2.4"/></svg>',Transfer:'<svg viewBox="0 0 24 24"><path d="M4 9.5 12 5l8 4.5zM5 19h14M7 12.5V16M12 12.5V16M17 12.5V16"/></svg>',EDC:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10h18M7 14.5h3"/></svg>',QRIS:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.2"/><rect x="14" y="4" width="6" height="6" rx="1.2"/><rect x="4" y="14" width="6" height="6" rx="1.2"/><path d="M14 14h2.5v2.5M20 14v6h-6"/></svg>'};
   const fld=(id,lbl,val,ph,w)=>`<div class="f" style="${w?'flex:'+w+';':''}margin:0"><label>${lbl}</label><input id="${id}" value="${esc(val||'')}" placeholder="${ph||''}"></div>`;
   // Cash
   const cash='';
@@ -2192,8 +2285,8 @@ function payHtml(){
    const sub=(k,list,lab)=>list.length?`<div class="pysub"><span class="lbl" style="margin:0">${lab}</span><div class="pychips">${list.map(x=>{const on=!o[k]||o[k].includes(x.id);return `<button class="pytog sm${on?' on':''}" onclick="payTogSub('${nm}','${k}','${x.id}')">${on?'✓ ':''}${esc(x.t)}</button>`}).join('')}</div></div>`:'';
    return `<div class="pystore"><div class="t">${esc(s.name)} <span class="lbl" style="margin:0">· ${/^physical/i.test(s.type)?'Physical store':'Online store'}</span></div><div class="pychips">${T.map(t=>`<button class="pytog${o.m.includes(t)?' on':''}" onclick="payTog('${nm}','${pq(t)}')" aria-pressed="${o.m.includes(t)}">${o.m.includes(t)?'✓ ':''}${esc(t)}</button>`).join('')}</div>
    ${o.m.includes('Transfer')?sub('b',p.banks.map(b=>({id:b.id,t:b.bank+' '+b.no.slice(-4)})),'Accounts shown at this store'):''}${o.m.includes('EDC')?sub('e',p.edc.map(e=>({id:e.id,t:e.name})),'EDC at this store'):''}
-   ${o.m.includes('QRIS')?`<div class="pysub"><span class="lbl" style="margin:0">QRIS of this store</span><div class="pychips">${p.qris.length?p.qris.map(q=>`<button class="pytog sm${o.q===q.id?' on':''}" onclick="payPickQ('${nm}','${o.q===q.id?'':q.id}')">${o.q===q.id?'✓ ':''}${esc(q.name)}</button>`).join(''):'<span class="lbl" style="margin:0">Add a QRIS code above first.</span>'}</div></div>${o.q?'':'<div class="lbl neg" style="margin:4px 6px 0">No QRIS code chosen: the cashier will only record “QRIS” without a QR on screen.</div>'}`:''}</div>`}).join('')||'<div class="lbl">No stores yet. Add them in Operational › Store.</div>';
-  return `${cards}${cu}${addT}<div class="card" style="margin-top:14px"><div class="pdt">Payment per store</div><div class="lbl" style="margin:0 0 8px">Choose what each store accepts. Only these show at that store's cashier, and the QRIS code is turned into a QR with the exact amount for every sale.</div>${rows}</div>`}
+   ${o.m.includes('QRIS')?`<div class="pysub"><span class="lbl" style="margin:0">QRIS of this store</span><div class="pychips">${p.qris.length?p.qris.map(q=>`<button class="pytog sm${o.q===q.id?' on':''}" onclick="payPickQ('${nm}','${o.q===q.id?'':q.id}')">${o.q===q.id?'✓ ':''}${esc(q.name)}</button>`).join(''):'<span class="lbl" style="margin:0">Add a QRIS code first.</span>'}</div></div>${o.q?'':'<div class="lbl neg" style="margin:4px 6px 0">No QRIS code chosen: the cashier will only record “QRIS” without a QR on screen.</div>'}`:''}</div>`}).join('')||'<div class="lbl">No stores yet. Add them in Operational › Store.</div>';
+  return `<div class="set2"><div>${cards}${cu}${addT}</div><div><div class="card scard"><div class="pdt">Payment per store</div><div class="lbl" style="margin:0 0 8px">Choose what each store accepts. Only these show at that store's cashier, and the QRIS code is turned into a QR with the exact amount for every sale.</div>${rows}</div></div></div>`}
 function payTogSub(n,k,id){const p=payCfg(),o=Object.assign({m:PAYDEF.slice(),q:''},p.stores[n]||{});const all=(k==='b'?p.banks:p.edc).map(x=>x.id);let cur=o[k]?o[k].slice():all.slice();const i=cur.indexOf(id);if(i>=0){if(cur.length===1)return;cur.splice(i,1)}else cur.push(id);o[k]=cur.length===all.length?null:cur;p.stores[n]=o;paySave();render()}
 function payAddBank(){const v=i=>($('#'+i).value||'').trim();if(!v('pb1')||!v('pb2')||!v('pb3')){PAYUI.err='Fill in bank, account number and account name.';render();return}payCfg().banks.push({id:'b'+Date.now().toString(36),bank:v('pb1'),no:v('pb2'),name:v('pb3')});PAYUI.err='';paySave();render()}
 function payAddEdc(){const v=($('#pe1').value||'').trim();if(!v){PAYUI.err='Type the EDC name.';render();return}payCfg().edc.push({id:'e'+Date.now().toString(36),name:v});PAYUI.err='';paySave();render()}
@@ -2246,14 +2339,14 @@ function vSet(){
   if(sv==='rc')return head+rcHtml();
   if(sv==='dev')return head+`<div class="card" id="devCard">${devHtml()}</div>`;
   if(sv==='bk')return head+`<div class="card" id="bkCard">${bkHtml()}</div>`;
-  return head+`<div class="card"><div class="f"><label>Google Apps Script Web App URL</label><input id="cu" value="${esc(S.cfg.url)}" placeholder="https://script.google.com/macros/s/…/exec"></div>
+  return head+`<div class="set2"><div><div class="card scard"><div class="pdt">Connection</div><div class="f"><label>Google Apps Script Web App URL</label><input id="cu" value="${esc(S.cfg.url)}" placeholder="https://script.google.com/macros/s/…/exec"></div>
   <div class="f"><label>Access PIN</label><input id="cp" type="password" value="${esc(S.cfg.pin)}"></div><div class="lbl" style="margin:-4px 6px 10px">This PIN also unlocks the dashboard on this device.</div>
   <div class="f"><label>Website catalog URL (Apps Script, for Marketing › Website)</label><input id="cw" value="${esc(S.cfg.catUrl||'')}" placeholder="https://script.google.com/macros/s/…/exec"></div>
   <div class="f"><label>Website catalog password (empty = same as the Access PIN)</label><input id="cwp" type="password" value="${esc(S.cfg.catPass||'')}"></div><div class="lbl" style="margin:-4px 6px 10px">Must match ADMIN_PASSWORD of the catalog script. It is separate from the dashboard script, so the cashier tablets are not affected.</div>
-  <button class="btn" onclick="saveCfg()">Save settings</button></div>
-  <div class="card"><button class="btn sec" onclick="pushSheets()">Send data to Sheets</button><button class="btn sec" onclick="pullSheets()">Load data from Sheets</button><div id="st">${esc(status)}</div></div>
-  <div class="card"><button class="btn sec" onclick="backup()">Download backup (JSON)</button></div>
-  <div class="card" id="rkCard">${rkHtml()}</div>
+  <button class="btn" onclick="saveCfg()">Save settings</button></div></div>
+  <div><div class="card scard"><div class="pdt">Sync now</div><button class="btn sec" onclick="pushSheets()">Send data to Sheets</button><button class="btn sec" onclick="pullSheets()">Load data from Sheets</button><div id="st">${esc(status)}</div></div>
+  <div class="card scard" id="rkCard">${rkHtml()}</div>
+  <div class="card scard"><div class="pdt">Copy on this device</div><button class="btn sec" onclick="backup()">Download backup (JSON)</button></div></div></div>
   <div class="lbl" style="padding:0 6px">Changes sync to Sheets automatically once the URL and PIN are set. Store data (sales, stock, attendance) comes from the store tablet (POS) through the same Sheet.</div>`;
 }
 
@@ -2370,8 +2463,8 @@ function bkHtml(){
   const T='<div class="pdt">Back up</div>';
   if(!devOn())return T+'<div class="lbl pdn">Connect Google Sheets first (Data tab: URL and PIN).</div>';
   if(S.cfg.codeOld)return T+'<div class="lbl pdn neg">Update Code.gs (v'+NEED_CODE+') first, see the notice at the top of the page.</div>';
-  const L=BK.list,row='display:flex;align-items:center;gap:12px';
-  let h=T+'<div style="'+row+'"><div class="lbl pdn" style="flex:1;min-width:0;margin:0">Every night around 02:00 the whole Sheet is copied to the Drive folder “Cadangan WISMIR”: the last 30 daily copies and 12 month-start copies. '+(BK.folder?'<a href="'+esc(BK.folder)+'" target="_blank" rel="noopener" style="color:var(--red);font-weight:600">Open Drive folder ↗</a>':'')+'</div><button class="pdx" id="bkNowBtn" onclick="bkNow()">'+(BK.nb?'Backing up…':'Back up now')+'</button></div>';
+  const L=BK.list,row='display:flex;align-items:center;gap:12px;flex-wrap:wrap';
+  let h=T+'<div style="'+row+'"><div class="lbl pdn" style="flex:1 1 230px;min-width:0;margin:0">Every night around 02:00 the whole Sheet is copied to the Drive folder “Cadangan WISMIR”: the last 30 daily copies and 12 month-start copies. '+(BK.folder?'<a href="'+esc(BK.folder)+'" target="_blank" rel="noopener" style="color:var(--acct);font-weight:600">Open Drive folder ↗</a>':'')+'</div><button class="pdx nt" id="bkNowBtn" onclick="bkNow()">'+(BK.nb?'Backing up…':'Back up now')+'</button></div>';
   if(BK.msg)h+='<div class="pdok" style="margin-top:10px">'+esc(BK.msg)+'</div>';
   if(BK.err)h+='<div class="lbl neg pdn" style="margin-top:10px">'+esc(BK.err)+'</div>';
   h+='<div class="pdt" style="margin-top:22px;border-top:1px solid var(--line);padding-top:16px">Restore</div><div class="lbl pdn">Puts the whole Sheet back to the chosen moment (products, finance, stock, receipts, shifts). A safety copy “Before restore” is made first. Do it only when the stores are closed.</div>';

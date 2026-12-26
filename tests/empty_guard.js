@@ -13,7 +13,7 @@ let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
  const conn=async()=>{const p=await (await br.newContext({viewport:{width:1280,height:900}})).newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(B+'/dashboard.html');await p.evaluate(()=>{tab='set';render()});await p.fill('#cu',URL_);await p.fill('#cp','9999');await p.evaluate(()=>saveCfg());await until(()=>p.evaluate(()=>S.cfg.pulled===1),15000,'pull');return p};
  const L=await conn();
  const rows=['Tanggal\tKategori\tJumlah\tCatatan'];for(let i=1;i<=30;i++)rows.push(String(1+i%27).padStart(2,'0')+'/0'+(1+i%9)+'/2025\tstaff\t'+(100000+i)+'\tx'+i);
- await L.evaluate(()=>{tab='tx';fv='tx';txf='Expense';render()});await L.click('text=Import expenses');await L.fill('#etext',rows.join('\n'));await L.click('#ego');
+ await L.evaluate(()=>{tab='tx';fv='tx';txf='Expense';render()});await L.click('[aria-label="Import expenses"]');await L.fill('#etext',rows.join('\n'));await L.click('#ego');
  await until(async()=>await nexp()===30,15000,'pushed');ok(true,'30 expenses on the Sheet');
  // a phone that has loaded them too
  const P=await conn();ok(await P.evaluate(()=>S.tx.filter(t=>t.jenis==='Expense').length===30),'second device loaded 30');

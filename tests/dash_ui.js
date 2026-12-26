@@ -13,7 +13,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  await p.route('**/exec**',async r=>{await sleep(800);await r.continue()});
  await p.click('#sync');await sleep(150);
  ok((await st())==='busy|ok','tapping the logo shows the spinning ring: '+await st());
- ok(await p.evaluate(()=>getComputedStyle(document.querySelector('#sync .lmd')).animationName==='lmspin'),'the ring is spinning');
+ ok(await p.evaluate(()=>getComputedStyle(document.querySelector('#sync .lml')).animationName==='lmdraw')&&!await p.$('#sync .lmd'),'the logo line is drawn, no circle');
  const before=await p.evaluate(()=>status);await p.click('#sync');await sleep(50);
  ok((await st()).startsWith('busy'),'a second tap while syncing is ignored');
  await sleep(2000);ok((await st())==='idle|ok','back to normal when done: '+await st());
@@ -22,7 +22,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  await p.click('#sync');ok((await st()).startsWith('busy'),'even a fast sync shows the spinner');await sleep(1200);ok((await st()).startsWith('idle'),'… and ends');
  // failure: offline -> red dot, then a good sync clears it
  await ctx.setOffline(true);await p.click('#sync');await sleep(1500);
- ok((await st())==='idle|bad','failed sync leaves a red dot: '+await st());
+ ok((await st())==='idle|bad','failed sync is marked on the logo: '+await st());
  await ctx.setOffline(false);await p.click('#sync');await sleep(1500);
  ok((await st())==='idle|ok','next successful sync clears it: '+await st());
  await p.screenshot({path:'sync.png',clip:{x:0,y:0,width:300,height:70}});

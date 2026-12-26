@@ -38,7 +38,7 @@ async function api(route){
  // 1. Marketing: two icon tabs, campaigns first; Website without a catalog URL
  await D.evaluate(()=>{tab='mkt';render()});
  ok(await D.$$eval('#app .seg.ico button',b=>b.map(x=>x.title).join())==='Content,Website,Campaigns','Marketing has three icon tabs from the left: Content, Website, Campaigns (testimonials are inside Website)');
- ok((await D.textContent('#app')).includes('Spent')&&await D.isVisible('#cta'),'Campaigns is the default and keeps its New campaign button');
+ ok((await D.textContent('#app')).includes('Spent')&&await D.isVisible('#mktAdd'),'Campaigns is the default and keeps its New campaign button');
  await D.click('#app .seg.ico button[title=Website]');
  ok((await D.textContent('#app')).includes('Website catalog URL in Settings')&&!(await D.isVisible('#cta')),'without a catalog URL it asks for one in Settings (header button hidden)');
  await D.evaluate(()=>{tab='set';render()});

@@ -23,7 +23,7 @@ const nav=async(pg,t)=>{await pg.click(t==='home'?'#menuBtn':t==='owner'?'#ownBt
  await nav(A,'home');await A.click('[data-a=tgStaff]');await A.fill('#cashStart','0');await A.click('[data-a=openShift]');await A.waitForTimeout(200);
  await A.click('#grid .pc');await A.fill('#pp','150000');await A.click('[data-a=addLine]');await A.click('[data-a=pay]');await A.click('[data-a=setMethod][data-m=Transfer]');await A.click('#sheet [data-a=x]');
  await until(()=>A.evaluate(()=>window.__wismir.S.outbox.length===0),10000,'sent');
- await D.evaluate(()=>pullSheets());await D.evaluate(()=>{tab='home';render()});
+ await D.evaluate(()=>pullSheets());await D.evaluate(()=>{tab='home';render()});await D.waitForTimeout(1300); // the big number counts up for 0.9 s
  let t=txt(await D.textContent('#app'));
  ok(t.includes("Today's sales")&&t.includes('Rp 150.000')&&!t.includes('Net profit'),'big number = today\'s sales from the open shift (150.000)');
  ok(t.includes('This week')&&!t.includes('This month')&&t.includes('Sales, last 7 days'),'labels: This week, Sales, last 7 days');
