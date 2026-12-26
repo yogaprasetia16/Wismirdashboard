@@ -27,8 +27,8 @@ const nav=async(pg,t)=>{await pg.click(t==='home'?'#menuBtn':t==='owner'?'#ownBt
  let t=txt(await D.textContent('#app'));
  ok(t.includes("Today's sales")&&t.includes('Rp 150.000')&&!t.includes('Net profit'),'big number = today\'s sales from the open shift (150.000)');
  ok(t.includes('This week')&&!t.includes('This month')&&t.includes('Sales, last 7 days'),'labels: This week, Sales, last 7 days');
-const inc=await D.evaluate(()=>sums(monthTx()).i+150000).then(v=>v.toLocaleString('id-ID'));
- ok(t.includes("'s income Rp "+inc)&&t.includes("'s expense Rp 20.000"),'income this month includes the open shift; expenses of this month');
+ // owner 2026-12-26: the income/expense lines under the big number were replaced by today's sales per store (full numbers, share in %)
+ ok(/Toko A\s*100%\s*150\.000/.test(t)&&!t.includes("'s income")&&!t.includes("'s expense"),'today\'s sales per store (Toko A 100% · 150.000); no income/expense lines in the hero');
  const mrev=()=>D.evaluate(()=>salesRows().filter(r=>r.m===today().slice(0,7)&&r.st==='Toko A').reduce((a,r)=>a+r.v,0));
  ok(await mrev()===150000,'Finance revenue (Report/Income) of this month includes the open shift (owner 2026-11-18)');
  const bars=await D.$$eval('.hero .bars > div',e=>e.map(x=>({l:x.lastChild.textContent.trim(),v:x.querySelector('.bv').textContent,h:parseFloat(x.querySelector('i').style.height)})));
