@@ -296,12 +296,17 @@ html[data-theme=dark] .gp.up{background:#1f3a2b}html[data-theme=dark] .gp.dn{bac
 :root{--aok:#3e7a52;--alow:#e0a63a;--aout:#c0392b;--alowt:#1a1512}
 html[data-theme=dark]{--aok:#6db587;--alow:#e8b85a;--aout:#e2705a;--alowt:#1a1512}
 .aud{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}.aud.low{background:var(--alow)}.aud.out{background:var(--aout)}
-.aus{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 6px;border-radius:99px;font-size:11.5px;font-weight:800;color:#fff}.aus.ok{background:var(--aok)}.aus.low{background:var(--alow);color:var(--alowt)}.aus.out{background:var(--aout)}
+.aus{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 6px;border-radius:99px;font-size:11.5px;font-weight:800;color:#fff}.aus.na{background:#c9ccd1;color:#6b7078}.aus.ok{background:var(--aok)}.aus.low{background:var(--alow);color:var(--alowt)}.aus.out{background:var(--aout)}
 .audk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}.audk b.audlt{font-size:17px;margin-top:4px}.audlr{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:2px 0}.audlr span:first-child{font-weight:700;white-space:nowrap}.audlr span:last-child{color:var(--mute);white-space:nowrap}.audk .card{margin:0;padding:12px 16px}.audk b{display:block;font-size:24px;line-height:1.2}
 .audg{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px;margin-bottom:12px}
 .audh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}.audh b{font-size:16px}.audh .lbl{margin-left:auto}
 .audl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}@media (max-width:1180px){.audl{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:860px){.audl{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.audc{display:grid;grid-template-columns:100px minmax(0,1fr);border:1.5px solid var(--aout);border-radius:16px;overflow:hidden;cursor:pointer;background:var(--card)}
+.apg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}.apc{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card);cursor:pointer;display:flex;flex-direction:column}.apc.out{border:2px solid var(--aout)}.app{position:relative;aspect-ratio:3/4;background:linear-gradient(160deg,#f4efe6,#e6dfd2);overflow:hidden}.app img{width:100%;height:100%;object-fit:cover;display:block}.apb{position:absolute;top:8px;right:8px;font-size:11px;font-weight:800;border-radius:99px;padding:3px 9px;background:var(--aout);color:#fff}.apb.chk{width:22px;height:22px;padding:0;display:grid;place-items:center;background:var(--aok)}.apb.chk svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.apn{position:absolute;left:8px;bottom:8px;font-size:11px;font-weight:700;background:rgba(255,255,255,.9);border-radius:99px;padding:3px 9px;color:#2b2118}.apm{padding:10px 12px 12px;line-height:1.25}.apm b{display:block;font-size:14px}.apm span{font-size:12px;color:var(--mut,#8a7f72)}
+@media (max-width:520px){.apg{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+.audth{display:flex;gap:8px;overflow-x:auto;margin:0 0 12px}.audth img{width:54px;height:72px;object-fit:cover;border-radius:10px;border:2px solid transparent;flex:0 0 auto;cursor:pointer}.audth img.on{border-color:var(--acc)}
+.avrow{display:flex;gap:14px;align-items:center;margin-bottom:12px}.avrow .audbig{flex:1;min-width:0;margin:0}.avzs{display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;flex:0 0 auto}.avz{width:56px;height:56px;border-radius:50%;border:0;background:#2f6fed;color:#fff;font:700 16px inherit;font-family:inherit;cursor:pointer;display:grid;place-items:center;transition:background .15s,transform .1s}.avz:active{transform:scale(.94)}.avz.na{background:#c9ccd1;color:#6b7078}
+.audxw{position:sticky;top:0;height:0;z-index:6;text-align:right}.audx{width:40px;height:40px;border-radius:50%;border:0;background:var(--red,#d93b2f);color:#fff;display:grid;place-items:center;float:right;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25);margin:-4px -4px 0 0}.audx svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round}
+.audc.okc{border-color:var(--line)}.audc.lowc{border-color:var(--alow)}.audc{display:grid;grid-template-columns:100px minmax(0,1fr);border:1.5px solid var(--aout);border-radius:16px;overflow:hidden;cursor:pointer;background:var(--card)}
 .audp{background:var(--sec);min-height:96px}.audp img{width:100%;height:100%;object-fit:cover;display:block}
 .audb{padding:8px 10px;min-width:0;display:flex;flex-direction:column;gap:6px}.audb .t{font-weight:700;font-size:13.5px}
 .audt{border-collapse:collapse;width:100%;table-layout:fixed}.audt th{font-size:10.5px;font-weight:700;color:var(--mute);text-align:center;padding:0 2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.audt th:first-child,.audt td:first-child{width:26px;text-align:left;font-size:12px;font-weight:700;color:var(--mute)}.audt td{text-align:center;padding:2px}.audt .aus{min-width:24px;height:24px;font-size:10.5px;padding:0 4px}
@@ -346,11 +351,11 @@ html:not([data-tab=home]):not([data-tab=task]) #app{margin-top:20px}
  .wrap{padding-left:14px;padding-right:14px;padding-top:14px}.panel{padding:16px;border-radius:26px}
  #hi{font-size:26px;flex:1 1 100%}.top2{gap:12px;margin:16px 0}
  #kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
- .kpi,.kpi[data-k]{gap:9px;margin:0;padding:10px;background:var(--panel);border:1px solid var(--pborder);border-radius:18px}
+ .kpi,.kpi[data-k]{gap:9px;margin:0;padding:10px 4px;background:none;border:0;border-radius:0}.kpi[data-k]:hover{background:none}
  .kpi .ic{width:32px;height:32px}.kpi .ic svg{width:16px;height:16px}.kpi .kv{line-height:1.15}.kpi .lbl{line-height:1.2;white-space:nowrap}
  .lx{display:none}.lx2{display:inline}
  .lf{display:none}.rs{font-size:0}.rs::after{content:attr(data-s);font-size:13.5px}
- .seg.ico{max-width:100%}.seg.ico button,.dvt.ico button{flex:0 1 42px;width:42px;min-width:0;height:40px}
+ .seg.ico{max-width:100%}.seg.ico button,.dvt.ico button{flex:0 0 40px;width:40px;min-width:0;height:40px}
  .segrow>.bha:has(select){flex:1 1 200px}.segrow>.bha .f{flex:1;min-width:0}
  .segrow{gap:10px}.kpr3{gap:12px 24px;padding:14px 16px}
  .card{padding-left:14px;padding-right:14px}.pyc{padding:0}
@@ -358,7 +363,7 @@ html:not([data-tab=home]):not([data-tab=task]) #app{margin-top:20px}
  .ptab th:first-child,.ptab td:first-child{position:sticky;left:-14px;z-index:1;background:var(--card);padding-left:14px;margin-left:-14px;min-width:132px;max-width:150px;box-shadow:1px 0 0 var(--line)}
  .ptab td{padding-top:12px;padding-bottom:12px}
  .pytog{padding:8px 11px}.live{font-size:12.5px}
- .segrow .seg.ico button{flex-basis:36px;width:36px}.segrow{gap:8px}.segrow .bha{gap:8px}
+ .segrow .seg.ico button{flex:0 0 40px;width:40px;height:40px}.segrow{gap:8px}.segrow .bha{gap:8px}
  .kpr3{display:grid;grid-template-columns:auto auto auto;gap:10px;justify-content:space-between}.kpr3 .kv{font-size:16px}
  .fintop>.card.fcard{min-height:0}.seg.sc+.f{flex:1;min-width:110px!important}
  .rplot .rvl:not(.key){display:none}.viz .xl{font-size:11px}
@@ -1883,16 +1888,16 @@ function vOps(){
   const oadd=oNew?`<button class="addd lg" id="opsAdd" onclick="${oNew[0]}()" title="${oNew[1]}" aria-label="${oNew[1]}"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>`:'';
   const nRec=(S.rec||[]).length,nAnn=(S.ann||[]).filter(a=>!annDone(a)).length,bdg=n=>n?`<span class="bd2">${n}</span>`:'';
   const eico=ops==='exp'?`<button class="impb lg" id="recBtn" onclick="recSheet()" title="Recurring" aria-label="Recurring"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-14 5.3L4 15"/><path d="M4 20v-5h5"/></svg>${bdg(nRec)}</button><button class="impb lg" id="annBtn" onclick="annSheet()" title="Annually" aria-label="Annually"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>${bdg(nAnn)}</button>`:'';
-  const sseg=ops==='stock'?`<div class="seg ico">${[['list','Products'],['hist','History']].map(x=>`<button class="${stv===x[0]?'on':''}" title="${x[1]}" aria-label="${x[1]}" onclick="stv='${x[0]}';render()"><svg viewBox="0 0 24 24">${SIC[x[0]]}</svg></button>`).join('')}</div>`:'';
-  const oT={stock:'Stock · '+(stv==='hist'?'History':'Products'),staff:'Staff',att:'Attendance',store:'Store',exp:'Expense',audit:'Audit'}[ops]||'Stock';
-  return `<h1>Operational<span class="h1s">${oT}</span></h1><div class="segrow"><div class="seg ico">${[['stock','Stock'],['staff','Staff'],['att','Attendance'],['store','Store'],['exp','Expense'],['audit','Audit']].map(s=>`<button class="${ops===s[0]?'on':''}" title="${s[1]}" aria-label="${s[1]}" onclick="ops='${s[0]}';render()"><svg viewBox="0 0 24 24">${OIC[s[0]]}</svg></button>`).join('')}</div>${sseg}<div class="bha" style="margin-left:auto">${ops==='audit'?audPick():ops==='att'?attPick():ops==='exp'?expPick():''}${simp}${eico}${oadd}</div></div>`+({stock:vStock,staff:vStaff,att:vAtt,store:vStore,exp:vOpsExp,audit:vAudit}[ops]||vStock)();
+  const sseg=ops==='stock'?`<div class="seg ico">${[['list','Products'],['hist','History']].map(x=>`<button class="${stv===x[0]?'on':''}" title="${x[1]}" aria-label="${x[1]}" onclick="stv='${x[0]}';render()"><svg viewBox="0 0 24 24">${SIC[x[0]]}</svg></button>`).join('')}</div>`:ops==='audit'?`<div class="seg ico">${[['all','All',SIC.list],['need','Need restock','<path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.2v.1"/>']].map(x=>`<button class="${AV===x[0]?'on':''}" style="position:relative" title="${x[1]}" aria-label="${x[1]}" onclick="AV='${x[0]}';render()"><svg viewBox="0 0 24 24">${x[2]}</svg>${x[0]==='need'&&audNeedN()?`<span class="bd2" style="background:var(--aout);color:#fff">${audNeedN()}</span>`:''}</button>`).join('')}</div>`:'';
+  const oT={stock:'Stock · '+(stv==='hist'?'History':'Products'),staff:'Staff',att:'Attendance',store:'Store',exp:'Expense',audit:'Cek · '+(AV==='all'?'All':'Need restock')}[ops]||'Stock';
+  return `<h1>Operational<span class="h1s">${oT}</span></h1><div class="segrow"><div class="seg ico">${[['stock','Stock'],['staff','Staff'],['att','Attendance'],['store','Store'],['exp','Expense'],['audit','Cek']].map(s=>`<button class="${ops===s[0]?'on':''}" title="${s[1]}" aria-label="${s[1]}" onclick="ops='${s[0]}';render()"><svg viewBox="0 0 24 24">${OIC[s[0]]}</svg></button>`).join('')}</div>${sseg}<div class="bha" style="margin-left:auto">${ops==='audit'?(AV==='all'?'':audPick()):ops==='att'?attPick():ops==='exp'?expPick():''}${simp}${eico}${oadd}</div></div>`+({stock:vStock,staff:vStaff,att:vAtt,store:vStore,exp:vOpsExp,audit:vAudit}[ops]||vStock)();
 }
 const posEmpty=what=>`<div class="card">${empty(S.cfg.url?'No '+what+' yet. It appears here once the store tablet (POS) is connected to the same Google Sheet.':'Connect Google Sheets in Settings to see '+what+' from the store tablet (POS).')}</div>`;
 // ---- Operational › Audit (owner 2026-11-27): read-only recap of the cashier tablets' Audit (POS › Audit, owner mode) ----
 // Variations (= photos in the wismir.id catalog) that are Low / Out in at least one store, per product, with the status of
 // every size in every store. Not editable here (owner's choice): statuses are set on the tablets. Sheet tab 'POS Audit' (Code.gs v22 sends it).
-let ASt='all',AUD=null,audAt=0,audBusy=false,audErr='';
-const AUD_URL='https://wismir.id/katalog.json',AUD_K='wismir_dash_cat',AUL={ok:'Enough',low:'Low',out:'Out'},AUR={ok:0,low:1,out:2};
+let ACat='',AV='all',ASt='all',AUD=null,audAt=0,audBusy=false,audErr='';
+const AUD_URL='https://wismir.id/katalog.json',AUD_K='wismir_dash_cat',AUL={ok:'Enough',low:'Low',out:'Out',na:'Not available'},AUR={ok:0,low:1,out:2};
 const audUrl=()=>window.__catUrl||AUD_URL;
 function audImg(v,thumb){if(window.__auImg)return window.__auImg(v);const base=new URL('.',new URL(audUrl(),location.href)).href;if(/^https?:/i.test(v))return v;const p=v.indexOf('/')>=0?v:'foto/'+v;return thumb&&/^foto\/[^/?]+$/.test(p)?base+'foto/t/'+p.slice(5).replace(/\.[^./]+$/,'')+'.jpg':base+p}
 function audParse(j){return (j&&Array.isArray(j.items)?j.items:[]).filter(o=>o&&o.nama&&!/^(ya|y|yes|true|1|v|x)$/i.test(String(o.sembunyi||''))).map(o=>{
@@ -1908,12 +1913,15 @@ const audStores=()=>S.stores.filter(s=>s.type==='Physical store').map(s=>s.name)
 function locShort(L){const c={};L.forEach(x=>{const w=String(x).split(/\s+/);if(w.length>2)c[w[0]]=(c[w[0]]||0)+1});const o=L.map(x=>{const w=String(x).split(/\s+/);return w.length>2&&c[w[0]]>1?w.slice(1).join(' '):String(x)});return new Set(o).size===L.length?o:L}
 function audShort(L){const W=L.map(x=>String(x).split(/\s+/));let k=0;while(L.length>1&&W.every(w=>w.length>k+1&&w[k]===W[0][k]))k++;if(k&&W.some(w=>w.slice(k).join(' ').length<=2))k--;return L.map((x,i)=>W[i].slice(k).join(' ')||x)}
 function audMap(){const m={};P('audit').forEach(r=>{let z={};try{z=JSON.parse(r.status||'{}')||{}}catch(e){}m[String(r.id)]={z:z,by:String(r.oleh||''),t:+r.t||0,w:String(r.waktu||'')}});return m}
-const audOf=(M,st,f,z)=>{const r=M[st+'|'+f];return (r&&r.z&&r.z[z])||'ok'};
+// Not available (owner 2026-12-27): ONE row for the photo in all stores, id '*|<photo>' in POS Audit (z[size]='na'): that size is not sold, tablets cannot change it
+const audNa=(M,f,z)=>{const r=M['*|'+f];return !!(r&&r.z&&r.z[z]==='na')};
+const audOf=(M,st,f,z)=>audNa(M,f,z)?'na':((M[st+'|'+f]&&M[st+'|'+f].z&&M[st+'|'+f].z[z])||'ok');
 function audWorst(M,sts,p,f){let w='ok';sts.forEach(st=>p.sz.forEach(z=>{const s=audOf(M,st,f,z);if(AUR[s]>AUR[w])w=s}));return w}
 const audWhen=r=>r&&r.t?fmtD(ymdOf(new Date(r.t)))+' '+String(new Date(r.t).getHours()).padStart(2,'0')+':'+String(new Date(r.t).getMinutes()).padStart(2,'0'):'';
 function ymdOf(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function audCell(s,z){return `<span class="aus ${s}" title="${esc(z==='all'?'All size':z)}: ${AUL[s]}">${esc(z==='all'?'All':z)}</span>`}
 // store filter: a dropdown at the right of the Operational tab row (owner 2026-11-27)
+function audNeedN(){if(!AUD)return 0;const all=audStores(),sts=ASt==='all'||all.indexOf(ASt)<0?all:[ASt],M=audMap();let n=0;AUD.forEach(p=>p.foto.forEach(f=>{if(audWorst(M,sts,p,f)!=='ok')n++}));return n}
 function audPick(){const all=audStores();if(all.length<2)return '';return `<div class="f" style="margin:0"><select id="audSt" onchange="ASt=this.value;render()" aria-label="Filter by store"><option value="all">All stores</option>${all.map(x=>`<option value="${esc(x)}" ${x===ASt?'selected':''}>${esc(x)}</option>`).join('')}</select></div>`}
 // owner 2026-11-27: "Last updated" = newest audit change per store (no extra data: every audit row keeps its own time)
 function audLast(M,sts){const last={};Object.keys(M).forEach(id=>{const st=id.slice(0,id.indexOf('|'));if(sts.indexOf(st)>=0&&M[id].t>(last[st]||0))last[st]=M[id].t});
@@ -1921,22 +1929,42 @@ function audLast(M,sts){const last={};Object.keys(M).forEach(id=>{const st=id.sl
  return `<div class="card audlu"><div class="lbl">Last updated</div>${sts.length===1?`<b class="audlt">${when(last[sts[0]])}</b>`:sts.map((st,i)=>`<div class="audlr"><span>${esc(nm[i])}</span><span>${when(last[st])}</span></div>`).join('')}</div>`}
 function vAudit(){
  audLoad();const all=audStores(),sts=ASt==='all'||all.indexOf(ASt)<0?all:[ASt],M=audMap();if(ASt!=='all'&&all.indexOf(ASt)<0)ASt='all';
- const head=`<div class="lbl" style="margin:0 4px 12px">Restock list from the store tablets (POS › Audit) · view only</div>`+(audErr?`<div class="card">${empty(esc(audErr))}</div>`:'')+(S.cfg.codeOld?`<div class="card">${empty('Update Code.gs DASHBOARD to see the audit from the tablets.')}</div>`:'');
+ const head=`<div class="lbl" style="margin:0 4px 12px">${AV==='all'?'All products by category, tap one to see its variations and statuses in each store':'Restock list'} from the store tablets (POS › Cek) · view only</div>`+(audErr?`<div class="card">${empty(esc(audErr))}</div>`:'')+(S.cfg.codeOld?`<div class="card">${empty('Update Code.gs DASHBOARD to see the audit from the tablets.')}</div>`:'');
  if(!AUD)return head+`<div class="card">${empty(audBusy||!audErr?'Loading the wismir.id catalog…':'No catalog on this device yet.')}</div>`;
- let nl=0,no=0;const G=AUD.map(p=>{const ix=p.foto.map((f,j)=>j).filter(j=>{const w=audWorst(M,sts,p,p.foto[j]);if(w==='out')no++;else if(w==='low')nl++;return w!=='ok'});return {p:p,ix:ix}}).filter(g=>g.ix.length);
+ // owner 2026-12-27: All = like POS › Cek › Semua status: category tabs (first one by default) and one card per product
+ if(AV==='all'){const cats=[];AUD.forEach(p=>{if(cats.indexOf(p.kat)<0)cats.push(p.kat)});if(cats.indexOf(ACat)<0)ACat=cats[0]||'';
+  const cs=cats.length?`<div class="seg sc" style="margin:0 0 14px;width:fit-content;max-width:100%">${cats.map(c=>`<button class="${c===ACat?'on':''}" onclick="ACat=this.dataset.c;render()" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:'';
+  const L=AUD.map((p,i)=>({p:p,i:i})).filter(x=>x.p.kat===ACat);
+  return head+cs+(L.length?`<div class="apg">${L.map(x=>{const p=x.p,n=p.foto.filter(f=>audWorst(M,sts,p,f)!=='ok').length;return `<div class="apc${n?' out':''}" onclick="audSheet(${x.i},0,1)"><div class="app">${p.foto[0].charAt(0)==='#'?'':`<img src="${esc(audImg(p.foto[0],1))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="if(!this.dataset.r){this.dataset.r=1;this.src='${esc(audImg(p.foto[0]))}'}else this.style.visibility='hidden'">`}${n?`<span class="apb">Restock ${n}</span>`:'<span class="apb chk"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>'}<span class="apn">${p.foto.length} variation${p.foto.length===1?'':'s'}</span></div><div class="apm"><b>${esc(p.nama)}</b><span>${esc(p.kat)} · ${esc(p.sz[0]==='all'?(p.uk||'All size'):p.sz.join(', '))}</span></div></div>`}).join('')}</div>`:`<div class="card">${empty('No products in this category.')}</div>`);}
+ // owner 2026-12-27: two sub tabs, All (every variation with its statuses) and Need restock (only Low / Out)
+ let nl=0,no=0;const G=AUD.map(p=>{const ix=p.foto.map((f,j)=>j).filter(j=>{const w=audWorst(M,sts,p,p.foto[j]);if(w==='out')no++;else if(w==='low')nl++;return AV==='all'||w!=='ok'});return {p:p,ix:ix}}).filter(g=>g.ix.length);
+ const avs='';
  const kp=`<div class="audk"><div class="card"><div class="lbl">Need restock</div><b>${nl+no}</b><span class="lbl">variations</span></div><div class="card"><div class="lbl"><i class="aud out"></i>Out</div><b>${no}</b></div><div class="card"><div class="lbl"><i class="aud low"></i>Low</div><b>${nl}</b></div>${audLast(M,sts)}</div>`;
- if(!G.length)return head+kp+`<div class="card">${empty(P('audit').length?'Every variation is enough'+(ASt==='all'?' in every store.':' in '+esc(ASt)+'.'):'No audit yet. Statuses appear here once a tablet fills in POS › Audit (owner mode).')}</div>`;
- return head+kp+G.map(g=>`<div class="audg"><div class="audh"><b>${esc(g.p.nama)}</b><span class="pill">${esc(g.p.kat)}</span><span class="lbl">${g.ix.length} of ${g.p.foto.length} variations</span></div><div class="audl">${g.ix.map(j=>audCard(M,sts,AUD.indexOf(g.p),j)).join('')}</div></div>`).join('');
+ if(!G.length)return head+avs+kp+`<div class="card">${empty(P('audit').length?'Every variation is enough'+(ASt==='all'?' in every store.':' in '+esc(ASt)+'.'):'No audit yet. Statuses appear here once a tablet fills in POS › Audit (owner mode).')}</div>`;
+ return head+avs+kp+G.map(g=>`<div class="audg"><div class="audh"><b>${esc(g.p.nama)}</b><span class="pill">${esc(g.p.kat)}</span><span class="lbl">${g.ix.length} of ${g.p.foto.length} variations</span></div><div class="audl">${g.ix.map(j=>audCard(M,sts,AUD.indexOf(g.p),j)).join('')}</div></div>`).join('');
 }
 function audCard(M,sts,pi,j){const p=AUD[pi],f=p.foto[j];
- return `<div class="audc" onclick="audSheet(${pi},${j})"><div class="audp">${f.charAt(0)==='#'?'':`<img src="${esc(audImg(f,1))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="if(!this.dataset.r){this.dataset.r=1;this.src='${esc(audImg(f))}'}else this.style.visibility='hidden'">`}</div>
+ const wc=audWorst(M,sts,p,f);return `<div class="audc${wc==='ok'?' okc':wc==='low'?' lowc':''}" onclick="audSheet(${pi},${j})"><div class="audp">${f.charAt(0)==='#'?'':`<img src="${esc(audImg(f,1))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="if(!this.dataset.r){this.dataset.r=1;this.src='${esc(audImg(f))}'}else this.style.visibility='hidden'">`}</div>
   <div class="audb"><div class="t">Photo ${j+1}</div><table class="audt"><tr><th></th>${audShort(sts).map((n,i)=>`<th title="${esc(sts[i])}">${esc(n)}</th>`).join('')}</tr>${p.sz.map(z=>`<tr><td>${esc(z==='all'?'All':z)}</td>${sts.map(st=>`<td>${audCell(audOf(M,st,f,z),z)}</td>`).join('')}</tr>`).join('')}</table></div></div>`}
-function audSheet(pi,j){
+async function audAvail(pi,j,z){const p=AUD[pi],f=p.foto[j];if(!f)return;
+ if(!S.cfg.url){setStatus('Connect Google Sheets in Settings first');return}
+ const M=audMap(),old=M['*|'+f],zz=Object.assign({},old&&old.z);if(zz[z]==='na')delete zz[z];else zz[z]='na';
+ const now=Date.now(),d=new Date(now),row={id:'*|'+f,toko:'*',produk:p.nama,foto:f,status:JSON.stringify(zz),oleh:'Dashboard',waktu:ymdOf(d)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),t:String(now)};
+ const put=r=>{const l=(S.pos.audit=S.pos.audit||[]),k=l.findIndex(x=>String(x.id)===row.id);if(r===null){if(k>=0)l.splice(k,1)}else if(k>=0)l[k]=r;else l.push(r)};
+ const before=(S.pos.audit||[]).find(x=>String(x.id)===row.id)||null;
+ put(row);audSheet(pi,j,1);
+ try{const r=await jfetch(S.cfg.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin:S.cfg.pin,action:'upsert',rows:{'POS Audit':[row]}})});if(!r.ok)throw new Error(r.error||'failed');setStatus('Saved')}
+ catch(e){put(before);audSheet(pi,j,1);setStatus('Not saved: '+(e.message||'no connection'))}}
+function audSheet(pi,j,g){
  const p=AUD[pi];if(!p)return;const f=p.foto[j],M=audMap(),sts=audStores();closePop();$('#sheet').oninput=null;
- $('#sheet').innerHTML=`<h3>${esc(p.nama)} · photo ${j+1}</h3><div class="lbl" style="margin:-8px 6px 12px">${esc(p.kat)} · ${esc(p.sz[0]==='all'?(p.uk||'All size'):'Size '+p.sz.join(', '))} · view only, change it on a tablet (POS › Audit)</div>
+ if(g){const fs=sts;
+  const th=p.foto.length>1?`<div class="audth">${p.foto.map((x,k)=>`<img class="${k===j?'on':''}" src="${esc(audImg(x,1))}" alt="" onclick="audSheet(${pi},${k},1)" referrerpolicy="no-referrer">`).join('')}</div>`:'';
+  const sz=p.sz.map(z=>`<button class="avz${audNa(M,f,z)?' na':''}" onclick="audAvail(${pi},${j},'${esc(z)}')" title="${audNa(M,f,z)?'Not available':'Available'}">${esc(z==='all'?'All':z)}</button>`).join('');
+  $('#sheet').innerHTML=`<div class="audxw"><button class="audx" id="no" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><h3>${esc(p.nama)} · photo ${j+1}</h3><div class="lbl" style="margin:-8px 6px 12px">${esc(p.kat)}</div><div class="avrow"><div class="audbig">${f.charAt(0)==='#'?'':`<img src="${esc(audImg(f))}" alt="" referrerpolicy="no-referrer">`}</div><div class="avzs">${sz}</div></div>${th}<div class="lbl" style="text-align:center;margin:0 6px 4px">Tap a size to switch: <b style="color:#2f6fed">Available</b> (stores can set its status in POS › Cek) or <b style="color:#8a8f98">Not available</b> (stores cannot change it)</div>`;$('#no').onclick=close;$('#bg').classList.add('open');return}
+ $('#sheet').innerHTML=`<div class="audxw"><button class="audx" id="no" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><h3>${esc(p.nama)} · photo ${j+1}</h3><div class="lbl" style="margin:-8px 6px 12px">${esc(p.kat)} · ${esc(p.sz[0]==='all'?(p.uk||'All size'):'Size '+p.sz.join(', '))} · view only, change it on a tablet (POS › Audit)</div>
  <div class="audbig">${f.charAt(0)==='#'?'':`<img src="${esc(audImg(f))}" alt="" referrerpolicy="no-referrer">`}</div>
  <div class="card">${sts.map(st=>{const r=M[st+'|'+f];return `<div class="row" style="cursor:default"><div class="grow"><div class="t">${esc(st)}</div><div class="lbl">${r?esc(r.by||'')+' · '+audWhen(r):'Not audited yet (counts as enough)'}</div></div><span class="audz">${p.sz.map(z=>audCell(audOf(M,st,f,z),z)).join('')}</span></div>`}).join('')}</div>
- <button class="btn sec" id="no">Close</button>`;$('#no').onclick=close;$('#bg').classList.add('open')}
+ `;$('#no').onclick=close;$('#bg').classList.add('open')}
 // Attendance period (owner 2026-11-28): "This week" = Monday to today, or one month (dropdown at the right of the tab row)
 let APer='week';
 function weekStart(){const d=new Date(),k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);return ymd(d)}

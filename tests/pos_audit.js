@@ -101,4 +101,10 @@ const errs=[];
  await A.evaluate(()=>window.__wismir.S.since=0);await until(()=>A.evaluate(()=>window.__wismir.S.audit.length===3),70000,'A pulls');
  await A.click('[data-a=auF][data-f=all]');await A.waitForTimeout(700);await A.screenshot({path:'pos-audit.png'});await A.click('.au-card .au-pic');await A.waitForTimeout(700);await A.screenshot({path:'pos-audit-pop.png'});await A.click('#audlg .au-done');await A.click('[data-a=auF][data-f=rs]');await A.waitForTimeout(700);await A.screenshot({path:'pos-audit-restock.png'});
  ok((await menu(A)).includes('audit')&&!!(await A.$('.au-card, .au-rc')),'Audit stays available (no owner mode needed)');
+ // Not available (owner 2026-12-27, set in the dashboard Cek): row '*|<photo>' z{size:'na'} = that size shows "Tidak tersedia" and cannot be changed
+ await A.evaluate(()=>{const S=window.__wismir.S;S.audit.push({id:'*|a1.jpg',store:'*',prod:'Gamis Contoh',foto:'a1.jpg',z:{M:'na'},by:'Dashboard',t:Date.now()})});
+ await A.click('[data-a=auF][data-f=all]');await A.waitForTimeout(500);await A.click('.au-card .au-pic');await A.waitForSelector('#audlg .au-szr');
+ ok(await A.evaluate(()=>{const r=[...document.querySelectorAll('#audlg .au-szr')].find(x=>x.querySelector('b').textContent==='M');return !!r&&!!r.querySelector('.au-na')&&r.textContent.includes('Tidak tersedia')&&!r.querySelector('button')}),'POS: a size set Not available shows only "Tidak tersedia", no status buttons, no Request');
+ ok(await A.evaluate(()=>{const r=[...document.querySelectorAll('#audlg .au-szr')].find(x=>x.querySelector('b').textContent==='S');return !!r&&r.querySelectorAll('button').length===4}),'POS: the other sizes keep Cukup / Kurang / Habis / Request');
+ await A.click('#audlg .au-done');
  ok(errs.length===0,'no page errors '+errs.join(';'));await br.close();console.log(fail?fail+' FAILED':'ALL PASSED');process.exit(fail?1:0)})().catch(e=>{console.error('ERROR',e.message);process.exit(1)});
