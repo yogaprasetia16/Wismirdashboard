@@ -27,6 +27,7 @@ const nav=async(pg,t)=>{await pg.click(t==='home'?'#menuBtn':t==='owner'?'#ownBt
  let t=txt(await D.textContent('#app'));
  ok(t.includes("Today's sales")&&t.includes('Rp 150.000')&&!t.includes('Net profit'),'big number = today\'s sales from the open shift (150.000)');
  ok(t.includes('This week')&&!t.includes('This month')&&t.includes('Sales, last 7 days'),'labels: This week, Sales, last 7 days');
+ ok(/Last 7 days\s*Rp\s*200\.000/.test(t),'under "This week": Last 7 days total = 150.000 today + 50.000 yesterday (owner 2026-12-27)');
  // owner 2026-12-26: the income/expense lines under the big number were replaced by today's sales per store (full numbers, share in %)
  ok(/Toko A\s*100%\s*150\.000/.test(t)&&!t.includes("'s income")&&!t.includes("'s expense"),'today\'s sales per store (Toko A 100% · 150.000); no income/expense lines in the hero');
  const mrev=()=>D.evaluate(()=>salesRows().filter(r=>r.m===today().slice(0,7)&&r.st==='Toko A').reduce((a,r)=>a+r.v,0));
