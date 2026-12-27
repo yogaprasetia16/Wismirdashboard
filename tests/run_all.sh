@@ -17,6 +17,7 @@ start; run "dashboard import products from a spreadsheet" node dash_import.js
 start; run "dashboard Production › Supplier recap + paid" node supplier.js
 start; run "store types, online stock source, products per store" node stores.js
 start; run "POS: sales sent right away in the background" node pos_live.js
+start; run "POS: shift left open is closed by the tablet after 23:00" node pos_autoclose.js
 start; run "POS › Audit + Request: catalog photos, status per store and size, Request page" node pos_audit.js
 start; run "POS Request › Kirim foto: Drive + POS Foto, other stores see it, delete, nightly clean-up (Code.gs v33)" node pos_photo.js
 start; run "POS page updates itself when idle (no reload during a sale / pop up)" node pos_update.js
