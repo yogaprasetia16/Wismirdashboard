@@ -1131,16 +1131,21 @@ A.attSave=()=>{const sh=S.shift,ids=Array.from(attSel).filter(id=>S.staff.some(x
  sh.staff=ids;sh.staffNames=ids.map(id=>S.staff.find(x=>x.id===id).name);sendAbsen();save();closeSheet();render();toast('Karyawan hadir diperbarui')};
 A.kas=el=>{const out=el.dataset.t==='out';SC={kas:el.dataset.t};openSheet('<h3>'+(out?'Kurangi kas':'Tambah kas')+'</h3><div class="f"><label>Jumlah (Rp)</label><input id="kv" class="big" inputmode="none" data-np data-in="money" data-focus placeholder="0"></div>'+npHtml(true)+'<div class="f"><label>Catatan (opsional)</label><input id="kn" placeholder="'+(out?'Misal: beli plastik, uang makan':'Misal: tambah uang receh')+'"></div><div class="err" id="err"></div><button class="btn go" data-a="kasSave" data-enter>Simpan</button>',false);const f=$('#kv');if(f)f.focus()};
 A.kasSave=()=>{const a=num($('#kv').value),type=SC.kas,ss=shiftStats();if(a<=0)return err('Isi jumlah kas.');if(type==='out'&&a>ss.expected)return err('Melebihi kas di laci ('+rp(ss.expected)+').');(S.shift.cashMoves=S.shift.cashMoves||[]).push({id:uid('KM'),t:Date.now(),type:type,amount:a,note:$('#kn').value.trim()});save();closeSheet();toast(type==='in'?'Kas ditambah':'Kas dikurangi');render();kickDrawer()};
-A.doClose=()=>{
- const sh=S.shift,ss=shiftStats(),now=Date.now();
+A.doClose=()=>closeNow(Date.now());
+// Tutup shift otomatis (owner 2026-12-27): shift yang masih terbuka lewat jam 23.00 ditutup sendiri oleh tablet, dicatat jam 23.00, tanpa internet
+const AUTO_TUTUP_JAM=23;
+function autoCutoff(t){const d=new Date(t);d.setHours(AUTO_TUTUP_JAM,0,0,0);if(d.getTime()<=t)d.setDate(d.getDate()+1);return d.getTime()}
+function autoCloseCheck(){const sh=S.shift;if(!sh||!sh.openedAt)return;const cut=autoCutoff(sh.openedAt);if(Date.now()<cut)return;if($('#bg')&&$('#bg').classList.contains('open'))closeSheet();S.cart=[];closeNow(cut,1)}
+function closeNow(now,auto){
+ const sh=S.shift,ss=shiftStats();
  const rec={id:sh.id,store:sh.store,openedAt:sh.openedAt,closedAt:now,staff:sh.staffNames,cashStart:sh.cashStart,cashSales:ss.cash,expected:ss.expected,cashIn:ss.cin,cashOut:ss.cout,cashMoves:sh.cashMoves||[],cashEnd:null,diff:null,total:ss.total,by:ss.by,n:ss.n,pm:payOn()};
  S.shifts.push(rec);enqueue('POS Shift',rec);
  S.txs.filter(t=>t.shiftId===sh.id).forEach(t=>enqueue('POS Kasir',t));
  S.attendance.filter(a=>a.shiftId===sh.id).forEach(a=>enqueue('POS Absen',a));
  const agg={},done=covered();ss.tx.filter(t=>!done.has(t.id)).forEach(t=>t.items.forEach(i=>agg[i.pid]=(agg[i.pid]||0)+i.qty));
  Object.keys(agg).forEach(pid=>{const mv={id:uid('M'),t:now,pid:pid,from:SRC(sh.store),to:'Sale',qty:agg[pid],by:'Sistem',note:'Penjualan shift '+sh.id,status:'ok',kind:'sale',ref:sh.id};S.moves.push(mv);enqueue('POS Stok',mv)});
- S.shift=null;S.cart=[];save();closeSheet();snd('ok');toast(syncOn()?'Shift ditutup · data dikirim ke Google Sheets':'Shift ditutup');render(true);kick(0);
-};
+ S.shift=null;S.cart=[];save();closeSheet();if(!auto){snd('ok');toast(syncOn()?'Shift ditutup · data dikirim ke Google Sheets':'Shift ditutup')}render(true);kick(0);
+}
 function rcSheet(id){const t=S.txs.find(x=>x.id===id);if(!t)return;PRN={t:t};openSheet('<h3>Struk</h3>'+(t.void?'<div class="pill red" style="display:inline-block;margin-bottom:10px">Dibatalkan (void)</div>':'')+receipt(t)+'<div class="row2 stky rcr"><button class="btn sec" data-a="print">Cetak struk</button>'+(t.void?'':'<button class="btn" data-a="rcPay" data-id="'+id+'">Ubah pembayaran</button><button class="btn del" data-a="rcVoid" data-id="'+id+'">Batalkan struk</button>')+'</div>',false)}
 A.viewTx=el=>rcSheet(el.dataset.id);
 A.shiftView=el=>{const id=el.dataset.id;gate(()=>shiftSheet(id))};
@@ -1723,7 +1728,8 @@ $('#rst').addEventListener('change',e=>{
 window.addEventListener('resize',closeMenu);
 // POS opened again / screen on again / tablet woke up: check the printer link for real and reconnect to the last printer by itself
 function prWake(){if(document.hidden||!prAuto())return;if(PRS==='on'&&btWay()==='ble'&&!(BLE&&BLE.ch&&BLE.dev.gatt&&BLE.dev.gatt.connected))setPr('off');prRetry(0)}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderChrome();kick(0);prWake()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){autoCloseCheck();renderChrome();kick(0);prWake()}});
+setInterval(autoCloseCheck,30000);setTimeout(autoCloseCheck,500);
 window.addEventListener('focus',prWake);window.addEventListener('pageshow',prWake);
 if(typeof navigator!=='undefined'&&navigator.serial&&navigator.serial.addEventListener)navigator.serial.addEventListener('disconnect',()=>{const o=PORT;PORT=null;if(o){try{o.close().catch(()=>{})}catch(e){}}setPr('off');prRetry(3000)});
 window.addEventListener('online',()=>{tries=0;kick(0)});
@@ -1753,7 +1759,7 @@ async function updCheck(force){if(updBusy||!navigator.onLine)return false;updBus
  catch(e){return false}finally{updBusy=false}}
 setInterval(()=>{if(!document.hidden)updCheck()},5*60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(updCheck,3000)});
-window.__wismir={updCheck:updCheck,get S(){return S},pull:()=>pull(),flush:()=>flush(),phImgs:()=>phImg.size,stock:l=>stockMap(l),prune:()=>pruneOld(),fill:()=>fillShiftValues(),shift:id=>shiftSheet(id),qris:{check:qrisCheck,dynamic:qrisDynamic}};
+window.__wismir={updCheck:updCheck,get S(){return S},pull:()=>pull(),flush:()=>flush(),phImgs:()=>phImg.size,stock:l=>stockMap(l),prune:()=>pruneOld(),fill:()=>fillShiftValues(),shift:id=>shiftSheet(id),qris:{check:qrisCheck,dynamic:qrisDynamic},autoClose:()=>autoCloseCheck()};
 })();
 </script>
 </body>
