@@ -1,4 +1,4 @@
-// Dashboard › Operational › Audit (owner 2026-11-27): read-only recap of the tablets' POS › Audit. Code.gs v22 sends the
+// Dashboard › Operational › Cek (ex Audit, owner 2026-11-27 / 2026-12-27): recap of the tablets' POS › Cek, sub tabs All | Need restock; All lets the owner set a size Available / Not available. Code.gs v22 sends the
 // Sheet tab 'POS Audit' with the dashboard load; products and photos come from the wismir.id catalog (sample here).
 const {chromium}=require('playwright');
 const B='http://localhost:8765',URL_=B+'/exec';
@@ -23,9 +23,24 @@ const PIX='<svg xmlns="http://www.w3.org/2000/svg" width="30" height="40"><rect 
    await fetch(URL_,{method:'POST',body:JSON.stringify({pin:'9999',action:'upsert',rows:{'POS Audit':[row('WISMIR Toko A','a2.jpg',{M:'out'},1),row('WISMIR Toko B','a2.jpg',{S:'low'},3),row('WISMIR Toko B','b1.jpg',{all:'out'},2),row('WISMIR Toko A','a1.jpg',{S:'ok'},5)]}})});
   }
   await D.evaluate(()=>pullSheets());
-  ok(await D.evaluate(()=>P('audit').length===4),n+': the dashboard load brings the Sheet tab POS Audit (Code.gs v22)');
-  await D.evaluate(()=>{tab='ops';ops='audit';render()});await D.waitForSelector('.audc',{timeout:10000});
-  ok((await D.textContent('#app h1')).includes('Audit'),n+': title "Audit" beside Operational');
+  ok(await D.evaluate(()=>P('audit').filter(r=>String(r.id).indexOf('*|')!==0).length===4),n+': the dashboard load brings the Sheet tab POS Audit (Code.gs v22)');
+  await D.evaluate(()=>{tab='ops';ops='audit';render()});
+  // All = like POS › Cek › Semua status: category tabs + one card per product (no store filter)
+  await D.waitForSelector('.apc',{timeout:10000});
+  ok((await D.textContent('#app h1')).includes('Cek'),n+': title "Cek" beside Operational');
+  ok(await D.$eval('#app',e=>!e.querySelector('#audSt')),n+': All has no store filter');
+  const cats=await D.$$eval('.seg.sc button',e=>e.map(x=>x.textContent));ok(cats.join()==='Gamis,Atasan','All: category tabs, first category open: '+cats);
+  ok((await D.$$('.apc')).length===1&&(await D.textContent('.apc')).includes('Gamis Contoh')&&(await D.textContent('.apc')).includes('3 variations'),'All: one card per product with its variation count');
+  await D.click('.apc');await D.waitForSelector('#sheet .avz');
+  ok((await D.$$('#sheet .avz')).length===3&&!(await D.$('#sheet .avz.na')),'All pop up: one round button per size, all Available (blue)');
+  await D.click('#sheet .avz:nth-child(2)');
+  await until(async()=>{const o=await dump();const r=o['POS Audit']&&o['POS Audit'].v.find(x=>x[0]==='*|a1.jpg');return r&&String(r[4]).includes('"M":"na"')},10000,'na saved');
+  ok(!!(await D.$('#sheet .avz.na')),'one tap on M: Not available (grey) and saved in POS Audit as row *|a1.jpg');
+  await D.click('#sheet .avz:nth-child(2)');
+  await until(async()=>{const o=await dump();const r=o['POS Audit'].v.find(x=>x[0]==='*|a1.jpg');return r&&!String(r[4]).includes('na')},10000,'na cleared');
+  ok(!(await D.$('#sheet .avz.na')),'second tap: Available again');
+  await D.click('#no');
+  await D.evaluate(()=>{AV='need';render()});await D.waitForSelector('.audc',{timeout:10000});
   const k=await D.$$eval('.audk .card b',e=>e.map(x=>x.textContent));
   ok(k[0]==='2'&&k[1]==='2'&&k[2]==='0','All stores: 2 variations need restock, both Out (Toko A M out / Toko B Blus out): '+k);
   ok((await D.$$('.audc')).length===2&&(await D.textContent('.audg')).includes('Gamis Contoh'),'one card per variation that needs restock, grouped per product');
@@ -36,7 +51,7 @@ const PIX='<svg xmlns="http://www.w3.org/2000/svg" width="30" height="40"><rect 
   const k2=await D.$$eval('.audk .card b',e=>e.map(x=>x.textContent));
   ok(k2[0]==='2'&&k2[1]==='1'&&k2[2]==='1'&&(await D.$$('.audlu .audlr')).length===0&&(await D.textContent('.audlu')).includes(':'),'one store chosen (dropdown at the right of the tabs): Toko B counts + its own last update: '+k2);
   await D.click('.audc');await D.waitForSelector('#sheet .audbig');
-  ok((await D.textContent('#sheet')).includes('view only')&&(await D.$$('#sheet .row')).length===2,'tap a card: big photo + every store, view only');
+  ok((await D.textContent('#sheet')).includes('view only')&&(await D.$$('#sheet .row')).length===2,'Need restock: tap a card: big photo + every store, view only');
   ok(await D.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),n+': fits the screen');
   await D.screenshot({path:'dash-audit-'+n+'.png'});
   await ctx.close();

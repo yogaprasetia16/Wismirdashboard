@@ -564,6 +564,8 @@ Catatan:
 - Perlu **Code.gs versi 21**. Sebelum Code.gs diperbarui, status audit tetap tersimpan di tablet dan otomatis terkirim setelah Code.gs diperbarui.
 - Katalog dan foto diambil dari wismir.id, jadi produk yang disembunyikan di Marketing › Website tidak ikut muncul. Tablet perlu internet untuk memuat foto.
 
+**Menu Cek di dashboard (27-12-2026):** Operational › Cek (dulu Audit) punya dua sub tab: **All** (semua produk per kategori) dan **Need restock**. Di All, ketuk satu produk, lalu ketuk bulatan ukuran untuk mengubahnya antara **Available** (biru) dan **Not available** (abu-abu). Ukuran Not available di tablet kasir hanya tampil sebagai "Tidak tersedia" dan tidak bisa diubah statusnya. Tidak perlu update Code.gs.
+
 ## 36. Rekap Audit di dashboard (Operational › Audit, Code.gs versi 22)
 
 Di dashboard, buka **Operational**, lalu ketuk ikon paling kanan (kotak dengan centang). Halaman ini **hanya untuk dilihat**. Status audit tetap diubah dari tablet (POS › Audit).

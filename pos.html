@@ -239,7 +239,7 @@ h2{font-size:17px;font-weight:700;margin:0;letter-spacing:-.01em}
 .au-nfo{position:absolute;left:8px;bottom:8px;font-size:11px;font-weight:700;background:rgba(255,255,255,.9);border-radius:99px;padding:3px 9px;color:var(--ink)}
 .au-nm{padding:10px 12px 12px;line-height:1.25}.au-nm b{display:block;font-size:14px}.au-nm span{font-size:12px;color:var(--mute)}
 .au-szc{display:inline-flex;flex-wrap:wrap;gap:5px;font-size:12px;font-weight:800}.au-szc span{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 6px;border-radius:99px}
-.au-szc .ok{background:var(--green);color:#fff}.au-szc .low{background:var(--amber);color:#16181b}.au-szc .out{background:var(--red);color:#fff}.au-szc .one{padding:0 12px}
+.au-szc .na{background:#c9ccd1;color:#6b7078}.au-na{display:inline-grid;place-items:center;min-height:44px;padding:0 18px;border-radius:99px;background:#e3e5e8;color:#6b7078;font-weight:800;font-size:14px}.au-szc .ok{background:var(--green);color:#fff}.au-szc .low{background:var(--amber);color:#16181b}.au-szc .out{background:var(--red);color:#fff}.au-szc .one{padding:0 12px}
 .au-sub{font-size:13px;color:var(--mute);margin:-4px 0 12px}
 .au-grp{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px}
 .au-gh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}.au-gh b{font-size:17px}.au-gh span{font-size:12px;font-weight:700;color:var(--mute);background:var(--sec);border-radius:99px;padding:2px 10px}
@@ -1406,7 +1406,7 @@ A.restore=()=>$('#rst').click();
    store: Cukup (ok) / Kurang (low) / Habis (out). When the website's "ukuran" has a comma ("S, M, L, XL") the status is per size,
    otherwise one status ("all"). Never audited = Cukup. Saved per store + photo file in the Sheet tab 'POS Audit' (Code.gs v21). */
 const AU_CAT='https://wismir.id/katalog.json',AU_CK='wismir_pos_cat';
-const AU_LBL={ok:'Cukup',low:'Kurang',out:'Habis'},AU_RANK={ok:0,low:1,out:2};
+const AU_LBL={ok:'Cukup',low:'Kurang',out:'Habis',na:'Tidak tersedia'},AU_RANK={ok:0,low:1,out:2};
 const AU_YES=/^(ya|y|yes|true|1|v|x)$/i,AU_IMG=/\.(jpe?g|png|webp|gif|avif)(\?.*)?$/i;
 let CAT=null,catAt=0,catBusy=false,catErr='',auF='all',auCat='',auK=null,auOpener=null,auX=null;
 const auUrl=()=>window.__catUrl||AU_CAT;
@@ -1435,7 +1435,9 @@ const auBy=()=>ownerOK?'Owner':((S.shift&&S.shift.staff&&S.shift.staff.join(', '
 // as z['q:<size>'] = time (older tablets and the dashboard only read z[<size>], so they ignore it and no new Sheet column is needed).
 const auReqT=(st,f,z)=>{const r=auRec(st,f);return (r&&r.z&&+r.z['q:'+z])||0};
 function auRec(st,f){const id=auId(st,f);return S.audit.find(a=>a.id===id)}
-const auOf=(st,f,z)=>{const r=auRec(st,f);return (r&&r.z&&r.z[z])||'ok'};
+// Not available (owner 2026-12-27, set in the dashboard Cek): ONE row '*|<photo>' for all stores, z[size]='na'. Such a size cannot be changed or requested on a tablet.
+const auNa=(f,z)=>{const r=S.audit.find(a=>a.id==='*|'+f);return !!(r&&r.z&&r.z[z]==='na')};
+const auOf=(st,f,z)=>auNa(f,z)?'na':((auRec(st,f)&&auRec(st,f).z&&auRec(st,f).z[z])||'ok');
 function auW(st,p,f){let w='ok';auSz(p).forEach(z=>{const s=auOf(st,f,z);if(AU_RANK[s]>AU_RANK[w])w=s});return w}
 function auNeed(st,list){let n=0;(list||CAT||[]).forEach(p=>p.foto.forEach(f=>{if(auW(st,p,f)!=='ok')n++}));return n}
 // best other store for one size: Cukup first, then Kurang; null when it is Habis everywhere else
@@ -1514,11 +1516,11 @@ function auRestock(st){
 }
 function auRc(st,p,i,j){const f=p.foto[j];
  return '<div class="au-rc"><button class="au-pic" data-a="auOpen" data-k="'+i+'-'+j+'" aria-label="Ubah status '+esc(p.nama)+' variasi '+(j+1)+'">'+auImg(f)+magHtml(f)+'<span class="au-bdg">Restock</span></button><div class="au-rb"><b>Foto '+(j+1)+'</b><div class="au-rh"><span>Size</span><span>Dari</span></div>'+
-  auSz(p).map(z=>{const s=auOf(st,f,z),b=s==='ok'?null:auBest(st,f,z);return '<div class="au-rr"><span class="au-szc"><span class="'+s+'">'+(z==='all'?'All':esc(z))+'</span></span>'+(s==='ok'?'<span class="au-bst none">–</span>':b?'<span class="au-bst"><i class="au-dot '+b.s+'"></i>'+esc(b.x)+'</span>':'<span class="au-bst none">Habis di semua toko</span>')+'</div>'}).join('')+'</div></div>'}
+  auSz(p).map(z=>{const s=auOf(st,f,z),b=s==='ok'||s==='na'?null:auBest(st,f,z);return '<div class="au-rr"><span class="au-szc"><span class="'+s+'">'+(z==='all'?'All':esc(z))+'</span></span>'+(s==='ok'||s==='na'?'<span class="au-bst none">–</span>':b?'<span class="au-bst"><i class="au-dot '+b.s+'"></i>'+esc(b.x)+'</span>':'<span class="au-bst none">Habis di semua toko</span>')+'</div>'}).join('')+'</div></div>'}
 // pop up
 function auPopHtml(){auEager=60;
  const a=auK.split('-'),i=+a[0],j=+a[1],p=(CAT||[])[i];if(!p)return '';const f=p.foto[j],n=p.foto.length,st=auStore(),sz=auSz(p),one=sz[0]==='all';
- const btns=z=>{const cur=auOf(st,f,z);const rq=auReqT(st,f,z);return ['ok','low','out'].map(s=>'<button class="'+s+(cur===s?' on':'')+'" data-a="auSet" data-z="'+esc(z)+'" data-s="'+s+'" aria-pressed="'+(cur===s)+'"><i class="au-dot '+s+'"></i>'+AU_LBL[s]+'</button>').join('')+'<button class="rq'+(rq?' on':'')+'" data-a="auReq" data-z="'+esc(z)+'" aria-pressed="'+(!!rq)+'">Request</button>'};
+ const btns=z=>{if(auNa(f,z))return '<div class="au-na">Tidak tersedia</div>';const cur=auOf(st,f,z);const rq=auReqT(st,f,z);return ['ok','low','out'].map(s=>'<button class="'+s+(cur===s?' on':'')+'" data-a="auSet" data-z="'+esc(z)+'" data-s="'+s+'" aria-pressed="'+(cur===s)+'"><i class="au-dot '+s+'"></i>'+AU_LBL[s]+'</button>').join('')+'<button class="rq'+(rq?' on':'')+'" data-a="auReq" data-z="'+esc(z)+'" aria-pressed="'+(!!rq)+'">Request</button>'};
  const nav=n>1?'<button class="au-nav l" data-a="auGo" data-d="-1" aria-label="Variasi sebelumnya">‹</button><button class="au-nav r" data-a="auGo" data-d="1" aria-label="Variasi berikutnya">›</button>':'';
  const ths=n>1?'<div class="au-ths">'+p.foto.map((g,k)=>'<button class="au-th '+auW(st,p,g)+(k===j?' on':'')+'" data-a="auGo" data-j="'+k+'" aria-label="Variasi '+(k+1)+'" aria-current="'+(k===j)+'">'+auImg(g)+'</button>').join('')+'</div>':'';
  const oth=auStores().filter(x=>x!==st).map(x=>{const r=auRec(x,f),w=auW(x,p,f);return '<div><b>'+esc(x)+'</b><span class="au-szc">'+(one?'<span class="one '+w+'">'+AU_LBL[w]+'</span>':sz.map(z=>{const s=auOf(x,f,z);return '<span class="'+s+'" title="Size '+esc(z)+': '+AU_LBL[s]+'">'+esc(z)+'</span>'}).join(''))+'</span><em>'+(r?esc(r.by||'')+' · '+dm(r.t)+' '+hm(r.t):'Belum diaudit')+'</em></div>'}).join('');
@@ -1535,7 +1537,7 @@ A.auClose=()=>auClose();
 A.auBg=()=>{}; // the Audit pop up closes only with its X / Selesai
 A.auGo=el=>{if(!auK)return;const j=+auK.split('-')[1];auGoTo(el.dataset.j!=null?+el.dataset.j:j+(+el.dataset.d))};
 A.auSet=el=>{
- if(!auK)return;const a=auK.split('-'),p=CAT[+a[0]],f=p.foto[+a[1]],st=auStore(),id=auId(st,f);
+ if(!auK)return;const a=auK.split('-'),p=CAT[+a[0]],f=p.foto[+a[1]],st=auStore(),id=auId(st,f);if(auNa(f,el.dataset.z))return;
  let r=S.audit.find(x=>x.id===id);if(!r){r={id:id,store:st,prod:p.nama,foto:f,z:{}};S.audit.push(r)}
  r.z=Object.assign({},r.z);r.z[el.dataset.z]=el.dataset.s;r.prod=p.nama;r.t=Date.now();r.by=auBy();
  enqueue('POS Audit',r);save();kick(1500);render();auShow();
@@ -1548,7 +1550,7 @@ function auReqSet(k,z,on){
  r.z=Object.assign({},r.z);if(on){r.z['q:'+z]=Date.now();(S.rqSeen=S.rqSeen||{})[rqKey(r,z)]=1}else delete r.z['q:'+z];r.prod=p.nama;r.t=Date.now();r.by=auBy();
  enqueue('POS Audit',r);save();kick(1500);render();auShow();
  toast(on?'Request: '+p.nama+' variasi '+(+a[1]+1)+(z==='all'?'':' size '+z):'Request dibatalkan')}
-A.auReq=el=>{if(!auK)return;const a=auK.split('-'),f=CAT[+a[0]].foto[+a[1]];auReqSet(auK,el.dataset.z,!auReqT(auStore(),f,el.dataset.z))};
+A.auReq=el=>{if(!auK)return;const a=auK.split('-'),f=CAT[+a[0]].foto[+a[1]];if(auNa(f,el.dataset.z))return;auReqSet(auK,el.dataset.z,!auReqT(auStore(),f,el.dataset.z))};
 // Request pop up (owner 2026-11-29): a button beside the main menu, lists the requests of ALL stores (for every store)
 function rqAll(){const L=auStores(),by={};
  S.audit.forEach(r=>{const zs=Object.keys(r.z||{}).filter(k=>k.slice(0,2)==='q:'&&+r.z[k]).map(k=>k.slice(2));if(zs.length)(by[r.store]=by[r.store]||[]).push({r:r,zs:zs})});
