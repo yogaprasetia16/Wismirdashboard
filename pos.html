@@ -415,7 +415,11 @@ const payShow=(by,pm)=>{const on=pm&&pm.length?pm:payOn();const x=Object.keys(by
 const blank=()=>({v:1,cfg:{store:'Toko A',pin:'1234'},products:[],staff:[],moves:[],txs:[],shifts:[],attendance:[],prices:{},shift:null,cart:[],holds:[],seeded:false});
 function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o&&Array.isArray(o.products))return o}}catch(e){}return null}
 let S=load()||blank();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Gagal menyimpan di tablet. Penyimpanan penuh?')}}
+function save(){try{S._w=Date.now()+'.'+Math.random().toString(36).slice(2,7);localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Gagal menyimpan di tablet. Penyimpanan penuh?')}}
+// Two POS windows on one tablet (installed icon + Chrome tab): the one that wrote last used to overwrite the other's receipts.
+// A window that sees a newer write by another window takes over that data first (stamp S._w), so nothing is lost.
+function adoptStored(){const o=load();if(!o||!o._w||o._w===S._w)return;S=o;softRender();renderChrome()}
+window.addEventListener('storage',e=>{if(e.key===KEY&&e.newValue)adoptStored()});
 // Tidak ada data contoh lagi: produk, karyawan dan toko datang dari dashboard lewat Google Sheets.
 S.cfg=S.cfg||{store:'Toko A',pin:'1234'};S.audit=S.audit||[];S.holds=S.holds||[];S.outbox=S.outbox||[];S.since=S.since||0;S.epoch=S.epoch||'0';
 
@@ -537,10 +541,13 @@ async function flush(){
   flushing=false;if(sendable().length)kick(0);else pull();
  }catch(e){flushing=false;tries++;syncErr=(e&&e.message)||'Tidak ada koneksi';kick(Math.min(60000,2000*Math.pow(2,tries-1)));syncUi()}
 }
+let healAt=0;
 async function pull(){
  if(!syncOn()||pulling||resetting)return;pulling=true;const g=gen;
  try{
-  const j=await jfetch(S.cfg.url+'?pos=1&pin='+encodeURIComponent(S.cfg.spin)+'&since='+(S.since||0)+'&pv=2');if(!j.ok)throw new Error(j.error||'Ditolak server');
+  // A running shift also looks back to when it was opened (every 10 min and after the app starts), so a receipt this tablet lost is found on the Sheet again
+ const heal=!!(S.shift&&S.shift.openedAt&&(S.since||0)>0&&Date.now()-healAt>6e5),since=heal?Math.min(S.since,Math.max(0,S.shift.openedAt-60000)):(S.since||0);
+ const j=await jfetch(S.cfg.url+'?pos=1&pin='+encodeURIComponent(S.cfg.spin)+'&since='+since+'&pv=2');if(heal&&j&&j.ok)healAt=Date.now();if(!j.ok)throw new Error(j.error||'Ditolak server');
   if(g!==gen)return; // started before 'Mulai baru': stale
   // another device pressed "Mulai baru": drop this tablet's history too, then pull again from zero
   if(j.epoch&&String(j.epoch)!==S.epoch){gen++;
@@ -566,7 +573,9 @@ async function pull(){
     if(tooOld(sh,o))return;
     if(S.outbox.some(x=>x.s===sh&&x.id===o.id))return;                       // versi tablet ini belum terkirim: tetap pakai yang lokal
     if(S.shift&&o.shiftId===S.shift.id&&(sh==='POS Kasir'||sh==='POS Absen')){ // shift berjalan dikelola tablet ini
-     const l=sh==='POS Kasir'&&o.void&&arr[idx[o.id]];if(l&&!l.void){l.void=true;ch=true;reSync=true}return}
+     const l=sh==='POS Kasir'&&o.void&&arr[idx[o.id]];if(l&&!l.void){l.void=true;ch=true;reSync=true}
+     if(sh==='POS Kasir'&&!o.void&&idx[o.id]==null){idx[o.id]=arr.push(o)-1;ch=true;reSync=true} // receipt of this shift that this tablet lost: take it back from the Sheet
+     return}
     const i=idx[o.id];
     if(i==null){idx[o.id]=arr.push(o)-1;ch=true}else if(JSON.stringify(arr[i])!==JSON.stringify(o)){arr[i]=o;ch=true}
    });
@@ -1728,9 +1737,9 @@ $('#rst').addEventListener('change',e=>{
 window.addEventListener('resize',closeMenu);
 // POS opened again / screen on again / tablet woke up: check the printer link for real and reconnect to the last printer by itself
 function prWake(){if(document.hidden||!prAuto())return;if(PRS==='on'&&btWay()==='ble'&&!(BLE&&BLE.ch&&BLE.dev.gatt&&BLE.dev.gatt.connected))setPr('off');prRetry(0)}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){autoCloseCheck();renderChrome();kick(0);prWake()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){adoptStored();autoCloseCheck();renderChrome();kick(0);prWake()}});
 setInterval(autoCloseCheck,30000);setTimeout(autoCloseCheck,500);
-window.addEventListener('focus',prWake);window.addEventListener('pageshow',prWake);
+window.addEventListener('focus',()=>{adoptStored();prWake()});window.addEventListener('pageshow',prWake);
 if(typeof navigator!=='undefined'&&navigator.serial&&navigator.serial.addEventListener)navigator.serial.addEventListener('disconnect',()=>{const o=PORT;PORT=null;if(o){try{o.close().catch(()=>{})}catch(e){}}setPr('off');prRetry(3000)});
 window.addEventListener('online',()=>{tries=0;kick(0)});
 setInterval(()=>{if(!document.hidden&&!flushing&&!pulling)kick(0)},60000);
@@ -1759,7 +1768,7 @@ async function updCheck(force){if(updBusy||!navigator.onLine)return false;updBus
  catch(e){return false}finally{updBusy=false}}
 setInterval(()=>{if(!document.hidden)updCheck()},5*60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(updCheck,3000)});
-window.__wismir={updCheck:updCheck,get S(){return S},pull:()=>pull(),flush:()=>flush(),phImgs:()=>phImg.size,stock:l=>stockMap(l),prune:()=>pruneOld(),fill:()=>fillShiftValues(),shift:id=>shiftSheet(id),qris:{check:qrisCheck,dynamic:qrisDynamic},autoClose:()=>autoCloseCheck()};
+window.__wismir={updCheck:updCheck,get S(){return S},pull:()=>pull(),flush:()=>flush(),phImgs:()=>phImg.size,stock:l=>stockMap(l),prune:()=>pruneOld(),fill:()=>fillShiftValues(),shift:id=>shiftSheet(id),qris:{check:qrisCheck,dynamic:qrisDynamic},autoClose:()=>autoCloseCheck(),healNow:()=>{healAt=0}};
 })();
 </script>
 </body>
