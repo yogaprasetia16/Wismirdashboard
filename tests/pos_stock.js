@@ -8,7 +8,7 @@ async function until(fn,ms=10000,label=''){const t=Date.now();while(Date.now()-t
 const nav=async(pg,t)=>{await pg.click(t==='home'?'#menuBtn':t==='owner'?'#ownBtn':'#menu [data-t='+t+']');await pg.waitForTimeout(200)};
 let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
 (async()=>{
- const br=await chromium.launch();const errs=[];
+ const br=await chromium.launch({args:['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream']});const errs=[];
  // dashboard: one store, two products, one staff
  const D=await (await br.newContext({viewport:{width:1280,height:850}})).newPage();D.on('pageerror',e=>errs.push('dash: '+e.message));
  await D.goto(B+'/dashboard.html');await D.evaluate(()=>{tab='set';render()});await D.fill('#cu',URL_);await D.fill('#cp','9999');await D.evaluate(()=>saveCfg());
@@ -18,7 +18,7 @@ let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
  await D.evaluate(()=>{addStore();document.querySelector('#sheet [data-k=name]').value='Toko A';document.querySelector('#ok').click()});
  await until(async()=>{const o=await dump();return o.Stok&&o.Stok.v.length===3&&o.Store&&o.Store.v.length===2},10000,'dash push');
  // tablet
- const A=await (await br.newContext({viewport:{width:1280,height:800}})).newPage();A.on('pageerror',e=>errs.push('pos: '+e.message));
+ const A=await (await br.newContext({viewport:{width:1280,height:800},permissions:['camera']})).newPage();A.on('pageerror',e=>errs.push('pos: '+e.message));
  await A.goto(B+'/pos.html');await nav(A,'owner');await A.fill('#gpin','1234');await A.click('[data-a=gateOk]');
  await A.fill('#gsu',URL_);await A.fill('#gsp','9999');await A.click('[data-a=gsSave]');
  await until(()=>A.evaluate(()=>window.__wismir.S.products.length===2&&window.__wismir.S.cfg.store==='Toko A'),10000,'tablet lists');
@@ -26,7 +26,8 @@ let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
  const stock=(pid)=>A.evaluate(id=>{const S=window.__wismir.S;let n=0;S.moves.forEach(m=>{if(m.status==='void'||m.pid!==id)return;if(m.to==='Toko A')n+=m.qty;if(m.from==='Toko A')n-=m.qty});return n},pid);
  await A.click('[data-a=ownerOff]');
  // stock in 10 Gamis A, sell 2, close shift
- await nav(A,'stock');await A.click('[data-a=mvStart][data-m=in]');await A.selectOption('#mvP',ids['Gamis A']);await A.fill('#mvQ','10');await A.click('[data-a=mvNext]');
+ await nav(A,'stock');await A.click('[data-a=mvStart][data-m=in]');await A.selectOption('#mvP',ids['Gamis A']);await A.fill('#mvQ','10');await A.click('[data-a=mvNext]');await A.waitForFunction(()=>{const v=document.querySelector('#sheet video');return v&&v.readyState>=2&&v.videoWidth>0},null,{timeout:8000});await A.click('[data-a=mvSave]');
+ await until(async()=>((await (await fetch(B+'/drive?op=list')).json()).filter(f=>/^M.*\.jpg$/.test(f.name)).length)===1,10000,'proof photo in Drive');ok(true,'stock-in: the camera picture taken on "Ya, simpan" reached Drive (proof photo)');
  await nav(A,'home');await A.click('[data-a=tgStaff]');await A.fill('#cashStart','0');await A.click('[data-a=openShift]');
  await A.click('.pc[data-id="'+ids['Gamis A']+'"]');await A.fill('#pp','100000');await A.fill('#pq','2');await A.click('[data-a=addLine]');await A.click('[data-a=pay]');await A.click('[data-a=setMethod][data-m=Tunai]');await A.click('#sheet [data-a=x]');
  await nav(A,'home');await A.click('[data-a=closeSheet]');await A.click('[data-a=doClose]');
@@ -36,23 +37,23 @@ let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
  ok(hist.includes('Masuk')&&!hist.includes('Penjualan'),'POS stock history shows the stock-in but not the sale');
  ok(await stock(ids['Gamis A'])===8,'stock still counts the sale (10 in − 2 sold = 8)');
  // staff (no owner mode) can edit; quantity 10 -> 7
- await A.click('[data-a=mvEdit]');ok(await A.isVisible('#emQ'),'staff can open the edit sheet without owner mode');await A.fill('#emQ','7');await A.click('[data-a=mvEditSave]');
+ await A.click('[data-a=mvPhoto]');await A.click('[data-a=mvEdit]');ok(await A.isVisible('#emQ'),'staff can open the edit sheet without owner mode');await A.fill('#emQ','7');await A.click('[data-a=mvEditSave]');
  ok(await stock(ids['Gamis A'])===5,'quantity edited: 7 in − 2 sold = 5');
  // owner edits product: the stock-in was really Hijab B
- await A.click('[data-a=mvEdit]');await A.selectOption('#emP',ids['Hijab B']);await A.click('[data-a=mvEditSave]');
+ await A.click('[data-a=mvPhoto]');await A.click('[data-a=mvEdit]');await A.selectOption('#emP',ids['Hijab B']);await A.click('[data-a=mvEditSave]');
  ok(await stock(ids['Hijab B'])===7&&await stock(ids['Gamis A'])===-2,'product edited: Hijab B gets the 7, Gamis A only has the sale');
  // opname on Hijab B: count 5 (system 7) -> -2; then the count was really 9 -> +2
- await A.click('[data-a=mvStart][data-m=opname]');await A.selectOption('#mvP',ids['Hijab B']);await A.fill('#mvQ','5');await A.click('[data-a=mvNext]');
+ await A.click('[data-a=mvStart][data-m=opname]');await A.selectOption('#mvP',ids['Hijab B']);await A.fill('#mvQ','5');await A.click('[data-a=mvNext]');await A.click('[data-a=mvSave]');
  ok(await stock(ids['Hijab B'])===5,'opname: counted 5');
- ok(!(await A.$('[data-a=mvEdit]'))||!(await A.textContent('.card')).includes('Opname'),'default filter "Masuk & keluar" hides the opname');
- await A.click('[data-a=hflt][data-f=all]');await A.click('[data-a=mvEdit] >> nth=0');
+ ok(!(await A.$('[data-a=mvPhoto]'))||!(await A.textContent('.card')).includes('Opname'),'default filter "Masuk & keluar" hides the opname');
+ await A.click('[data-a=hflt][data-f=all]');await A.click('[data-a=mvPhoto] >> nth=0');await A.click('[data-a=mvEdit]');
  ok((await A.textContent('#emHint')).includes('7'),'opname edit shows system stock without this record (7)');
  await A.fill('#emQ','9');await A.click('[data-a=mvEditSave]');
  ok(await stock(ids['Hijab B'])===9,'opname edited to a count of 9: stock is 9');
  // stock out of more than there is: no owner PIN, only a warning
  await A.click('[data-a=mvStart][data-m=out]');await A.selectOption('#mvP',ids['Hijab B']);await A.fill('#mvQ','12');
  ok(!(await A.$('#mvPin'))&&(await A.textContent('#sheet')).includes('akan menjadi -3'),'stock out below zero: no PIN asked, warning "akan menjadi -3" shown in the form');
- await A.click('[data-a=mvNext]');ok(await stock(ids['Hijab B'])===-3,'saved: stock is -3');
+ await A.click('[data-a=mvNext]');await A.click('[data-a=mvSave]');ok(await stock(ids['Hijab B'])===-3,'saved: stock is -3');
  // edits reach the Sheet and the dashboard history
  await until(async()=>{const r=(await dump())['POS Stok'].v;const h=r[0];return r.slice(1).some(x=>x[h.indexOf('catatan')].includes('diubah')&&x[h.indexOf('produk')]==='Hijab B'&&x[h.indexOf('qty')]===7)},10000,'edit synced');
  ok(true,'edited move is updated in the POS Stok sheet (same row, marked "diubah")');
