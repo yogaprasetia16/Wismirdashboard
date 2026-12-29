@@ -300,7 +300,9 @@ function mvFotoUp(b) {
   const id = String(b.id || ''), data = String(b.data || '');
   if (!fotoOkId(id)) return { ok: false, error: 'Kode foto tidak valid.' };
   if (!data || data.length > FOTO_MAX) return { ok: false, error: 'Foto kosong atau terlalu besar.' };
-  const folder = mvFotoFolder(), ex = folder.getFilesByName(id + '.jpg');
+  const folder = mvFotoFolder();
+  let ex = folder.getFilesByName(id + '.jpg');
+  if (ex.hasNext() && b.re) { while (ex.hasNext()) ex.next().setTrashed(true); ex = folder.getFilesByName(id + '.jpg'); } // Foto ulang: replace the old picture
   if (!ex.hasNext()) folder.createFile(Utilities.newBlob(Utilities.base64Decode(data), 'image/jpeg', id + '.jpg'));
   mvFotoJadwal();
   return { ok: true, now: Date.now() };
@@ -479,7 +481,7 @@ function setup() {
 // v31 (owner 2026-12-21): jam kirim rekap penjualan harian bisa diatur dari dashboard (Settings > Data): aksi rekapGet / rekapSet / rekapTest.
 // v30 (owner 2026-12-20): cadangan Sheet harian ke folder Drive + Restore dari dashboard (Settings). Restore menaikkan nomor data (restoreId + posEpoch):
 // dashboard dan tablet yang melihat nomor baru membuang data lokal lama dan memuat ulang dari Sheet.
-const CODE_VERSION = 36;
+const CODE_VERSION = 37;
 
 function dashVer() { return PropertiesService.getScriptProperties().getProperty('dashVer') || '0'; }
 // Penanda "Mulai baru" POS: berubah saat riwayat POS dikosongkan, supaya semua tablet ikut membersihkan datanya.

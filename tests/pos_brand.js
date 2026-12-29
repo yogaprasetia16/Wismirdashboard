@@ -36,7 +36,7 @@ S0.products.forEach((p,i)=>{p.brand=i%2?'wismir':'karmila';p.category=p.category
  const lay=await p.evaluate(()=>{const b=document.querySelector('[data-a=mvNext]'),k=document.querySelector('#sheet .np');return{txt:b.textContent,side:b.getBoundingClientRect().left>k.getBoundingClientRect().right}});
  ok(lay.txt==='Simpan'&&lay.side,'button says "Simpan" and sits beside the keypad');
  const bg=await p.evaluate(()=>{const e=document.querySelector('#sheet');return [getComputedStyle(e).backgroundColor,e.dataset.tone||'',getComputedStyle(document.querySelector('[data-a=mvNext]')).backgroundColor]});
- ok(bg[0]==='rgb(248, 241, 230)'&&!bg[1]&&bg[2]==='rgb(62, 122, 82)','stock-in form: plain sheet background, green Simpan '+bg.join(' '));
+ ok(bg[0]==='rgb(248, 241, 230)'&&!bg[1]&&bg[2]==='rgb(91, 108, 76)','stock-in form: plain sheet background, sage-green Simpan '+bg.join(' '));
  await p.selectOption('#mvP',wis[0]);await p.fill('#mvQ','5');await p.click('[data-a=mvNext]');await p.waitForTimeout(250);
  ok((await p.textContent('#sheet')).includes('Periksa dulu')&&(await p.isVisible('[data-a=mvSave]')),'Simpan opens a check screen (owner 2026-12-29)');
  await p.click('[data-a=mvSave]');await p.waitForTimeout(250);

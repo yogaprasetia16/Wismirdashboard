@@ -36,6 +36,19 @@ let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
  const hist=await A.textContent('#app');
  ok(hist.includes('Masuk')&&!hist.includes('Penjualan'),'POS stock history shows the stock-in but not the sale');
  ok(await stock(ids['Gamis A'])===8,'stock still counts the sale (10 in − 2 sold = 8)');
+ // Foto ulang (owner 2026-12-29): the three buttons sit in one row at the bottom of the pop up; a new picture replaces the old one in Drive
+ await A.click('[data-a=mvPhoto]');
+ const row3=await A.evaluate(()=>{const b=[...document.querySelectorAll('#sheet .stky .btn')].map(x=>x.getBoundingClientRect());return b.length===3&&Math.abs(b[0].top-b[2].top)<2});
+ ok(row3,'pop up: Foto ulang, Ubah, Batalkan in one floating row');
+ const drv=async()=>(await (await fetch(B+'/drive?op=list')).json()).filter(f=>/^M.*\.jpg$/.test(f.name));
+ const before=(await drv()).filter(f=>!f.trashed).map(f=>f.id);
+ await A.click('[data-a=mvRetake]');
+ await A.waitForFunction(()=>{const v=document.querySelector('#sheet video');return v&&v.readyState>=2&&v.videoWidth>0},null,{timeout:8000});
+ await A.click('[data-a=mvShot]');
+ await until(async()=>{const l=await drv();const live=l.filter(f=>!f.trashed);return live.length===1&&!before.includes(live[0].id)&&l.some(f=>f.trashed)},10000,'retake replaced the picture');
+ ok(true,'Foto ulang: the new camera picture replaced the old one in Drive');
+ ok((await A.textContent('#sheet')).includes('Foto bukti'),'back in the pop up with the photo');
+ await A.click('#sheet [data-a=x]');
  // staff (no owner mode) can edit; quantity 10 -> 7
  await A.click('[data-a=mvPhoto]');await A.click('[data-a=mvEdit]');ok(await A.isVisible('#emQ'),'staff can open the edit sheet without owner mode');await A.fill('#emQ','7');await A.click('[data-a=mvEditSave]');
  ok(await stock(ids['Gamis A'])===5,'quantity edited: 7 in − 2 sold = 5');
