@@ -38,7 +38,9 @@ S0.products.forEach((p,i)=>{p.brand=i%2?'wismir':'karmila';p.category=p.category
  const bg=await p.evaluate(()=>{const e=document.querySelector('#sheet');return [getComputedStyle(e).backgroundColor,e.dataset.tone||'',getComputedStyle(document.querySelector('[data-a=mvNext]')).backgroundColor]});
  ok(bg[0]==='rgb(248, 241, 230)'&&!bg[1]&&bg[2]==='rgb(62, 122, 82)','stock-in form: plain sheet background, green Simpan '+bg.join(' '));
  await p.selectOption('#mvP',wis[0]);await p.fill('#mvQ','5');await p.click('[data-a=mvNext]');await p.waitForTimeout(250);
- ok(!(await p.isVisible('#sheet'))&&(await p.textContent('#sheet'))==='','Simpan saves at once: no check screen, form closed');
+ ok((await p.textContent('#sheet')).includes('Periksa dulu')&&(await p.isVisible('[data-a=mvSave]')),'Simpan opens a check screen (owner 2026-12-29)');
+ await p.click('[data-a=mvSave]');await p.waitForTimeout(250);
+ ok(!(await p.isVisible('#sheet'))&&(await p.textContent('#sheet'))==='','Ya, simpan saves and closes the form');
  const last=await p.evaluate(()=>{const S=window.__wismir.S,m=S.moves[S.moves.length-1];return [S.moves.length,m.pid,m.qty,m.to].join('|')});
  ok(last===[n0+1,wis[0],5,'Toko A'].join('|'),'stock-in recorded: '+last);
  // brand from a product row: tapping a product in the Stok list pre-selects its brand

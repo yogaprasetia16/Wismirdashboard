@@ -48,7 +48,7 @@ const PIX='<svg xmlns="http://www.w3.org/2000/svg" width="30" height="40"><rect 
   ok((await p.textContent('#lbd')).trim()==='2'&&(await p.textContent('#menu [data-t=rq]')).includes('2'),w+'Request shows how many requests there are (menu item and logo)');
   await p.click('#menu [data-t=rq]');await p.waitForSelector('.rq-c');
   ok((await p.$$eval('.rq-chip',b=>b.map(x=>x.textContent.trim()))).join()==='S,L'&&!!(await p.$('.rq-new')),w+'sizes in order, stacked on the photo; new request is marked Baru');
-  await p.click('.rq-ph img',{position:{x:40,y:120}});await p.waitForSelector('#rqzoom:not([hidden])');
+  await p.click('.rq-ph img',{position:{x:120,y:60}});await p.waitForSelector('#rqzoom:not([hidden])');
   ok((await p.textContent('.rq-zt')).includes('Gamis Contoh'),w+'tap a photo: big view with its name');await p.click('#rqzoom .rq-zx');
   await p.click('.rq-chip');ok((await p.textContent('.rq-chip')).includes('Batalkan'),w+'size chip: first tap asks "Batalkan?"');await p.click('.rq-chip');await p.waitForTimeout(200);
   ok((await p.$$('.rq-chip')).length===1,w+'second tap cancels that size only');
