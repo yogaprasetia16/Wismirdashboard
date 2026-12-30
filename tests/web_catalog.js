@@ -87,6 +87,7 @@ async function api(route){
   await D.mouse.move(x2,y2);await D.mouse.down();await D.mouse.move(x2-8,y2-8,{steps:3});await D.mouse.move(x0,y0,{steps:8});await D.mouse.up();
   ok(await order()===[a,b,c].join('>'),'dragging back restores the order');
   await D.mouse.click(x0,y0);ok(await order()===[a,b,c].join('>'),'a plain click moves nothing');
+  ok(await D.$$eval('#wpv img',e=>e.length)===1,'a plain tap on a photo opens the big photo');await D.click('#wpv .audx');ok(await D.$$eval('#wpv',e=>e.length)===0,'the red X closes the big photo');
   const cdp=await ctx.newCDPSession(D);await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
   const tp=(t,x,y)=>cdp.send('Input.dispatchTouchEvent',{type:t,touchPoints:t==='touchEnd'?[]:[{x,y,id:1}]});
   [x0,y0]=await ctr(0);[x2,y2]=await ctr(2);
